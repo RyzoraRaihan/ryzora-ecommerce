@@ -142,3 +142,15 @@ export async function deleteCoupon(formData: FormData) {
   revalidatePath("/admin/coupons");
   redirect("/admin/coupons");
 }
+
+
+export async function hideProduct(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("id") || "");
+  if (!id) throw new Error("Product not found.");
+  const { error } = await supabase.from("products").update({ is_active: false }).eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/");
+  revalidatePath("/admin/products");
+  redirect("/admin/products");
+}
