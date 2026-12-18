@@ -12,7 +12,9 @@ export async function Header() {
     accountLabel = role?.role === "admin" ? "Admin" : "My orders";
   }
   return <header className="header"><div className="container nav">
-    <Link href="/" className="brand brand-logo-link" aria-label="RYZORA home"><span className="brand-wordmark">RYZORA</span></Link>
+    <Link href="/" className="brand brand-logo-link" aria-label="RYZORA home">
+      <img src="/ryzora-logo.svg" alt="RYZORA — Smart Choice. Better Life." className="brand-logo" />
+    </Link>
     <nav><Link href="/">Shop</Link><Link href="/#categories">Categories</Link><Link href="/#featured">Featured</Link></nav>
     <div className="nav-actions"><Link className="nav-pill" href={accountHref}>{accountLabel}</Link>{user&&<Link className="nav-pill" href="/auth/signout">Sign out</Link>}<Link className="cart-link" href="/cart">Cart <span>→</span></Link></div>
   </div></header>;
