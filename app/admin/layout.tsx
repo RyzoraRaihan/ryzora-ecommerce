@@ -6,5 +6,5 @@ export default async function AdminLayout({children}:{children:React.ReactNode})
  if(!user)redirect("/auth/login");
  const {data:role}=await supabase.from("user_roles").select("role").eq("user_id",user.id).maybeSingle();
  if(role?.role!=="admin")redirect("/");
- return <div className="admin-shell"><aside className="admin-sidebar"><Link className="brand" href="/admin">RYZORA<span>.</span></Link><p className="eyebrow">ADMIN WORKSPACE</p><Link href="/admin">Overview</Link><Link href="/admin/products">Products</Link><Link href="/admin/orders">Orders</Link><Link href="/">View storefront ↗</Link><Link href="/auth/signout">Sign out</Link></aside><section className="admin-main">{children}</section></div>;
+ return <div className="admin-shell"><aside className="admin-sidebar"><Link className="brand" href="/admin">RYZORA<span>.</span></Link><p className="eyebrow">ADMIN WORKSPACE</p><Link href="/admin">Overview</Link><Link href="/admin/products">Products</Link><Link href="/admin/categories">Categories</Link><Link href="/admin/orders">Orders</Link><Link href="/">View storefront ↗</Link><Link href="/auth/signout">Sign out</Link></aside><section className="admin-main">{children}</section></div>;
 }
