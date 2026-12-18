@@ -9,6 +9,6 @@ export function AddToCart({product,disabled}:{product:Item;disabled:boolean}) {
  function orderNow(){localStorage.setItem("ryzora-buy-now",JSON.stringify([{...product,quantity:1}]));localStorage.setItem("ryzora-checkout-mode","buy-now");router.push("/checkout");}
  return <div className="product-purchase-actions">
    <button className="button button-dark" onClick={add} disabled={disabled}>{added?"Added to cart ✓":"Add to cart ↗"}</button>
-   <button className="button order-now-detail" onClick={orderNow} disabled={disabled}>ORDER NOW →</button>
+   <button className="button order-now-detail" onClick={orderNow} disabled={disabled}>BUY NOW →</button>
  </div>;
 }
