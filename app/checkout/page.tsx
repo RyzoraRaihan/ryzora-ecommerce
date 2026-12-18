@@ -14,6 +14,7 @@ export default function Checkout() {
   const [note, setNote] = useState("");
   const [couponCode, setCouponCode] = useState("");
   const [message, setMessage] = useState("");
+  const [emailMessage, setEmailMessage] = useState("");
   const [placedOrder, setPlacedOrder] = useState<{ order_number: string; subtotal: number; discount_amount: number; total_amount: number; coupon_code?: string | null } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -27,6 +28,7 @@ export default function Checkout() {
   async function placeOrder() {
     setBusy(true);
     setMessage("");
+    setEmailMessage("");
     try {
       const supabase = createClient();
       const { data: { session } } = await supabase.auth.getSession();
@@ -51,6 +53,20 @@ export default function Checkout() {
       setItems([]);
       setPlacedOrder(data.order);
       setMessage(`Order placed successfully: ${data.order.order_number}`);
+
+      try {
+        const emailResponse = await fetch("/api/test-order-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ order_number: data.order.order_number })
+        });
+        const emailResult = await emailResponse.json();
+        setEmailMessage(emailResponse.ok
+          ? emailResult.message
+          : `Test email not sent: ${emailResult.error || "Please check the email setup."}`);
+      } catch {
+        setEmailMessage("Order placed, but the test email could not be sent. Please try again later.");
+      }
     } catch {
       setMessage("Unable to reach checkout. Please try again.");
     } finally {
@@ -76,6 +92,7 @@ export default function Checkout() {
             {busy ? "Placing order…" : "Place order"}
           </button>
           {message && <p className="muted" role="status">{message}</p>}
+          {emailMessage && <p className="muted" role="status">{emailMessage}</p>}
           {placedOrder && <div className="cod-note">
             <p>Subtotal: {money(placedOrder.subtotal)}</p>
             <p>Coupon discount: −{money(placedOrder.discount_amount)}</p>
