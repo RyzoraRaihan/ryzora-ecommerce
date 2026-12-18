@@ -214,3 +214,7 @@ body{background:#0b0b0d;color:#f2f2f0}
 .inventory-status.is-out{border-color:#805252;color:#efb7b7}
 .inventory-status.is-low{border-color:#80613e;color:#e9c18d}
 .inventory-status.is-ok{border-color:#4d6c54;color:#c4dfc9}
+
+
+/* Customer management */
+.customer-stats{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
