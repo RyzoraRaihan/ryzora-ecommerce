@@ -41,6 +41,8 @@ export async function saveProduct(formData:FormData) {
    const {error:uploadError}=await supabase.storage.from("product-images").upload(path,image,{contentType:image.type,upsert:false});
    if(uploadError) throw new Error(uploadError.message);
    const {data:{publicUrl}}=supabase.storage.from("product-images").getPublicUrl(path);
+   const {error:primaryError}=await supabase.from("product_images").update({is_primary:false}).eq("product_id",productId);
+   if(primaryError) throw new Error(primaryError.message);
    const {error:imageError}=await supabase.from("product_images").insert({product_id:productId,image_url:publicUrl,alt_text:name,is_primary:true,sort_order:0});
    if(imageError) throw new Error(imageError.message);
  }
