@@ -13,8 +13,8 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="price-row"><b>{money(product.price)}</b>{product.compare_at_price && <del>{money(product.compare_at_price)}</del>}</div>
       <span className={product.stock_quantity > 0 ? "stock" : "out-stock"}>{product.stock_quantity > 0 ? "In stock" : "Out of stock"}</span>
       {product.stock_quantity > 0
-        ? <Link className="button order-now-button" href={`/product/${product.slug}`}>ORDER NOW <span aria-hidden="true">→</span></Link>
-        : <span className="button order-now-button order-now-disabled" aria-disabled="true">OUT OF STOCK</span>}
+        ? <Link className="button order-now-button" style={{ background: "#f07836", color: "#fff", width: "100%", marginTop: 15 }} href={`/product/${product.slug}`}>ORDER NOW <span aria-hidden="true">→</span></Link>
+        : <span className="button order-now-button order-now-disabled" style={{ background: "#55565b", color: "#fff", width: "100%", marginTop: 15, cursor: "not-allowed" }} aria-disabled="true">OUT OF STOCK</span>}
     </div>
   </article>;
 }
