@@ -55,13 +55,29 @@ export async function deleteProduct(formData:FormData) {
  if(error) throw new Error(error.message);
  revalidatePath("/");revalidatePath("/admin/products");redirect("/admin/products");
 }
-export async function updateOrderStatus(formData:FormData) {
- const supabase=await requireAdmin();const id=String(formData.get("id")||"");const status=String(formData.get("status")||"");
- const allowed=["pending","confirmed","processing","shipped","delivered","cancelled"];
- if(!allowed.includes(status)) throw new Error("Invalid order status.");
- const {error}=await supabase.from("orders").update({status}).eq("id",id);
- if(error) throw new Error(error.message);
- revalidatePath("/admin/orders");redirect("/admin/orders");
+export async function updateOrderStatus(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("id") || "");
+  const status = String(formData.get("status") || "");
+  const allowed = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
+
+  if (!id || !allowed.includes(status)) {
+    throw new Error("Invalid order or status.");
+  }
+
+  const { data, error } = await supabase
+    .from("orders")
+    .update({ status })
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("Order was not updated. Please check admin access and try again.");
+
+  // Refresh the order list/detail in place. Avoid a full navigation after a status change.
+  revalidatePath("/admin/orders");
+  revalidatePath(`/admin/orders/${id}`);
 }
 
 
