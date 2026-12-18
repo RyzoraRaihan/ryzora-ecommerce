@@ -27,31 +27,35 @@ export default function Checkout() {
   async function placeOrder() {
     setBusy(true);
     setMessage("");
-    const supabase = createClient();
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-      setBusy(false);
-      setMessage("Please sign in before placing your order.");
-      return;
-    }
-    const { data, error } = await supabase.functions.invoke("checkout", {
-      body: {
-        items: items.map(item => ({ product_id: item.id, quantity: item.quantity })),
-        shipping_address: { recipient_name: name, phone, street_address: address, district, division: "Bangladesh" },
-        customer_note: note,
-        payment_method: "cod",
-        coupon_code: couponCode.trim() || null
+    try {
+      const supabase = createClient();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        setMessage("Please sign in before placing your order.");
+        return;
       }
-    });
-    setBusy(false);
-    if (error || data?.error) {
-      setMessage(data?.error || error?.message || "Checkout failed.");
-      return;
+      const { data, error } = await supabase.functions.invoke("checkout", {
+        body: {
+          items: items.map(item => ({ product_id: item.id, quantity: item.quantity })),
+          shipping_address: { recipient_name: name, phone, street_address: address, district, division: "Bangladesh" },
+          customer_note: note,
+          payment_method: "cod",
+          coupon_code: couponCode.trim() || null
+        }
+      });
+      if (error || data?.error) {
+        setMessage(data?.error || error?.message || "Checkout failed.");
+        return;
+      }
+      localStorage.removeItem("ryzora-cart");
+      setItems([]);
+      setPlacedOrder(data.order);
+      setMessage(`Order placed successfully: ${data.order.order_number}`);
+    } catch {
+      setMessage("Unable to reach checkout. Please try again.");
+    } finally {
+      setBusy(false);
     }
-    localStorage.removeItem("ryzora-cart");
-    setItems([]);
-    setPlacedOrder(data.order);
-    setMessage(`Order placed successfully: ${data.order.order_number}`);
   }
 
   return (
