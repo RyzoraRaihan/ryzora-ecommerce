@@ -6,7 +6,7 @@ export function ProductCard({ product }: { product: Product }) {
   return <article className="product-card">
     <Link href={`/product/${product.slug}`} className="product-image">
       {image ? <img src={image} alt={product.name} /> : <div className="image-placeholder">R</div>}
-      {product.is_featured && <span className="tag">Featured</span>}
+      {product.compare_at_price !== null && product.compare_at_price > product.price ? <span className="tag sale-tag">Flash Sale</span> : product.is_featured && <span className="tag">Featured</span>}
     </Link>
     <div className="product-info"><p className="eyebrow">{product.sku ?? "RYZORA SELECT"}</p><Link href={`/product/${product.slug}`}><h3>{product.name}</h3></Link>
       <div className="price-row"><b>{money(product.price)}</b>{product.compare_at_price && <del>{money(product.compare_at_price)}</del>}</div>
