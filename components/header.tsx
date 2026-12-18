@@ -11,7 +11,7 @@ export async function Header() {
     accountLabel = role?.role === "admin" ? "Admin" : "Sign out";
   }
   return <header className="header"><div className="container nav">
-    <Link href="/" className="brand">RYZORA<span>.</span></Link>
+    <Link href="/" className="brand brand-logo-link" aria-label="RYZORA home"><img src="/ryzora-logo.png" alt="RYZORA" className="brand-logo" /></Link>
     <nav><Link href="/">Shop</Link><Link href="/#categories">Categories</Link><Link href="/#featured">Featured</Link></nav>
     <div className="nav-actions"><Link className="nav-pill" href={accountHref}>{accountLabel}</Link><Link className="cart-link" href="/checkout">Cart <span>→</span></Link></div>
   </div></header>;
