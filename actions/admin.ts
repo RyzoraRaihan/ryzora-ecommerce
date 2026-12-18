@@ -59,3 +59,35 @@ export async function updateOrderStatus(formData:FormData) {
  if(error) throw new Error(error.message);
  revalidatePath("/admin/orders");redirect("/admin/orders");
 }
+
+
+export async function saveCategory(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("id") || "");
+  const name = String(formData.get("name") || "").trim();
+  const slug = String(formData.get("slug") || "").trim().toLowerCase();
+  const description = String(formData.get("description") || "").trim() || null;
+  const sortOrder = Number(formData.get("sort_order") || 0);
+  if (!name || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !Number.isInteger(sortOrder) || sortOrder < 0) {
+    throw new Error("Enter a category name, a valid URL slug, and a non-negative sort order.");
+  }
+  const payload = { name, slug, description, sort_order: sortOrder, is_active: formData.get("is_active") === "on" };
+  const result = id
+    ? await supabase.from("categories").update(payload).eq("id", id)
+    : await supabase.from("categories").insert(payload);
+  if (result.error) throw new Error(result.error.message);
+  revalidatePath("/");
+  revalidatePath("/admin/categories");
+  redirect("/admin/categories");
+}
+
+export async function deleteCategory(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("id") || "");
+  if (!id) throw new Error("Category not found.");
+  const { error } = await supabase.from("categories").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/");
+  revalidatePath("/admin/categories");
+  redirect("/admin/categories");
+}
