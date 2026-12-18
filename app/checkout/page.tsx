@@ -1,10 +1,91 @@
 "use client";
-import { useEffect,useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { money } from "@/lib/types";
-type CartItem={id:string;name:string;price:number;quantity:number};
-export default function Checkout(){const [items,setItems]=useState<CartItem[]>([]);const [name,setName]=useState("");const [phone,setPhone]=useState("");const [address,setAddress]=useState("");const [district,setDistrict]=useState("");const [note,setNote]=useState("");const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);
-useEffect(()=>{setItems(JSON.parse(localStorage.getItem("ryzora-cart")||"[]"));},[]);
-const total=items.reduce((s,x)=>s+x.price*x.quantity,0);
-async function placeOrder(){setBusy(true);setMessage("");const supabase=createClient();const {data:{session}}=await supabase.auth.getSession();if(!session){setBusy(false);setMessage("Please sign in before placing your order.");return;}const {data,error}=await supabase.functions.invoke("checkout",{body:{items:items.map(x=>({product_id:x.id,quantity:x.quantity})),shipping_address:{recipient_name:name,phone,street_address:address,district,division:"Bangladesh"},customer_note:note,payment_method:"cod"}});setBusy(false);if(error||data?.error){setMessage(data?.error||error?.message||"Checkout failed.");return;}localStorage.removeItem("ryzora-cart");setItems([]);setMessage(`Order placed successfully: ${data.order.order_number}`);}
-return <main className="container checkout-page"><div><p className="eyebrow">SECURE CHECKOUT</p><h1>Delivery details</h1><div className="checkout-form"><label>Recipient name<input value={name} onChange={e=>setName(e.target.value)} required/></label><label>Mobile number<input value={phone} onChange={e=>setPhone(e.target.value)} required/></label><label>Full delivery address<textarea value={address} onChange={e=>setAddress(e.target.value)} required/></label><label>District<input value={district} onChange={e=>setDistrict(e.target.value)}/></label><label>Order note (optional)<textarea value={note} onChange={e=>setNote(e.target.value)}/></label><div className="cod-note">Cash on Delivery · BDT</div><button className="button button-dark" disabled={busy||!items.length||!name||!phone||!address} onClick={placeOrder}>{busy?"Placing order…":"Place order"}</button>{message&&<p className="muted">{message}</p>}</div></div><aside className="order-summary"><h2>Your order</h2>{items.map(i=><div className="summary-row" key={i.id}><span>{i.name} × {i.quantity}</span><b>{money(i.price*i.quantity)}</b></div>)}<div className="summary-total"><span>Total</span><b>{money(total)}</b></div>{!items.length&&<p className="muted">Your cart is empty. Add products to continue.</p>}</aside></main>}
+
+type CartItem = { id: string; name: string; price: number; quantity: number };
+
+export default function Checkout() {
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [district, setDistrict] = useState("");
+  const [note, setNote] = useState("");
+  const [couponCode, setCouponCode] = useState("");
+  const [message, setMessage] = useState("");
+  const [placedOrder, setPlacedOrder] = useState<{ order_number: string; subtotal: number; discount_amount: number; total_amount: number; coupon_code?: string | null } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    try { setItems(JSON.parse(localStorage.getItem("ryzora-cart") || "[]")); }
+    catch { setItems([]); }
+  }, []);
+
+  const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  async function placeOrder() {
+    setBusy(true);
+    setMessage("");
+    const supabase = createClient();
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      setBusy(false);
+      setMessage("Please sign in before placing your order.");
+      return;
+    }
+    const { data, error } = await supabase.functions.invoke("checkout", {
+      body: {
+        items: items.map(item => ({ product_id: item.id, quantity: item.quantity })),
+        shipping_address: { recipient_name: name, phone, street_address: address, district, division: "Bangladesh" },
+        customer_note: note,
+        payment_method: "cod",
+        coupon_code: couponCode.trim() || null
+      }
+    });
+    setBusy(false);
+    if (error || data?.error) {
+      setMessage(data?.error || error?.message || "Checkout failed.");
+      return;
+    }
+    localStorage.removeItem("ryzora-cart");
+    setItems([]);
+    setPlacedOrder(data.order);
+    setMessage(`Order placed successfully: ${data.order.order_number}`);
+  }
+
+  return (
+    <main className="container checkout-page">
+      <div>
+        <p className="eyebrow">SECURE CHECKOUT</p>
+        <h1>Delivery details</h1>
+        <div className="checkout-form">
+          <label>Recipient name<input value={name} onChange={e => setName(e.target.value)} required /></label>
+          <label>Mobile number<input value={phone} onChange={e => setPhone(e.target.value)} required /></label>
+          <label>Full delivery address<textarea value={address} onChange={e => setAddress(e.target.value)} required /></label>
+          <label>District<input value={district} onChange={e => setDistrict(e.target.value)} /></label>
+          <label>Order note (optional)<textarea value={note} onChange={e => setNote(e.target.value)} /></label>
+          <label>Coupon code (optional)<input value={couponCode} onChange={e => setCouponCode(e.target.value.toUpperCase())} placeholder="Enter coupon code" autoCapitalize="characters" /></label>
+          <p className="muted">Coupon validity and discount are securely checked when you place the order.</p>
+          <div className="cod-note">Cash on Delivery · BDT</div>
+          <button className="button button-dark" disabled={busy || !items.length || !name.trim() || !phone.trim() || !address.trim()} onClick={placeOrder}>
+            {busy ? "Placing order…" : "Place order"}
+          </button>
+          {message && <p className="muted" role="status">{message}</p>}
+          {placedOrder && <div className="cod-note">
+            <p>Subtotal: {money(placedOrder.subtotal)}</p>
+            <p>Coupon discount: −{money(placedOrder.discount_amount)}</p>
+            <p><strong>Final total: {money(placedOrder.total_amount)}</strong></p>
+            {placedOrder.coupon_code && <p>Coupon applied: {placedOrder.coupon_code}</p>}
+          </div>}
+        </div>
+      </div>
+      <aside className="order-summary">
+        <h2>Your order</h2>
+        {items.map(item => <div className="summary-row" key={item.id}><span>{item.name} × {item.quantity}</span><b>{money(item.price * item.quantity)}</b></div>)}
+        <div className="summary-total"><span>Subtotal</span><b>{money(total)}</b></div>
+        {!items.length && <p className="muted">Your cart is empty. Add products to continue.</p>}
+      </aside>
+    </main>
+  );
+}
