@@ -26,5 +26,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><Header />{children}<footer className="footer"><div className="container footer-inner"><Link href="/" className="footer-logo-link" aria-label="RYZORA home"><img src="/ryzora-logo.svg" alt="RYZORA — Smart Choice. Better Life." className="footer-logo" /></Link><nav className="footer-links"><Link href="/policies#delivery">Delivery</Link><Link href="/policies#returns">Returns</Link><Link href="/policies#privacy">Privacy</Link><Link href="/policies#terms">Terms</Link></nav><span>© {new Date().getFullYear()} RYZORA</span></div></footer></body></html>;
+  return <html lang="en"><body><Header />{children}<footer className="footer"><div className="container footer-inner"><Link href="/" className="footer-logo-link" aria-label="RYZORA home"><img src="/ryzora-logo.svg" alt="RYZORA — Smart Choice. Better Life." className="footer-logo" /></Link><nav className="footer-links"><Link href="/track-order">Track Order</Link><Link href="/policies#delivery">Delivery</Link><Link href="/policies#returns">Returns</Link><Link href="/policies#privacy">Privacy</Link><Link href="/policies#terms">Terms</Link></nav><span>© {new Date().getFullYear()} RYZORA</span></div></footer></body></html>;
 }
