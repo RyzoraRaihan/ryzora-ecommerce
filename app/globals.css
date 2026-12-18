@@ -706,3 +706,10 @@ body{background:#fff;color:#172033}
 .admin-shortcut-grid small{font-size:9px;line-height:1.5;color:#667085}
 @media(max-width:700px){.admin-shortcut-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.admin-shortcut-grid{gap:7px}.admin-shortcut-grid a{padding:11px;min-height:76px}}
+
+
+/* Product card ORDER NOW action */
+.order-now-button{display:flex;width:100%;margin-top:15px;min-height:42px;gap:9px;background:#f07836;color:#fff;border-radius:4px;font-size:11px;font-weight:800;letter-spacing:1px;justify-content:center;align-items:center;transition:background .2s,transform .2s}
+.order-now-button:hover{background:#dc6123;transform:translateY(-2px)}
+.order-now-disabled{background:#55565b;color:#d2d2d4;cursor:not-allowed;transform:none}
+.order-now-disabled:hover{background:#55565b;transform:none}
