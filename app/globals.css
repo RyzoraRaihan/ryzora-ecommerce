@@ -713,3 +713,11 @@ body{background:#fff;color:#172033}
 .order-now-button:hover{background:#dc6123;transform:translateY(-2px)}
 .order-now-disabled{background:#55565b;color:#d2d2d4;cursor:not-allowed;transform:none}
 .order-now-disabled:hover{background:#55565b;transform:none}
+
+
+/* Product detail purchase actions */
+.product-purchase-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+.product-purchase-actions .button{min-height:46px;padding:14px 22px}
+.order-now-detail{background:#f07836;color:#fff;border:1px solid #f07836}
+.order-now-detail:hover{background:#dc6123;border-color:#dc6123}
+@media(max-width:520px){.product-purchase-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.product-purchase-actions .button{padding:13px 9px;font-size:11px}}
