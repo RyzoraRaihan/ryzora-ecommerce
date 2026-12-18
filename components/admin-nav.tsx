@@ -1,27 +1,94 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const items = [
-  { href: "/admin", label: "Overview", exact: true },
-  { href: "/admin/orders", label: "Orders" },
-  { href: "/admin/products", label: "Products" },
-  { href: "/admin/inventory", label: "Inventory" },
-  { href: "/admin/categories", label: "Categories" },
-  { href: "/admin/customers", label: "Customers" },
-  { href: "/admin/reports", label: "Analytics" },
-  { href: "/admin/coupons", label: "Coupons" },
+  { href: "/admin", label: "Overview", description: "Dashboard and business summary", exact: true },
+  { href: "/admin/orders", label: "Orders", description: "View and manage customer orders" },
+  { href: "/admin/products", label: "Products", description: "Add, edit and manage products" },
+  { href: "/admin/inventory", label: "Inventory", description: "Monitor stock and availability" },
+  { href: "/admin/categories", label: "Categories", description: "Organize product categories" },
+  { href: "/admin/customers", label: "Customers", description: "View registered and guest buyers" },
+  { href: "/admin/reports", label: "Analytics", description: "Sales reports and performance" },
+  { href: "/admin/coupons", label: "Coupons", description: "Create and manage promotions" },
 ];
 
 export default function AdminNav() {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const activeItem = items.find((item) =>
+    item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/")
+  );
+
   return (
-    <nav className="admin-navigation" aria-label="Admin navigation">
-      {items.map((item) => {
-        const active = item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
-        return <Link key={item.href} href={item.href} className={active ? "admin-nav-link is-active" : "admin-nav-link"} aria-current={active ? "page" : undefined}>{item.label}</Link>;
-      })}
-    </nav>
+    <div style={{ position: "relative", width: "100%" }}>
+      <button
+        type="button"
+        aria-label="Open admin menu"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        style={{
+          display: "flex", alignItems: "center", justifyContent: "space-between",
+          width: "100%", minHeight: 44, padding: "9px 12px",
+          border: "1px solid #e1e7ef", borderRadius: 8, background: open ? "#edf4fb" : "#fff",
+          color: "#123b66", cursor: "pointer", fontSize: 12, fontWeight: 800,
+        }}
+      >
+        <span style={{ display: "flex", alignItems: "center", gap: 9 }}>
+          <span style={{ fontSize: 22, lineHeight: 1 }}>⋮</span>
+          <span>Menu</span>
+          {activeItem && <span style={{ color: "#667085", fontWeight: 500 }}>· {activeItem.label}</span>}
+        </span>
+        <span style={{ fontSize: 10, color: "#667085" }}>{open ? "Close" : "All options"}</span>
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          aria-label="Admin options"
+          style={{
+            position: "absolute", zIndex: 60, top: "calc(100% + 8px)", left: 0,
+            width: "min(100%, 320px)", minWidth: 250, padding: 7,
+            background: "#fff", border: "1px solid #e1e7ef", borderRadius: 10,
+            boxShadow: "0 16px 40px rgba(24, 39, 75, .16)",
+          }}
+        >
+          <div style={{ padding: "9px 10px 10px", borderBottom: "1px solid #edf0f4", marginBottom: 5 }}>
+            <strong style={{ display: "block", color: "#172033", fontSize: 12 }}>Admin menu</strong>
+            <span style={{ color: "#667085", fontSize: 10 }}>All management options in one place</span>
+          </div>
+          {items.map((item) => {
+            const active = item.exact
+              ? pathname === item.href
+              : pathname === item.href || pathname.startsWith(item.href + "/");
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                role="menuitem"
+                aria-current={active ? "page" : undefined}
+                onClick={() => setOpen(false)}
+                style={{
+                  display: "flex", alignItems: "center", justifyContent: "space-between",
+                  gap: 10, padding: "10px", margin: "2px 0", borderRadius: 7,
+                  background: active ? "#edf4fb" : "#fff",
+                  color: active ? "#123b66" : "#344054",
+                  textDecoration: "none",
+                }}
+              >
+                <span style={{ display: "grid", gap: 3 }}>
+                  <strong style={{ fontSize: 11 }}>{item.label}</strong>
+                  <small style={{ color: "#667085", fontSize: 9 }}>{item.description}</small>
+                </span>
+                {active && <span aria-hidden="true" style={{ color: "#e87516", fontSize: 15 }}>✓</span>}
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
