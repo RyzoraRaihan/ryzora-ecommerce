@@ -310,3 +310,48 @@ body{background:#0b0b0d;color:#f2f2f0}
 .track-result-meta b{font-size:11px;color:#f0f0ed;line-height:1.5}
 .track-cancelled{padding:16px;background:#2b1d1b;color:#e7b1a9;font-size:12px;margin:22px 0}
 @media(max-width:520px){.track-order-page{padding-top:35px;padding-bottom:55px}.track-order-card{padding:22px 17px}.track-order-card h1{font-size:31px}.track-result-head{align-items:flex-start;flex-direction:column}.track-result-meta{grid-template-columns:1fr;gap:16px}}
+
+
+/* Admin workspace polish */
+.admin-sidebar{position:sticky;top:0;align-self:start;min-height:100vh;gap:8px;padding:30px 20px}
+.admin-sidebar .brand{margin-bottom:22px}
+.admin-sidebar>a:not(.brand){display:flex;align-items:center;min-height:40px;padding:10px 12px;border:1px solid transparent;border-radius:5px;transition:background .18s,border-color .18s,color .18s}
+.admin-sidebar>a:not(.brand):hover,.admin-sidebar>a:not(.brand):focus-visible{background:#ffffff0c;border-color:#ffffff18;color:#fff}
+.admin-main{padding:clamp(22px,3vw,44px);min-width:0}
+.admin-heading{gap:18px}
+.admin-heading h1{letter-spacing:-1.7px}
+.admin-overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.admin-overview-grid .stat-card{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:132px}
+.admin-overview-grid .stat-card b{font-size:clamp(23px,2.2vw,30px);overflow-wrap:anywhere}
+.admin-overview-grid .stat-card small{margin-top:auto;padding-top:10px;color:#aaa;font-size:10px}
+.admin-overview-grid .stat-card small a{color:#e0ddd5}
+.admin-panel{border-radius:7px}
+.admin-panel .panel-head{gap:15px;margin-bottom:12px}
+.admin-panel .panel-head h2{margin:4px 0 8px}
+.admin-panel .panel-head .eyebrow{margin:0;font-size:9px}
+.admin-panel .table-wrap{margin:0 -8px}
+.admin-panel table{min-width:650px}
+.admin-panel tbody tr:hover{background:#ffffff06}
+.admin-panel td a:hover,.actions-cell a:hover,.link-button:hover{text-decoration:underline}
+.admin-form select,.coupon-form select,.order-detail-status-form select,.category-admin-card select{border:1px solid #38383d;background:#0e0e10;color:#f3f3f1;padding:13px;border-radius:3px;min-height:44px}
+.admin-form input:focus-visible,.admin-form textarea:focus-visible,.admin-form select:focus-visible,.status-form select:focus-visible,.button:focus-visible,.mini-button:focus-visible{outline:2px solid #d8d4cc;outline-offset:2px}
+.admin-sidebar a:focus-visible{outline:2px solid #e8e5df;outline-offset:2px}
+.status-form .mini-button,.order-detail-status-form .button{white-space:nowrap}
+.inventory-alert{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:15px 18px;margin-bottom:18px;border:1px solid #55453b;background:#211b18;color:#e7d2c5;border-radius:5px;font-size:12px}
+.inventory-alert span{color:#c6aaa0}
+@media(max-width:850px){
+ .admin-sidebar{position:static;min-height:0;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:7px;padding:14px 16px}
+ .admin-sidebar .brand{width:100%;margin:0 0 5px}
+ .admin-sidebar>a:not(.brand){min-height:34px;padding:7px 10px;font-size:11px}
+ .admin-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+ .admin-main{padding:20px 13px}
+ .admin-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .admin-overview-grid .stat-card{padding:14px;min-height:112px}
+ .admin-overview-grid .stat-card b{font-size:22px}
+ .admin-overview-grid .stat-card span{font-size:10px;line-height:1.4}
+ .admin-sidebar{gap:5px}
+ .admin-sidebar>a:not(.brand){font-size:10px;padding:6px 8px}
+ .inventory-alert{align-items:flex-start;flex-direction:column}
+}
