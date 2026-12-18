@@ -417,3 +417,172 @@ body{background:#0b0b0d;color:#f2f2f0}
  .nav-actions{gap:4px}
  .header-signout{display:none}
 }
+
+
+/* RYZORA light retail theme — inspired by Rahimer Dokan's bright storefront */
+:root{
+ --ink:#172033;--muted:#667085;--green:#123b66;--lime:#f59e0b;
+ --paper:#f5f7fa;--line:#e5e9f0;
+}
+html,body{background:#fff;color:#172033}
+body{background:#fff;color:#172033}
+.header{background:#fff;border-color:#e5e9f0}
+.store-topbar{background:#f4f6f9;color:#536174;border-color:#e5e9f0}
+.header>.nav{background:#fff}
+.brand-wordmark{color:#172033}
+.brand span{color:#f59e0b}
+.nav nav a,.store-main-nav a{color:#344054}
+.nav nav a:hover,.store-main-nav a:hover{color:#e36b12}
+.nav-pill{border-color:#d9e0ea;color:#263449;background:#fff}
+.cart-link span{color:#e36b12}
+.header-signout button{color:#475467}
+.store-category-bar{background:#123b66;border-color:#123b66}
+.store-category-inner a{color:#edf4ff}
+.store-category-label{color:#ffd166}
+.store-category-inner a:hover{color:#fff}
+.store-category-note{color:#c7d6e8}
+.hero{background:#f2f6fb;color:#172033;border-color:#e1e8f0}
+.hero h1{color:#172033}
+.hero h1 em{color:#e36b12}
+.hero-copy>p:not(.eyebrow),.hero-note{color:#536174}
+.eyebrow{color:#e36b12}
+.eyebrow.light{color:#e36b12}
+.button-light{background:#e87516;color:#fff}
+.button-dark{background:#123b66;color:#fff}
+.button-light:hover,.button-dark:hover{background:#0e2f52;color:#fff}
+.text-link{color:#123b66}
+.light-link{color:#123b66}
+.dot{background:#e87516}
+.art-orbit{border-color:#123b6620}
+.orbit-two{border-color:#e8751640}
+.device-card{background:#fff;border-color:#b9c5d3;box-shadow:0 30px 70px #24364b24}
+.device-camera{background:#d8e0e9}
+.device-screen{background:linear-gradient(145deg,#fff0d6,#f59e0b 55%,#123b66);color:#172033}
+.floating-chip{background:#fff;color:#172033;box-shadow:0 12px 30px #24364b20}
+.benefits{background:#fff;border-color:#e5e9f0}
+.benefit-grid div{color:#536174}
+.benefit-grid b{color:#e87516}
+.section{background:#fff;color:#172033}
+.section-tint,.flash-sale-section{background:#f5f7fa}
+.section-head h2{color:#172033}
+.section-aside{color:#667085}
+.category-card{background:#f2f6fb;border:1px solid #e3eaf2;color:#172033}
+.category-card:hover{background:#e8f0fa;border-color:#c9d9ec}
+.category-mark{color:#e87516}
+.category-card small{color:#667085}
+.category-card-active{border-color:#e87516;background:#fff5eb}
+.product-card{background:#fff;border-color:#e5e9f0;color:#172033}
+.product-card:hover{box-shadow:0 14px 35px #24364b16}
+.product-image{background:#f5f7fa}
+.product-image img{mix-blend-mode:multiply}
+.image-placeholder{background:#edf2f7;color:#98a6b7}
+.tag{background:#f59e0b;color:#172033}
+.sale-tag{background:#fff0e6;color:#c2410c}
+.product-info h3,.price-row{color:#172033}
+.price-row del{color:#98a2b3}
+.stock{color:#16804a}
+.out-stock{color:#c2410c}
+.empty-state{background:#fff;border-color:#d5dce6;color:#667085}
+.closing-cta{background:#123b66;border:0;color:#fff}
+.closing-cta .eyebrow{color:#ffd166}
+.footer{background:#102b49;color:#e8eef6;border-color:#102b49}
+.footer-links a{color:#c5d2e2}
+.footer-links a:hover{color:#fff}
+.detail-image{background:#f5f7fa}
+.detail-copy>p:not(.eyebrow),.detail-description{color:#667085}
+.detail-price{color:#172033}
+.auth-wrap{background:#f5f7fa}
+.auth-card{background:#fff;border-color:#e1e6ee;color:#172033;box-shadow:0 12px 35px #24364b0c}
+.auth-card label,.admin-form label,.checkout-form label{color:#344054}
+.auth-card input,.admin-form input,.admin-form textarea,.checkout-form input,.checkout-form textarea{background:#fff;color:#172033;border-color:#d0d7e2}
+.auth-card input:focus,.admin-form input:focus,.checkout-form input:focus{border-color:#2563a6}
+.muted{color:#667085}
+.muted a,.panel-head a{color:#155b96}
+.form-error{color:#c2410c}
+.admin-shell{background:#f5f7fa}
+.admin-sidebar{background:#fff;color:#172033;border-right:1px solid #e5e9f0}
+.admin-sidebar .eyebrow{color:#e87516}
+.admin-sidebar>a:not(.brand){color:#344054}
+.admin-sidebar>a:not(.brand):hover,.admin-sidebar>a:not(.brand):focus-visible{background:#edf4fb;border-color:#d9e6f4;color:#123b66}
+.admin-main{background:#f5f7fa;color:#172033}
+.admin-heading h1,.admin-heading p{color:#172033}
+.admin-heading p:not(.eyebrow){color:#667085}
+.stat-card,.admin-panel{background:#fff;border-color:#e1e6ee;color:#172033;box-shadow:0 3px 12px #24364b08}
+.stat-card span{color:#667085}
+.stat-card b,.panel-head h2{color:#172033}
+.admin-overview-grid .stat-card small{color:#667085}
+.admin-overview-grid .stat-card small a{color:#155b96}
+.table-wrap th{color:#667085}
+.table-wrap td,.table-wrap th{border-color:#edf0f4}
+.table-wrap td{color:#344054}
+.table-wrap td small{color:#667085}
+.admin-panel tbody tr:hover{background:#f8fafc}
+.status{background:#e9f7ef;color:#167647}
+.actions-cell a,.link-button{color:#155b96}
+.form-panel{background:#fff}
+.status-form select,.admin-form select,.coupon-form select,.order-detail-status-form select,.category-admin-card select{background:#fff;color:#172033;border-color:#d0d7e2}
+.mini-button{background:#123b66;color:#fff}
+.checkout-page{color:#172033}
+.cod-note{background:#fff4e5;color:#9a4d0a}
+.order-summary{background:#f5f7fa;border:1px solid #e1e6ee}
+.summary-row,.summary-total{border-color:#e1e6ee;color:#344054}
+.cart-item{background:#fff;border-color:#e1e6ee;color:#172033}
+.cart-item-mark{background:#edf2f7;color:#123b66}
+.cart-item-copy span,.remove-item{color:#667085}
+.quantity-control{border-color:#d0d7e2}
+.quantity-control button{color:#172033}
+.category-filter-note{color:#667085}
+.category-filter-note a,.auth-helper a{color:#155b96}
+.policy-page{background:#fff;color:#172033}
+.policy-container>.eyebrow{color:#e87516}
+.policy-container a{color:#155b96}
+.policy-container section{border-color:#e5e9f0}
+.policy-container section p,.policy-intro,.policy-contact p{color:#536174}
+.policy-contact{background:#f5f7fa;border-color:#e1e6ee}
+.customer-order-card,.orders-empty{background:#fff;border-color:#e1e6ee;color:#172033}
+.customer-order-bottom span,.customer-order-bottom small{color:#667085}
+.customer-order-total b,.customer-order-bottom b{color:#172033}
+.orders-empty p{color:#667085}
+.orders-empty a{color:#155b96}
+.order-price-breakdown>div{color:#667085}
+.order-price-breakdown b,.order-price-breakdown .order-grand-total{color:#172033}
+.order-detail-list dt{color:#667085}
+.order-detail-list dd{color:#344054}
+.order-status-heading{border-color:#e5e9f0}
+.inventory-alert{border-color:#f2d3a4;background:#fff7e8;color:#9a4d0a}
+.inventory-alert span{color:#a16207}
+.inventory-status{border-color:#d0d7e2;color:#344054}
+.inventory-status.is-out{border-color:#f2c5c5;color:#b42318}
+.inventory-status.is-low{border-color:#f2d3a4;color:#a15c07}
+.inventory-status.is-ok{border-color:#b7e1c5;color:#167647}
+.sales-bar-column>b,.sales-bar-column>small{color:#667085}
+.sales-bar-track{background:#e9edf3}
+.sales-bar-fill{background:#e87516}
+.sales-bar-column>span{color:#344054}
+.sales-status-grid>div{background:#f8fafc;border-color:#e1e6ee}
+.sales-status-grid span{color:#667085}
+.coupon-form label{color:#344054}
+.coupon-form input,.coupon-form select{background:#fff;color:#172033;border-color:#d0d7e2}
+.coupon-list small{color:#667085}
+.track-order-card{background:#fff;border-color:#e1e6ee;color:#172033;box-shadow:0 12px 35px #24364b0c}
+.track-order-form label{color:#344054}
+.track-order-form input{background:#fff;color:#172033;border-color:#d0d7e2}
+.track-order-message{color:#b42318}
+.order-status{background:#e9f0f8;color:#123b66}
+.track-step{color:#98a2b3}
+.track-step:not(:last-child):before{background:#d0d7e2}
+.track-step.is-complete{color:#344054}
+.track-step.is-complete:not(:last-child):before{background:#e87516}
+.track-step-dot{border-color:#c5ced9;background:#fff}
+.track-step.is-complete .track-step-dot{background:#e87516;color:#fff;border-color:#e87516}
+.track-step small{color:#667085}
+.track-result-meta{border-color:#e5e9f0}
+.track-result-meta span{color:#667085}
+.track-result-meta b{color:#344054}
+.track-cancelled{background:#fff0ef;color:#b42318}
+.admin-order-detail .admin-heading p:not(.eyebrow){color:#667085}
+.admin-form input:focus-visible,.admin-form textarea:focus-visible,.admin-form select:focus-visible,.status-form select:focus-visible,.button:focus-visible,.mini-button:focus-visible{outline:2px solid #e87516;outline-offset:2px}
+.admin-sidebar a:focus-visible{outline:2px solid #e87516;outline-offset:2px}
+@media(max-width:850px){
+ .admin-sidebar{background:#fff;border-bottom:1px solid #e5e9f0}
+}
