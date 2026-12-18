@@ -200,3 +200,17 @@ body{background:#0b0b0d;color:#f2f2f0}
 .order-detail-status-form select{width:100%;background:#0e0e10;color:#f2f2f0;border:1px solid #414147;padding:12px;border-radius:4px}
 .admin-order-detail .admin-heading p:not(.eyebrow){color:#a5a5aa}
 @media(max-width:850px){.admin-order-grid{grid-template-columns:1fr}}
+
+
+/* Inventory overview */
+.inventory-stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.inventory-alert{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:15px 18px;margin:0 0 18px;border:1px solid #66513b;background:#211a13;color:#f1d4ad;font-size:13px}
+.inventory-alert span{color:#d2bda4}
+.inventory-product{display:flex;align-items:center;gap:10px;min-width:180px}
+.inventory-product img,.inventory-placeholder{width:38px;height:38px;object-fit:cover;border:1px solid #39393e;background:#1b1b1e}
+.inventory-placeholder{display:grid;place-items:center;color:#aaa;font-weight:700}
+.inventory-product b{font-size:12px}
+.inventory-status{display:inline-flex;padding:6px 9px;border-radius:20px;border:1px solid #45454a;font-size:10px;white-space:nowrap}
+.inventory-status.is-out{border-color:#805252;color:#efb7b7}
+.inventory-status.is-low{border-color:#80613e;color:#e9c18d}
+.inventory-status.is-ok{border-color:#4d6c54;color:#c4dfc9}
