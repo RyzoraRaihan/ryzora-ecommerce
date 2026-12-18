@@ -13,6 +13,8 @@ async function requireAdmin() {
 }
 export async function saveProduct(formData:FormData) {
  const supabase=await requireAdmin();
+ const image=formData.get("image");
+ if(image instanceof File && image.size>0 && (image.size>5*1024*1024 || !["image/jpeg","image/png","image/webp","image/avif"].includes(image.type))) throw new Error("Image must be JPEG, PNG, WebP or AVIF and no larger than 5 MB.");
  const id=String(formData.get("id")||"");
  const name=String(formData.get("name")||"").trim();
  const slug=String(formData.get("slug")||"").trim().toLowerCase();
@@ -33,10 +35,9 @@ export async function saveProduct(formData:FormData) {
    if(result.error) throw new Error(result.error.message);
    productId=result.data.id;
  }
- const image=formData.get("image");
  if(image instanceof File && image.size>0) {
-   if(image.size>5*1024*1024 || !["image/jpeg","image/png","image/webp","image/avif"].includes(image.type)) throw new Error("Image must be JPEG, PNG, WebP or AVIF and no larger than 5 MB.");
-   const ext=image.name.split(".").pop()?.toLowerCase()||"jpg";
+   const extByType:Record<string,string>={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"};
+   const ext=extByType[image.type];
    const path=`${productId}/${crypto.randomUUID()}.${ext}`;
    const {error:uploadError}=await supabase.storage.from("product-images").upload(path,image,{contentType:image.type,upsert:false});
    if(uploadError) throw new Error(uploadError.message);
