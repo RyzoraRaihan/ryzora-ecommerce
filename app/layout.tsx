@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import "./globals.css";
 import { Header } from "@/components/header";
 
@@ -25,5 +26,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><Header />{children}<footer className="footer"><div className="container footer-inner"><b>RYZORA</b><span>Smart Choice. Better Life.</span><span>© {new Date().getFullYear()} RYZORA</span></div></footer></body></html>;
+  return <html lang="en"><body><Header />{children}<footer className="footer"><div className="container footer-inner"><b>RYZORA</b><span>Smart Choice. Better Life.</span><nav className="footer-links"><Link href="/policies#delivery">Delivery</Link><Link href="/policies#returns">Returns</Link><Link href="/policies#privacy">Privacy</Link><Link href="/policies#terms">Terms</Link></nav><span>© {new Date().getFullYear()} RYZORA</span></div></footer></body></html>;
 }
