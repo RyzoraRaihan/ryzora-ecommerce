@@ -130,3 +130,5 @@ body{background:#0b0b0d;color:#f2f2f0}
 .category-actions{display:flex;justify-content:flex-end}
 .category-admin-card>.link-button{justify-self:end}
 @media(max-width:850px){.category-admin-grid{grid-template-columns:1fr}}
+
+.detail-price-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.detail-price-row .detail-price{margin:0}.detail-price-row del{color:#99999e;font-size:14px}.detail-price-row .sale-tag{position:static;display:inline-block}
