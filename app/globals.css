@@ -120,3 +120,13 @@ body{background:#0b0b0d;color:#f2f2f0}
 .auth-helper{text-align:right;font-size:11px}
 @media(max-width:850px){.cart-layout{grid-template-columns:1fr}}
 @media(max-width:600px){.cart-item{grid-template-columns:48px minmax(0,1fr) auto;gap:10px}.cart-item-mark{width:48px;height:48px}.quantity-control{grid-column:2;justify-self:start}.cart-line-total{grid-column:3;grid-row:1}.remove-item{grid-column:3;grid-row:2}.brand-wordmark{font-size:22px}}
+
+
+/* Category management workspace */
+.category-admin-grid{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr);gap:20px;align-items:start}
+.category-admin-grid h2,.category-admin-list>h2{font:700 18px Manrope;margin:0 0 18px}
+.category-admin-list{display:grid;gap:12px}
+.category-admin-card{display:grid;gap:12px}
+.category-actions{display:flex;justify-content:flex-end}
+.category-admin-card>.link-button{justify-self:end}
+@media(max-width:850px){.category-admin-grid{grid-template-columns:1fr}}
