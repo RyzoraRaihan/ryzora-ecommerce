@@ -9,6 +9,7 @@ export default function Checkout() {
   const [items, setItems] = useState<CartItem[]>([]);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [district, setDistrict] = useState("");
   const [note, setNote] = useState("");
@@ -29,17 +30,23 @@ export default function Checkout() {
     setBusy(true);
     setMessage("");
     setEmailMessage("");
+    let signedIn = false;
     try {
       const supabase = createClient();
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        setMessage("Please sign in before placing your order.");
-        return;
-      }
+      signedIn = !!session;
+
       const { data, error } = await supabase.functions.invoke("checkout", {
         body: {
           items: items.map(item => ({ product_id: item.id, quantity: item.quantity })),
-          shipping_address: { recipient_name: name, phone, street_address: address, district, division: "Bangladesh" },
+          shipping_address: {
+            recipient_name: name.trim(),
+            phone: phone.trim(),
+            email: email.trim() || undefined,
+            street_address: address.trim(),
+            district: district.trim(),
+            division: "Bangladesh"
+          },
           customer_note: note,
           payment_method: "cod",
           coupon_code: couponCode.trim() || null
@@ -54,18 +61,22 @@ export default function Checkout() {
       setPlacedOrder(data.order);
       setMessage(`Order placed successfully: ${data.order.order_number}`);
 
-      try {
-        const emailResponse = await fetch("/api/test-order-email", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ order_number: data.order.order_number })
-        });
-        const emailResult = await emailResponse.json();
-        setEmailMessage(emailResponse.ok
-          ? emailResult.message
-          : `Test email not sent: ${emailResult.error || "Please check the email setup."}`);
-      } catch {
-        setEmailMessage("Order placed, but the test email could not be sent. Please try again later.");
+      if (signedIn) {
+        try {
+          const emailResponse = await fetch("/api/test-order-email", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ order_number: data.order.order_number })
+          });
+          const emailResult = await emailResponse.json();
+          setEmailMessage(emailResponse.ok
+            ? emailResult.message
+            : `Test email not sent: ${emailResult.error || "Please check the email setup."}`);
+        } catch {
+          setEmailMessage("Order placed, but the store test email could not be sent.");
+        }
+      } else if (email.trim()) {
+        setEmailMessage("Your email address has been saved with this order. Customer email invoices will be enabled after RYZORA verifies its sending domain.");
       }
     } catch {
       setMessage("Unable to reach checkout. Please try again.");
@@ -80,9 +91,10 @@ export default function Checkout() {
         <p className="eyebrow">SECURE CHECKOUT</p>
         <h1>Delivery details</h1>
         <div className="checkout-form">
-          <label>Recipient name<input value={name} onChange={e => setName(e.target.value)} required /></label>
-          <label>Mobile number<input value={phone} onChange={e => setPhone(e.target.value)} required /></label>
-          <label>Full delivery address<textarea value={address} onChange={e => setAddress(e.target.value)} required /></label>
+          <label>Recipient name<input value={name} onChange={e => setName(e.target.value)} required autoComplete="name" /></label>
+          <label>Mobile number<input value={phone} onChange={e => setPhone(e.target.value)} required inputMode="tel" autoComplete="tel" /></label>
+          <label>Email address (optional)<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" autoComplete="email" /></label>
+          <label>Full delivery address<textarea value={address} onChange={e => setAddress(e.target.value)} required autoComplete="street-address" /></label>
           <label>District<input value={district} onChange={e => setDistrict(e.target.value)} /></label>
           <label>Order note (optional)<textarea value={note} onChange={e => setNote(e.target.value)} /></label>
           <label>Coupon code (optional)<input value={couponCode} onChange={e => setCouponCode(e.target.value.toUpperCase())} placeholder="Enter coupon code" autoCapitalize="characters" /></label>
