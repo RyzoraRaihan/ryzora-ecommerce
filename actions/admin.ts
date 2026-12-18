@@ -95,3 +95,50 @@ export async function deleteCategory(formData: FormData) {
   revalidatePath("/admin/categories");
   redirect("/admin/categories");
 }
+
+
+export async function saveCoupon(formData: FormData) {
+  const supabase = await requireAdmin();
+  const code = String(formData.get("code") || "").trim().toUpperCase();
+  const description = String(formData.get("description") || "").trim() || null;
+  const discountType = String(formData.get("discount_type") || "");
+  const discountValue = Number(formData.get("discount_value"));
+  const minimumOrderAmount = Number(formData.get("minimum_order_amount") || 0);
+  const maximumRaw = String(formData.get("maximum_discount") || "").trim();
+  const usageRaw = String(formData.get("usage_limit") || "").trim();
+  const maximumDiscount = maximumRaw ? Number(maximumRaw) : null;
+  const usageLimit = usageRaw ? Number(usageRaw) : null;
+  const startsRaw = String(formData.get("starts_at") || "").trim();
+  const expiresRaw = String(formData.get("expires_at") || "").trim();
+  const startsAt = startsRaw ? new Date(startsRaw).toISOString() : null;
+  const expiresAt = expiresRaw ? new Date(expiresRaw).toISOString() : null;
+  if (!/^[A-Z0-9_-]{3,40}$/.test(code) || !["fixed", "percentage"].includes(discountType) ||
+      !Number.isFinite(discountValue) || discountValue <= 0 ||
+      (discountType === "percentage" && discountValue > 100) ||
+      !Number.isFinite(minimumOrderAmount) || minimumOrderAmount < 0 ||
+      (maximumDiscount !== null && (!Number.isFinite(maximumDiscount) || maximumDiscount < 0)) ||
+      (usageLimit !== null && (!Number.isInteger(usageLimit) || usageLimit < 1)) ||
+      (startsAt && Number.isNaN(Date.parse(startsAt))) || (expiresAt && Number.isNaN(Date.parse(expiresAt))) ||
+      (startsAt && expiresAt && new Date(expiresAt) <= new Date(startsAt))) {
+    throw new Error("Please check the coupon code, discount, limits and validity dates.");
+  }
+  const { error } = await supabase.from("coupons").insert({
+    code, description, discount_type: discountType, discount_value: discountValue,
+    minimum_order_amount: minimumOrderAmount, maximum_discount: maximumDiscount,
+    usage_limit: usageLimit, starts_at: startsAt, expires_at: expiresAt,
+    is_active: formData.get("is_active") === "on"
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/coupons");
+  redirect("/admin/coupons");
+}
+
+export async function deleteCoupon(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("id") || "");
+  if (!id) throw new Error("Coupon not found.");
+  const { error } = await supabase.from("coupons").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/coupons");
+  redirect("/admin/coupons");
+}
