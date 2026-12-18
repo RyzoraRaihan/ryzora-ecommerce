@@ -7,13 +7,12 @@ const secretMap = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
 const PUBLISHABLE_KEY =
   (publishableMap.default ? Deno.env.get(publishableMap.default) : null) ??
   Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+const LEGACY_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const SECRET_KEY =
   (secretMap.default ? Deno.env.get(secretMap.default) : null) ??
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
 const allowedOrigins = new Set([
-  "https://ryzorabd.com",
-  "https://www.ryzorabd.com",
   "https://ryzora-ecommerce.vercel.app",
   "https://ryzora-ecommerce-ryzoraraihan.vercel.app",
   "https://ryzora-ecommerce-git-main-ryzoraraihan.vercel.app",
@@ -21,7 +20,9 @@ const allowedOrigins = new Set([
 ]);
 
 function corsHeaders(origin: string | null) {
-  const allowed = origin && allowedOrigins.has(origin) ? origin : "https://ryzorabd.com";
+  const allowed = origin && allowedOrigins.has(origin)
+    ? origin
+    : "https://ryzora-ecommerce-ryzoraraihan.vercel.app";
   return {
     "Access-Control-Allow-Origin": allowed,
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
@@ -44,39 +45,79 @@ Deno.serve(async (req: Request) => {
   if (!SUPABASE_URL || !PUBLISHABLE_KEY || !SECRET_KEY) {
     return json({ error: "Checkout service is not configured" }, 503, origin);
   }
+
   try {
+    if (req.headers.get("apikey") !== PUBLISHABLE_KEY) {
+      return json({ error: "Invalid project API key" }, 401, origin);
+    }
+
+    let userId: string | null = null;
     const authorization = req.headers.get("Authorization");
-    if (!authorization?.startsWith("Bearer ")) return json({ error: "Authentication required" }, 401, origin);
-    const userClient = createClient(SUPABASE_URL, PUBLISHABLE_KEY, {
-      global: { headers: { Authorization: authorization } },
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const { data: userData, error: userError } = await userClient.auth.getUser();
-    if (userError || !userData.user) return json({ error: "Invalid or expired session" }, 401, origin);
+    if (authorization) {
+      if (!authorization.startsWith("Bearer ")) {
+        return json({ error: "Invalid authorization header" }, 401, origin);
+      }
+      const token = authorization.slice(7).trim();
+      const isProjectKey = token === PUBLISHABLE_KEY || (LEGACY_ANON_KEY !== "" && token === LEGACY_ANON_KEY);
+      if (!isProjectKey) {
+        const userClient = createClient(SUPABASE_URL, PUBLISHABLE_KEY, {
+          global: { headers: { Authorization: authorization } },
+          auth: { persistSession: false, autoRefreshToken: false },
+        });
+        const { data: userData, error: userError } = await userClient.auth.getUser(token);
+        if (userError || !userData.user) {
+          return json({ error: "Invalid or expired session" }, 401, origin);
+        }
+        userId = userData.user.id;
+      }
+    }
 
     const body = await req.json();
     if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > 50) {
       return json({ error: "Cart must contain between 1 and 50 items" }, 400, origin);
     }
-    if (!body.shipping_address || typeof body.shipping_address !== "object") {
+    if (!body.shipping_address || typeof body.shipping_address !== "object" || Array.isArray(body.shipping_address)) {
       return json({ error: "Shipping address is required" }, 400, origin);
     }
     if ((body.payment_method ?? "cod").toLowerCase() !== "cod") {
       return json({ error: "Only Cash on Delivery is currently available" }, 400, origin);
     }
+
+    const rawAddress = body.shipping_address;
+    const recipientName = typeof rawAddress.recipient_name === "string" ? rawAddress.recipient_name.trim().slice(0, 150) : "";
+    const phone = typeof rawAddress.phone === "string" ? rawAddress.phone.trim().slice(0, 30) : "";
+    const streetAddress = typeof rawAddress.street_address === "string" ? rawAddress.street_address.trim().slice(0, 500) : "";
+    if (!recipientName || !phone || !streetAddress) {
+      return json({ error: "Name, phone number and delivery address are required" }, 400, origin);
+    }
+    const email = typeof rawAddress.email === "string" ? rawAddress.email.trim().slice(0, 254) : "";
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return json({ error: "Please enter a valid email address" }, 400, origin);
+    }
+    const shippingAddress = {
+      recipient_name: recipientName,
+      phone,
+      street_address: streetAddress,
+      district: typeof rawAddress.district === "string" ? rawAddress.district.trim().slice(0, 100) : "",
+      division: "Bangladesh",
+      ...(email ? { email } : {}),
+    };
+
     const items = body.items.map((item: { product_id: string; quantity: number }) => ({
       product_id: item.product_id,
       quantity: Number(item.quantity),
     }));
-    const couponCode = typeof body.coupon_code === "string" ? body.coupon_code.trim().toUpperCase().slice(0, 40) : null;
+    const couponCode = typeof body.coupon_code === "string"
+      ? body.coupon_code.trim().toUpperCase().slice(0, 40)
+      : null;
 
     const adminClient = createClient(SUPABASE_URL, SECRET_KEY, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const { data, error } = await adminClient.rpc("checkout_create_order", {
-      p_user_id: userData.user.id,
+      p_user_id: userId,
       p_items: items,
-      p_shipping_address: body.shipping_address,
+      p_shipping_address: shippingAddress,
       p_customer_note: typeof body.customer_note === "string" ? body.customer_note.slice(0, 1000) : null,
       p_payment_method: "cod",
       p_coupon_code: couponCode || null,
