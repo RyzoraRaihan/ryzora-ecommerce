@@ -218,3 +218,19 @@ body{background:#0b0b0d;color:#f2f2f0}
 
 /* Customer management */
 .customer-stats{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+
+
+/* Seven-day sales analytics */
+.sales-chart-panel,.sales-status-panel{margin-top:20px;padding:22px}
+.sales-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;min-height:240px;padding-top:22px}
+.sales-bar-column{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.sales-bar-column>b{font-size:10px;color:#c9c9ce;white-space:nowrap}
+.sales-bar-track{height:145px;width:min(100%,42px);display:flex;align-items:flex-end;background:#242428;border-radius:4px 4px 0 0;overflow:hidden}
+.sales-bar-fill{width:100%;background:#b8b5ad;border-radius:4px 4px 0 0;min-height:3px}
+.sales-bar-column>span{font-size:11px;color:#e4e4e1}
+.sales-bar-column>small{font-size:10px;color:#9999a0}
+.sales-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.sales-status-grid>div{display:flex;justify-content:space-between;gap:8px;padding:13px;background:#1a1a1d;border:1px solid #343439}
+.sales-status-grid span{font-size:11px;color:#b5b5ba;text-transform:capitalize}
+.sales-status-grid b{font-size:14px}
+@media(max-width:600px){.sales-chart-panel,.sales-status-panel{padding:15px}.sales-bars{gap:5px}.sales-bar-column>b{font-size:8px}.sales-bar-column>span{font-size:9px}.sales-bar-column>small{font-size:8px}}
