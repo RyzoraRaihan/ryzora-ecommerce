@@ -18,7 +18,7 @@ export async function Header() {
         <img src="/ryzora-logo.svg" alt="RYZORA — Smart Choice. Better Life." className="brand-logo" />
       </Link>
       <nav className="store-main-nav"><Link href="/">Home</Link><Link href="/#categories">Shop by Category</Link><Link href="/#featured">Latest Products</Link><Link href="/#flash-sale">Offers</Link></nav>
-      <div className="nav-actions"><Link className="nav-pill" href="/track-order">Track Order</Link><Link className="nav-pill" href={accountHref}>{accountLabel}</Link>{user&&<form action="/auth/signout" method="post" className="header-signout"><button type="submit">Sign out</button></form>}<Link className="cart-link" href="/cart">Cart <span>→</span></Link></div>
+      <div className="nav-actions"><Link className="nav-pill" href={accountHref}>{accountLabel}</Link>{user&&<form action="/auth/signout" method="post" className="header-signout"><button type="submit">Sign out</button></form>}<Link className="cart-link" href="/cart">Cart <span>→</span></Link></div>
     </div>
     <div className="store-category-bar"><div className="container store-category-inner"><span className="store-category-label">EXPLORE RYZORA</span><Link href="/#categories">All Categories</Link><Link href="/#featured">Mobile & Accessories</Link><Link href="/#featured">Audio & Wearables</Link><Link href="/#flash-sale">Hot Deals</Link><span className="store-category-spacer"/><span className="store-category-note">Shop smart. Live better.</span></div></div>
   </header>;
