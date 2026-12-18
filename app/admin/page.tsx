@@ -59,6 +59,16 @@ export default async function AdminHome() {
             <div className="stat-card"><span>Out of stock</span><b>{outOfStock}</b><small><Link href="/admin/inventory">Review inventory ↗</Link></small></div>
           </div>
 
+          <section className="admin-panel admin-quick-actions">
+            <div className="panel-head"><div><p className="eyebrow">SHORTCUTS</p><h2>Quick actions</h2></div><span>Common store tasks</span></div>
+            <div className="admin-shortcut-grid">
+              <Link href="/admin/products/new"><b>+ Add product</b><small>Create a new catalogue item</small></Link>
+              <Link href="/admin/orders"><b>Manage orders ↗</b><small>Review and update fulfilment</small></Link>
+              <Link href="/admin/inventory"><b>Check inventory ↗</b><small>Review low and unavailable stock</small></Link>
+              <Link href="/admin/coupons"><b>Create promotion ↗</b><small>Set up a discount code</small></Link>
+            </div>
+          </section>
+
           <div className="admin-panel">
             <div className="panel-head">
               <div><p className="eyebrow">LATEST ACTIVITY</p><h2>Recent orders</h2></div>
