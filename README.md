@@ -1,48 +1,45 @@
-# RYZORA E-commerce — Next.js + Supabase
+# RYZORA E-commerce
 
-A responsive storefront and admin workspace scaffold for RYZORA.
+RYZORA's storefront and admin workspace built with Next.js and Supabase.
 
-## Connected Supabase project
-- Project ref: `snirtqayojlyqrtwlpbf`
-- URL: `https://snirtqayojlyqrtwlpbf.supabase.co`
-- Region: Mumbai (`ap-south-1`)
-- Database is separate from STOCKORA.
+## Connected services
 
-## Setup
-1. Install Node.js 20.9+.
+- GitHub: https://github.com/RyzoraRaihan/ryzora-ecommerce
+- Vercel project: https://vercel.com/ryzoraraihan/ryzora-ecommerce
+- Production site: https://ryzora-ecommerce.vercel.app
+- Supabase project: `RYZORA-Ecommerce` (`snirtqayojlyqrtwlpbf`, Mumbai / `ap-south-1`)
+- The RYZORA database is separate from STOCKORA.
+
+## Features
+
+- Premium dark storefront with Flash Sale and category filtering
+- Product detail pages, cart quantity controls and Cash on Delivery checkout
+- Supabase email/password signup, login, sign-out and password reset
+- Admin dashboard, product create/edit/delete, category management and order status updates
+- Product image upload to the public `product-images` Storage bucket
+- Server-side admin checks and database Row Level Security
+- Checkout Edge Function validates the signed-in user and delegates order creation to a database RPC that recalculates prices and checks stock
+- SEO metadata, robots.txt and a dynamic product sitemap
+
+## First admin account
+
+Create an account through `/auth/signup` using the configured owner email. The database trigger assigns the `admin` role to `raihan.khajatelecom@gmail.com` when that account is created. The account has not yet been registered in this Supabase project, so the first signup is still required.
+
+## Local setup
+
+1. Install Node.js 20.9 or newer.
 2. Copy `.env.example` to `.env.local`.
-3. Add the RYZORA publishable key from Supabase Dashboard → Project Settings → API Keys.
-4. Run:
-   ```bash
-   npm install
-   npm run dev
-   ```
-5. Open http://localhost:3000.
+3. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `NEXT_PUBLIC_SITE_URL`.
+4. Run `npm install`, then `npm run dev`.
+5. Run `npm run build` before production release.
 
-## Features in this starter
-- RYZORA storefront landing page and product listing
-- Product details page
-- Supabase email/password signup and login
-- Admin route protected by `user_roles.role = 'admin'`
-- Admin dashboard, product create/edit/delete, product image upload, order status management
-- Checkout calls the deployed `checkout` Edge Function (COD only)
-- Uses the existing `product-images` public Storage bucket
+Only the publishable key belongs in browser configuration. Never expose a Supabase secret/service-role key in `NEXT_PUBLIC_*` variables or client code.
 
-## First admin
-Sign up with `raihan.khajatelecom@gmail.com`. The database signup trigger assigns the `admin` role to that exact email on signup. If the account already existed before the trigger change, an admin must assign the role through a trusted Supabase admin process.
+## Before public launch
 
-## Security notes
-- Only the publishable key belongs in `.env.local` / browser configuration.
-- Never put Supabase secret/service-role keys in `NEXT_PUBLIC_*`, source files, or the browser.
-- Admin authorization is checked on the server and again by database RLS.
-- Customer checkout runs through the Edge Function; browser code does not write orders directly.
-
-## Current scope / remaining production work
-- COD only; bKash/Nagad/card gateway integration is not configured.
-- Category CRUD UI is not yet included; the existing Storage bucket supports admin-only image uploads.
-- Delivery fee is currently zero in checkout RPC; configure a delivery-fee rule before launch.
-- Add order tracking, password reset, email templates, SEO metadata, analytics, privacy/return policies and production domain configuration.
-- Run `npm install`, `npm run build`, then test sign-up, admin access, product CRUD and COD checkout before publishing.
-
-## Supabase types
-Run `supabase gen types typescript --project-id snirtqayojlyqrtwlpbf > lib/database.types.ts` when Supabase CLI is installed and authenticated.
+- Checkout currently supports Cash on Delivery only; bKash, Nagad and card gateway integrations are not connected.
+- Delivery fee is currently BDT 0 in the checkout database function and must be configured before charging delivery.
+- Configure the Supabase Auth redirect URL allowlist for the production domain and password-reset callback.
+- Add final customer support, privacy, shipping, return/refund and terms pages.
+- Upload the official RYZORA logo as `public/ryzora-logo.png`; until then the header displays a text wordmark.
+- Test signup, admin access, product/category management, image upload, cart and COD checkout with a real test account before launch.
