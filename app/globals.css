@@ -132,3 +132,22 @@ body{background:#0b0b0d;color:#f2f2f0}
 @media(max-width:850px){.category-admin-grid{grid-template-columns:1fr}}
 
 .detail-price-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.detail-price-row .detail-price{margin:0}.detail-price-row del{color:#99999e;font-size:14px}.detail-price-row .sale-tag{position:static;display:inline-block}
+
+
+/* Store policies */
+.footer-links{display:flex;gap:18px;flex-wrap:wrap}
+.footer-links a{color:#a8a8ad;font-size:11px;text-decoration:none}
+.footer-links a:hover{color:#f2f2f0}
+.policy-page{min-height:70vh;padding:72px 0 100px;background:#0c0c0e;color:#f1f1ef}
+.policy-container{max-width:860px}
+.policy-container>.eyebrow{color:#b8b5ad;letter-spacing:2px}
+.policy-container h1{font:700 clamp(34px,5vw,54px) Manrope,sans-serif;letter-spacing:-1.8px;margin:14px 0 18px}
+.policy-intro{max-width:680px;color:#aaaab0;line-height:1.8;margin-bottom:48px}
+.policy-container a{color:#e8e5df;text-decoration:underline;text-underline-offset:3px}
+.policy-container section{padding:26px 0;border-top:1px solid #2b2b30;scroll-margin-top:90px}
+.policy-container section h2{font:650 21px Manrope,sans-serif;margin:0 0 14px}
+.policy-container section p{color:#b5b5ba;font-size:14px;line-height:1.85;margin:10px 0}
+.policy-contact{margin-top:28px;padding:24px;background:#151517;border:1px solid #303035}
+.policy-contact p{color:#b5b5ba;font-size:14px}
+.policy-contact>a{display:inline-block;margin-top:8px}
+@media(max-width:600px){.policy-page{padding:48px 0 70px}.footer-links{gap:12px}.footer-inner{gap:14px;flex-wrap:wrap}}
