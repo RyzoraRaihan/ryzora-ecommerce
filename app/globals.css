@@ -88,3 +88,8 @@ body{background:#0b0b0d;color:#f2f2f0}
 .order-summary{background:#151517;border:1px solid #303035}
 .summary-row,.summary-total{border-color:#303035;color:#e6e6e4}
 @media(max-width:520px){.nav-pill{padding:8px 11px}.hero-copy{padding-top:50px}.section-head h2{font-size:29px}}
+
+/* Official RYZORA header logo */
+.brand-logo-link{display:inline-flex;align-items:center;flex:0 0 auto;line-height:0}
+.brand-logo{display:block;width:148px;height:auto;max-height:38px;object-fit:contain}
+@media(max-width:520px){.brand-logo{width:126px;max-height:31px}}
