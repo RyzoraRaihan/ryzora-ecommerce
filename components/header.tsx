@@ -8,12 +8,12 @@ export async function Header() {
   let accountLabel = "Login";
   if (user) {
     const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle();
-    accountHref = role?.role === "admin" ? "/admin" : "/auth/signout";
-    accountLabel = role?.role === "admin" ? "Admin" : "Sign out";
+    accountHref = role?.role === "admin" ? "/admin" : "/account/orders";
+    accountLabel = role?.role === "admin" ? "Admin" : "My orders";
   }
   return <header className="header"><div className="container nav">
     <Link href="/" className="brand brand-logo-link" aria-label="RYZORA home"><span className="brand-wordmark">RYZORA</span></Link>
     <nav><Link href="/">Shop</Link><Link href="/#categories">Categories</Link><Link href="/#featured">Featured</Link></nav>
-    <div className="nav-actions"><Link className="nav-pill" href={accountHref}>{accountLabel}</Link><Link className="cart-link" href="/cart">Cart <span>→</span></Link></div>
+    <div className="nav-actions"><Link className="nav-pill" href={accountHref}>{accountLabel}</Link>{user&&<Link className="nav-pill" href="/auth/signout">Sign out</Link>}<Link className="cart-link" href="/cart">Cart <span>→</span></Link></div>
   </div></header>;
 }
