@@ -253,3 +253,31 @@ body{background:#0b0b0d;color:#f2f2f0}
 .footer-logo{display:block;width:164px;height:auto;max-height:44px;object-fit:contain}
 .footer-logo-link{display:inline-flex;align-items:center;line-height:0}
 @media(max-width:520px){.brand-logo{width:145px;max-height:40px}.footer-logo{width:145px;max-height:40px}}
+
+/* RYZORA 2026 editorial product hero banner */
+.hero-grid{min-height:570px;grid-template-columns:1.02fr .98fr}
+.hero-copy{position:relative;z-index:4}
+.hero h1{font-size:clamp(54px,6.5vw,82px);letter-spacing:-4px}
+.hero-product-art{isolation:isolate;min-height:520px}
+.hero-glow{position:absolute;width:390px;height:390px;border-radius:50%;background:radial-gradient(circle,#77736b36 0%,#77736b12 48%,transparent 72%);filter:blur(8px)}
+.hero-product{position:absolute}
+.hero-phone{z-index:3;width:168px;height:322px;left:39%;top:18%;border:6px solid #77777b;border-radius:30px;background:linear-gradient(145deg,#29292e,#101013 65%);box-shadow:24px 35px 70px #000b;transform:rotate(9deg);display:flex;align-items:center;justify-content:center;flex-direction:column}
+.hero-phone:before{content:"";position:absolute;inset:7px;border-radius:20px;background:radial-gradient(ellipse at 50% 30%,#77736b55,transparent 60%),linear-gradient(150deg,#252529,#111114)}
+.phone-camera{position:absolute;z-index:2;top:13px;left:13px;width:48px;height:48px;border-radius:15px;background:#17171a;border:1px solid #55555b;display:grid;grid-template-columns:repeat(2,12px);gap:5px;padding:7px}
+.phone-camera i{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#aaa 0 12%,#333 35%,#080809 70%);border:1px solid #777}
+.phone-mark{position:relative;z-index:2;font:800 88px Manrope;color:#dedbd4;text-shadow:0 5px 30px #fff3}
+.hero-phone small{position:relative;z-index:2;color:#bcb9b2;font-size:8px;letter-spacing:4px}
+.hero-headphone{z-index:2;width:230px;height:230px;left:4%;top:27%;transform:rotate(-16deg)}
+.headphone-band{position:absolute;left:40px;top:15px;width:150px;height:170px;border:19px solid #b5b2ab;border-bottom:0;border-radius:100px 100px 0 0;filter:drop-shadow(8px 12px 10px #0009)}
+.earcup{position:absolute;top:142px;width:48px;height:78px;border-radius:19px;background:linear-gradient(90deg,#4a4a4e,#d1cec7 45%,#77777c);border:2px solid #999690;box-shadow:8px 14px 22px #0009}
+.earcup-left{left:29px}.earcup-right{right:29px}
+.hero-watch{z-index:4;right:4%;bottom:15%;width:110px;height:170px;transform:rotate(17deg)}
+.watch-strap{position:absolute;left:27px;top:0;width:56px;height:170px;border-radius:25px;background:repeating-linear-gradient(0deg,#77777b 0 7px,#55555a 8px 10px);border:1px solid #999}
+.watch-face{position:absolute;top:43px;left:0;width:110px;height:85px;border-radius:25px;border:7px solid #aaa7a0;background:radial-gradient(circle at 50% 40%,#414146,#111114 70%);box-shadow:0 15px 30px #000a;display:grid;place-items:center;color:#e9e6df;font:700 17px Manrope}
+.watch-face i{position:absolute;width:4px;height:17px;background:#d8d4cc;top:15px;left:50%;transform:rotate(35deg);transform-origin:bottom;border-radius:3px}
+.hero-product-label{position:absolute;z-index:5;font-size:9px;letter-spacing:1.5px;font-weight:800;color:#d9d6cf}
+.label-tech{right:1%;top:19%;border:1px solid #ffffff2b;padding:12px 14px;transform:rotate(4deg)}
+.label-pick{left:3%;bottom:14%;background:#e9e6df;color:#171719;padding:13px 15px;box-shadow:0 12px 30px #0008;transform:rotate(-5deg)}
+.label-pick span{margin-left:14px}
+@media(max-width:850px){.hero-grid{grid-template-columns:1fr}.hero-copy{padding:58px 0 0}.hero-product-art{min-height:430px}.hero-phone{left:41%;top:14%}.hero-headphone{left:12%;top:25%}}
+@media(max-width:520px){.hero h1{font-size:54px;letter-spacing:-2.8px}.hero-copy{padding-top:46px}.hero-product-art{min-height:340px}.hero-phone{width:125px;height:242px;left:40%;top:13%;border-width:5px;border-radius:24px}.hero-phone:before{inset:6px;border-radius:17px}.phone-camera{transform:scale(.75);transform-origin:top left;top:10px;left:10px}.phone-mark{font-size:66px}.hero-headphone{transform:scale(.72) rotate(-16deg);left:0;top:18%}.hero-watch{transform:scale(.72) rotate(17deg);right:0;bottom:8%}.hero-product-label{font-size:7px;letter-spacing:1px}.label-tech{right:0;top:10%;padding:9px}.label-pick{left:0;bottom:7%;padding:10px}.hero-note{margin-top:36px}}
