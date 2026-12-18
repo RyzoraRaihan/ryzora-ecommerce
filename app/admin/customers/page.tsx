@@ -1,26 +1,118 @@
 import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/types";
 
+type CustomerRow = {
+  id: string;
+  name: string;
+  phone: string;
+  kind: "Registered" | "Guest";
+  joinedAt: string | null;
+  orderCount: number;
+  totalSpent: number;
+  lastOrder: { order_number: string; placed_at: string } | null;
+};
+
 export default async function AdminCustomers() {
- const supabase=await createClient();
- const [{data:profiles,error:pError},{data:orders,error:oError}]=await Promise.all([
-  supabase.from("profiles").select("id,full_name,phone,created_at").order("created_at",{ascending:false}).limit(500),
-  supabase.from("orders").select("id,user_id,order_number,status,total_amount,placed_at").order("placed_at",{ascending:false}).limit(2000)
- ]);
- const orderRows=orders??[];
- const customerRows=(profiles??[]).map(p=>{
-  const own=orderRows.filter(o=>o.user_id===p.id);
-  return {...p,orderCount:own.length,totalSpent:own.reduce((sum,o)=>sum+Number(o.total_amount||0),0),lastOrder:own[0]??null};
- }).sort((a,b)=>b.totalSpent-a.totalSpent);
- const totalCustomers=customerRows.length;
- const repeat=customerRows.filter(c=>c.orderCount>1).length;
- const active=customerRows.filter(c=>c.orderCount>0).length;
- return <>
-  <div className="admin-heading"><div><p className="eyebrow">CUSTOMER RELATIONSHIPS</p><h1>Customers</h1><p>Registered customer profiles and their order activity.</p></div></div>
-  <div className="stats-grid customer-stats"><div className="stat-card"><span>Registered customers</span><b>{totalCustomers}</b></div><div className="stat-card"><span>Customers with orders</span><b>{active}</b></div><div className="stat-card"><span>Repeat customers</span><b>{repeat}</b></div></div>
-  {(pError||oError)?<div className="admin-panel"><p className="empty-state">Customer data could not be loaded. Please check database access.</p></div>:
-  <div className="admin-panel table-wrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Joined</th><th>Orders</th><th>Total spent</th><th>Last order</th></tr></thead><tbody>
-   {customerRows.map(c=><tr key={c.id}><td><b>{c.full_name||"Unnamed customer"}</b><small>{c.id.slice(0,8)}…</small></td><td>{c.phone||"—"}</td><td>{new Date(c.created_at).toLocaleDateString("en-BD")}</td><td>{c.orderCount}</td><td><b>{money(c.totalSpent)}</b></td><td>{c.lastOrder?c.lastOrder.order_number:"—"}</td></tr>)}
-  </tbody></table>{!customerRows.length&&<p className="empty-state">Customer profiles will appear after registration.</p>}</div>}
- </>;
+  const supabase = await createClient();
+  const [{ data: profiles, error: profileError }, { data: orders, error: ordersError }] = await Promise.all([
+    supabase.from("profiles").select("id,full_name,phone,created_at").order("created_at", { ascending: false }).limit(1000),
+    supabase.from("orders").select("id,user_id,order_number,status,total_amount,placed_at,shipping_address").order("placed_at", { ascending: false }).limit(5000),
+  ]);
+
+  const loadError = profileError || ordersError;
+  const customers = new Map<string, CustomerRow>();
+
+  for (const profile of profiles ?? []) {
+    customers.set(`user:${profile.id}`, {
+      id: profile.id,
+      name: profile.full_name || "Unnamed customer",
+      phone: profile.phone || "",
+      kind: "Registered",
+      joinedAt: profile.created_at,
+      orderCount: 0,
+      totalSpent: 0,
+      lastOrder: null,
+    });
+  }
+
+  for (const order of orders ?? []) {
+    const address = order.shipping_address as { recipient_name?: string; phone?: string } | null;
+    const phone = (address?.phone || "").trim();
+    const key = order.user_id ? `user:${order.user_id}` : `guest:${phone || order.id}`;
+    let customer = customers.get(key);
+
+    if (!customer) {
+      customer = {
+        id: key,
+        name: address?.recipient_name || "Guest customer",
+        phone,
+        kind: "Guest",
+        joinedAt: order.placed_at,
+        orderCount: 0,
+        totalSpent: 0,
+        lastOrder: null,
+      };
+      customers.set(key, customer);
+    } else {
+      if (!customer.phone && phone) customer.phone = phone;
+      if (customer.name === "Unnamed customer" && address?.recipient_name) customer.name = address.recipient_name;
+    }
+
+    if (order.status !== "cancelled") {
+      customer.orderCount += 1;
+      customer.totalSpent += Number(order.total_amount || 0);
+    }
+    if (!customer.lastOrder || new Date(order.placed_at) > new Date(customer.lastOrder.placed_at)) {
+      customer.lastOrder = { order_number: order.order_number, placed_at: order.placed_at };
+    }
+    if (customer.kind === "Guest" && customer.joinedAt && new Date(order.placed_at) < new Date(customer.joinedAt)) {
+      customer.joinedAt = order.placed_at;
+    }
+  }
+
+  const customerRows = [...customers.values()].sort((a, b) => b.totalSpent - a.totalSpent);
+  const registeredCount = customerRows.filter((customer) => customer.kind === "Registered").length;
+  const guestCount = customerRows.filter((customer) => customer.kind === "Guest").length;
+  const activeCount = customerRows.filter((customer) => customer.orderCount > 0).length;
+  const repeatCount = customerRows.filter((customer) => customer.orderCount > 1).length;
+
+  return (
+    <>
+      <div className="admin-heading">
+        <div><p className="eyebrow">CUSTOMER RELATIONSHIPS</p><h1>Customers</h1><p>Registered accounts and guest buyers, grouped by customer identity.</p></div>
+      </div>
+
+      {loadError ? (
+        <div className="admin-panel" role="alert"><p className="empty-state">Customer data could not be loaded. Refresh the page or check Admin database permissions.</p></div>
+      ) : (
+        <>
+          <div className="stats-grid customer-stats">
+            <div className="stat-card"><span>Registered customers</span><b>{registeredCount}</b></div>
+            <div className="stat-card"><span>Guest buyers</span><b>{guestCount}</b></div>
+            <div className="stat-card"><span>Customers with orders</span><b>{activeCount}</b></div>
+            <div className="stat-card"><span>Repeat customers</span><b>{repeatCount}</b></div>
+          </div>
+          <div className="admin-panel table-wrap">
+            <table>
+              <thead><tr><th>Customer</th><th>Phone</th><th>Type</th><th>First seen</th><th>Orders</th><th>Total order value</th><th>Latest order</th></tr></thead>
+              <tbody>
+                {customerRows.map((customer) => (
+                  <tr key={customer.id}>
+                    <td><b>{customer.name}</b></td>
+                    <td>{customer.phone || "—"}</td>
+                    <td><span className="status">{customer.kind}</span></td>
+                    <td>{customer.joinedAt ? new Date(customer.joinedAt).toLocaleDateString("en-BD") : "—"}</td>
+                    <td>{customer.orderCount}</td>
+                    <td><b>{money(customer.totalSpent)}</b></td>
+                    <td>{customer.lastOrder ? customer.lastOrder.order_number : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!customerRows.length && <p className="empty-state">Customers will appear here after a registration or guest checkout.</p>}
+          </div>
+        </>
+      )}
+    </>
+  );
 }
