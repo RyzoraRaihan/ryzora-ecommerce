@@ -18,8 +18,10 @@ export async function saveProduct(formData:FormData) {
  const slug=String(formData.get("slug")||"").trim().toLowerCase();
  const price=Number(formData.get("price"));
  const stock=Number(formData.get("stock_quantity"));
- if(!name||!slug||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0) throw new Error("Please check product details.");
- const payload={name,slug,price,stock_quantity:stock,sku:String(formData.get("sku")||"")||null,short_description:String(formData.get("short_description")||"")||null,description:String(formData.get("description")||"")||null,is_active:formData.get("is_active")==="on",is_featured:formData.get("is_featured")==="on"};
+ const compareAtRaw=String(formData.get("compare_at_price")||"").trim();
+ const compareAtPrice=compareAtRaw?Number(compareAtRaw):null;
+ if(!name||!slug||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0||(compareAtPrice!==null&&(!Number.isFinite(compareAtPrice)||compareAtPrice<=price))) throw new Error("Please check product details. Compare-at price must be greater than the sale price.");
+ const payload={name,slug,price,compare_at_price:compareAtPrice,stock_quantity:stock,sku:String(formData.get("sku")||"")||null,short_description:String(formData.get("short_description")||"")||null,description:String(formData.get("description")||"")||null,is_active:formData.get("is_active")==="on",is_featured:formData.get("is_featured")==="on"};
  let productId=id;
  if(id) {
    const result=await supabase.from("products").update(payload).eq("id",id).select("id").single();
