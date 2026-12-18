@@ -3,7 +3,7 @@ import { saveCategory, deleteCategory } from "@/actions/admin";
 
 export default async function CategoriesAdmin() {
   const supabase = await createClient();
-  const { data: categories } = await supabase.from("categories").select("id,name,slug,description,sort_order,is_active").order("sort_order").order("name");
+  const { data: categories, error } = await supabase.from("categories").select("id,name,slug,description,sort_order,is_active").order("sort_order").order("name");
   return <>
     <div className="admin-heading"><div><p className="eyebrow">STORE STRUCTURE</p><h1>Categories</h1><p>Create and organise the collections shown on your storefront.</p></div></div>
     <div className="category-admin-grid">
@@ -16,7 +16,7 @@ export default async function CategoriesAdmin() {
         <button className="button button-dark">Create category</button>
       </form></section>
       <section className="category-admin-list"><h2>Existing categories</h2>
-        {(categories ?? []).map((category) => <article className="admin-panel category-admin-card" key={category.id}>
+        {error ? <p className="empty-state" role="alert">Categories could not be loaded: {error.message}</p> : (categories ?? []).map((category) => <article className="admin-panel category-admin-card" key={category.id}>
           <form action={saveCategory} className="admin-form">
             <input type="hidden" name="id" value={category.id}/>
             <label>Name<input name="name" required defaultValue={category.name}/></label>
