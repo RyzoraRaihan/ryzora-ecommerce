@@ -6,7 +6,8 @@ import { money } from "@/lib/types";
 type CartItem = { id: string; name: string; price: number; quantity: number };
 
 export default function Checkout() {
-  const [items, setItems] = useState<CartItem[]>([]);\n  const [buyNowMode, setBuyNowMode] = useState(false);
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [buyNowMode, setBuyNowMode] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
