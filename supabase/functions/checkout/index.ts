@@ -60,7 +60,7 @@ async function createInvoicePdf(order: Record<string, unknown>, items: Record<st
   let page = pdf.addPage(pageSize);
   let y = 790;
   const line = (value: unknown, size = 10, font = regular, x = 48) => {
-  return String(value ?? "").replace(/[^\x20-\x7E]/g, "?").slice(0, 100);
+    page.drawText(pdfSafeText(value), { x, y, size, font, color: rgb(0.12, 0.14, 0.13) });
     y -= size + 8;
   };
   line("RYZORA", 25, bold);
