@@ -84,7 +84,7 @@ export default function Checkout() {
           <label>Coupon code (optional)<input value={couponCode} onChange={e => setCouponCode(e.target.value.toUpperCase())} placeholder="Enter coupon code" autoCapitalize="characters" /></label>
           <p className="muted">Coupon validity and discount are securely checked when you place the order.</p>
           <div className="cod-note">Cash on Delivery · BDT</div>
-          <button className="button button-dark" disabled={busy || !items.length || !name.trim() || !phone.trim() || !address.trim()} onClick={placeOrder}>
+          <button className="button button-dark" disabled={busy || !items.length || !name.trim() || !phone.trim() || !email.trim() || !address.trim()} onClick={placeOrder}>
             {busy ? "Placing order…" : "Place order"}
           </button>
           {message && <p className="muted" role="status">{message}</p>}
