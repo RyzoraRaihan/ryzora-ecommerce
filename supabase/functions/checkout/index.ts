@@ -154,8 +154,11 @@ Deno.serve(async (req: Request) => {
     const recipientName = typeof rawAddress.recipient_name === "string" ? rawAddress.recipient_name.trim().slice(0, 150) : "";
     const phone = typeof rawAddress.phone === "string" ? rawAddress.phone.trim().slice(0, 30) : "";
     const streetAddress = typeof rawAddress.street_address === "string" ? rawAddress.street_address.trim().slice(0, 500) : "";
-    if (!recipientName || !phone || !streetAddress) {
-      return json({ error: "Name, phone number and delivery address are required" }, 400, origin);
+    const division = typeof rawAddress.division === "string" ? rawAddress.division.trim().slice(0, 80) : "";
+    const district = typeof rawAddress.district === "string" ? rawAddress.district.trim().slice(0, 80) : "";
+    const upazila = typeof rawAddress.upazila === "string" ? rawAddress.upazila.trim().slice(0, 100) : "";
+    if (!recipientName || !phone || !streetAddress || !division || !district || !upazila) {
+      return json({ error: "Name, phone, street address, division, district and upazila are required" }, 400, origin);
     }
     const email = typeof rawAddress.email === "string" ? rawAddress.email.trim().slice(0, 254) : "";
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -165,8 +168,9 @@ Deno.serve(async (req: Request) => {
       recipient_name: recipientName,
       phone,
       street_address: streetAddress,
-      district: typeof rawAddress.district === "string" ? rawAddress.district.trim().slice(0, 100) : "",
-      division: "Bangladesh",
+      division,
+      district,
+      upazila,
       email,
       payment_reference: paymentMethod === "cod" ? null : paymentReference,
     };
@@ -209,8 +213,8 @@ Deno.serve(async (req: Request) => {
           const rows = (invoiceItems ?? []).map((item) =>
             `<tr><td style="padding:12px;border-bottom:1px solid #e8ece8">${escapeEmailHtml(item.product_name)}${item.sku ? `<br><small>SKU: ${escapeEmailHtml(item.sku)}</small>` : ""}</td><td style="padding:12px;border-bottom:1px solid #e8ece8;text-align:center">${Number(item.quantity)}</td><td style="padding:12px;border-bottom:1px solid #e8ece8;text-align:right">${formatInvoiceMoney(item.line_total)}</td></tr>`
           ).join("");
-          const invoiceHtml = `<div style="font-family:Arial,sans-serif;color:#17231e;max-width:680px;margin:auto"><div style="background:#174f3e;color:#fff;padding:26px 30px"><h1 style="margin:0;letter-spacing:2px">RYZORA</h1><p style="margin:8px 0 0">Smart Choice. Better Life.</p></div><div style="padding:28px 30px"><h2>Thank you for your order, ${escapeEmailHtml(recipientName)}.</h2><p>Your order has been received. Payment method: ${escapeEmailHtml(paymentMethod.toUpperCase())}.</p><p><strong>Order ID:</strong> ${escapeEmailHtml(data.order_number)}<br><strong>Payment:</strong> ${escapeEmailHtml(paymentMethod.toUpperCase())}<br><strong>Date:</strong> ${new Date().toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}</p><table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:12px;border-bottom:2px solid #174f3e">Product</th><th style="padding:12px;border-bottom:2px solid #174f3e">Qty</th><th style="text-align:right;padding:12px;border-bottom:2px solid #174f3e">Amount</th></tr></thead><tbody>${rows}</tbody></table><p style="text-align:right;font-size:20px"><strong>Subtotal: ${formatInvoiceMoney(data.subtotal)}</strong></p><p style="text-align:right">Discount: −${formatInvoiceMoney(data.discount_amount)}<br>Delivery: ${formatInvoiceMoney(data.delivery_fee)}</p><p style="text-align:right;font-size:20px"><strong>Grand total: ${formatInvoiceMoney(data.total_amount)}</strong></p><h3>Delivery details</h3><p>${escapeEmailHtml(recipientName)}<br>${escapeEmailHtml(phone)}<br>${escapeEmailHtml(streetAddress)}<br>${escapeEmailHtml(shippingAddress.district)}</p><p style="margin-top:28px"><a href="https://ryzora-ecommerce.vercel.app/track-order?order=${encodeURIComponent(data.order_number)}" style="background:#174f3e;color:#fff;padding:13px 20px;text-decoration:none">Track your order</a></p><p style="color:#66736c;font-size:12px;margin-top:32px">Thank you for choosing RYZORA.</p></div></div>`;
-          const invoicePdf = await createInvoicePdf(data, invoiceItems ?? [], recipientName, phone, streetAddress, shippingAddress.district);
+          const invoiceHtml = `<div style="font-family:Arial,sans-serif;color:#17231e;max-width:680px;margin:auto"><div style="background:#174f3e;color:#fff;padding:26px 30px"><h1 style="margin:0;letter-spacing:2px">RYZORA</h1><p style="margin:8px 0 0">Smart Choice. Better Life.</p></div><div style="padding:28px 30px"><h2>Thank you for your order, ${escapeEmailHtml(recipientName)}.</h2><p>Your order has been received. Payment method: ${escapeEmailHtml(paymentMethod.toUpperCase())}.</p><p><strong>Order ID:</strong> ${escapeEmailHtml(data.order_number)}<br><strong>Payment:</strong> ${escapeEmailHtml(paymentMethod.toUpperCase())}<br><strong>Date:</strong> ${new Date().toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}</p><table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:12px;border-bottom:2px solid #174f3e">Product</th><th style="padding:12px;border-bottom:2px solid #174f3e">Qty</th><th style="text-align:right;padding:12px;border-bottom:2px solid #174f3e">Amount</th></tr></thead><tbody>${rows}</tbody></table><p style="text-align:right;font-size:20px"><strong>Subtotal: ${formatInvoiceMoney(data.subtotal)}</strong></p><p style="text-align:right">Discount: −${formatInvoiceMoney(data.discount_amount)}<br>Delivery: ${formatInvoiceMoney(data.delivery_fee)}</p><p style="text-align:right;font-size:20px"><strong>Grand total: ${formatInvoiceMoney(data.total_amount)}</strong></p><h3>Delivery details</h3><p>${escapeEmailHtml(recipientName)}<br>${escapeEmailHtml(phone)}<br>${escapeEmailHtml(streetAddress)}<br>${escapeEmailHtml(shippingAddress.upazila)}, ${escapeEmailHtml(shippingAddress.district)}, ${escapeEmailHtml(shippingAddress.division)}</p><p style="margin-top:28px"><a href="https://ryzora-ecommerce.vercel.app/track-order?order=${encodeURIComponent(data.order_number)}" style="background:#174f3e;color:#fff;padding:13px 20px;text-decoration:none">Track your order</a></p><p style="color:#66736c;font-size:12px;margin-top:32px">Thank you for choosing RYZORA.</p></div></div>`;
+          const invoicePdf = await createInvoicePdf(data, invoiceItems ?? [], recipientName, phone, streetAddress, `${shippingAddress.upazila}, ${shippingAddress.district}, ${shippingAddress.division}`);
           const mailResponse = await fetch("https://api.resend.com/emails", {
             method: "POST",
             headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
