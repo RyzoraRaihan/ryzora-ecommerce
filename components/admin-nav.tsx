@@ -10,6 +10,7 @@ const items = [
   { href: "/admin/products", label: "Products", description: "Add, edit and manage products" },
   { href: "/admin/inventory", label: "Inventory", description: "Monitor stock and availability" },
   { href: "/admin/categories", label: "Categories", description: "Organize product categories" },
+  { href: "/admin/banners", label: "Hero banners", description: "Manage up to five homepage banners" },
   { href: "/admin/customers", label: "Customers", description: "View registered and guest buyers" },
   { href: "/admin/reports", label: "Analytics", description: "Sales reports and performance" },
   { href: "/admin/coupons", label: "Coupons", description: "Create and manage promotions" },
