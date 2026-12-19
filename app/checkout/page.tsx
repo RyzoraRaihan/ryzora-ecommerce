@@ -67,7 +67,10 @@ export default function Checkout() {
 
   const selectedDistrict = districts.find(item => item.district === district);
   const isDhaka = district.trim().toLocaleLowerCase("en") === "dhaka";
-  const deliveryFee = isDhaka ? deliverySettings.inside_dhaka_delivery_fee : deliverySettings.outside_dhaka_delivery_fee;
+  const standardDeliveryFee = isDhaka ? deliverySettings.inside_dhaka_delivery_fee : deliverySettings.outside_dhaka_delivery_fee;
+  const qualifiesForFreeDelivery = total >= 1000;
+  const deliveryFee = qualifiesForFreeDelivery ? 0 : standardDeliveryFee;
+  const remainingForFreeDelivery = Math.max(0, 1000 - total);
 
   async function placeOrder() {
     setBusy(true);
@@ -165,7 +168,8 @@ export default function Checkout() {
         <h2>Your order</h2>
         {items.map(item => <div className="summary-row" key={item.id}><span>{item.name} × {item.quantity}</span><b>{money(item.price * item.quantity)}</b></div>)}
         <div className="summary-total"><span>Subtotal</span><b>{money(total)}</b></div>
-        <div className="summary-row"><span>Delivery ({isDhaka ? "Inside Dhaka" : district.trim() ? "Outside Dhaka" : "Select district"})</span><b>{money(deliveryFee)}</b></div>
+        <div className="summary-row"><span>Delivery ({isDhaka ? "Inside Dhaka" : district.trim() ? "Outside Dhaka" : "Select district"})</span><b>{qualifiesForFreeDelivery ? "FREE" : money(deliveryFee)}</b></div>
+        {qualifiesForFreeDelivery ? <p className="muted">Congratulations! Your order qualifies for free delivery.</p> : total > 0 ? <p className="muted">Add {money(remainingForFreeDelivery)} more to unlock free delivery on ৳1,000+ orders.</p> : <p className="muted">Enjoy free delivery when your order reaches ৳1,000.</p>}
         <div className="summary-total"><span>Estimated total</span><b>{money(total + deliveryFee)}</b></div>
         {!items.length && <p className="muted">Your cart is empty. Add products to continue.</p>}
       </aside>
