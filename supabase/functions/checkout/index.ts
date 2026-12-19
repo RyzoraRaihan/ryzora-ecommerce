@@ -64,8 +64,13 @@ async function createInvoicePdf(order: Record<string, unknown>, items: Record<st
     page.drawText(pdfSafeText(value), { x, y, size, font, color: rgb(0.12, 0.14, 0.13) });
     y -= size + 8;
   };
-  line("RYZORA", 25, bold);
-  line("SMART CHOICE. BETTER LIFE.", 9, regular);
+  const logoOrange = rgb(0.94, 0.47, 0.21);
+  page.drawSvgPath("M22 92V20h44c22 0 34 11 34 29 0 15-9 25-25 28l34 15 M23 55h44c10 0 16-5 16-14s-6-14-16-14H23 M31 92l43-39 M17 104h104", {
+    x: 48, y: 752, scale: 0.38, borderColor: logoOrange, borderWidth: 2.1,
+  });
+  page.drawText("RYZORA", { x: 104, y: 775, size: 24, font: bold, color: rgb(0.09, 0.09, 0.09) });
+  page.drawText("SMART CHOICE. BETTER LIFE.", { x: 106, y: 759, size: 7.5, font: regular, color: rgb(0.45, 0.45, 0.45) });
+  y = 738;
   if (storePhone) line(`Helpline: ${storePhone}`, 9, regular);
   if (storeAddress) line(storeAddress, 8, regular);
   y -= 12;
