@@ -88,14 +88,28 @@ export async function saveCategory(formData: FormData) {
   const slug = String(formData.get("slug") || "").trim().toLowerCase();
   const description = String(formData.get("description") || "").trim() || null;
   const sortOrder = Number(formData.get("sort_order") || 0);
+  const image = formData.get("image");
   if (!name || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !Number.isInteger(sortOrder) || sortOrder < 0) {
     throw new Error("Enter a category name, a valid URL slug, and a non-negative sort order.");
   }
+  if (image instanceof File && image.size > 0 && (image.size > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(image.type))) {
+    throw new Error("Category image must be JPEG, PNG, WebP or AVIF and no larger than 5 MB.");
+  }
   const payload = { name, slug, description, sort_order: sortOrder, is_active: formData.get("is_active") === "on" };
   const result = id
-    ? await supabase.from("categories").update(payload).eq("id", id)
-    : await supabase.from("categories").insert(payload);
+    ? await supabase.from("categories").update(payload).eq("id", id).select("id").single()
+    : await supabase.from("categories").insert(payload).select("id").single();
   if (result.error) throw new Error(result.error.message);
+  const categoryId = result.data.id;
+  if (image instanceof File && image.size > 0) {
+    const extByType: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
+    const path = `categories/${categoryId}/${crypto.randomUUID()}.${extByType[image.type]}`;
+    const { error: uploadError } = await supabase.storage.from("product-images").upload(path, image, { contentType: image.type, upsert: false });
+    if (uploadError) throw new Error(uploadError.message);
+    const { data: { publicUrl } } = supabase.storage.from("product-images").getPublicUrl(path);
+    const { error: imageError } = await supabase.from("categories").update({ image_url: publicUrl }).eq("id", categoryId);
+    if (imageError) throw new Error(imageError.message);
+  }
   revalidatePath("/");
   revalidatePath("/admin/categories");
   redirect("/admin/categories");
