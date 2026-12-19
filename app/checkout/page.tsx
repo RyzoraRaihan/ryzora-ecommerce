@@ -118,7 +118,6 @@ export default function Checkout() {
   return (
     <main className="container checkout-page">
       <div>
-        <p className="eyebrow">SECURE CHECKOUT</p>
         <div className="checkout-intro"><p className="eyebrow">SECURE CHECKOUT</p><h1>Delivery details</h1><p>আপনার সঠিক ডেলিভারি ঠিকানা দিন, যাতে অর্ডারটি দ্রুত ও নির্ভুলভাবে পৌঁছে দিতে পারি।</p></div>
         <div className="checkout-form">
           <label>Recipient name<input value={name} onChange={e => setName(e.target.value)} required autoComplete="name" /></label>
