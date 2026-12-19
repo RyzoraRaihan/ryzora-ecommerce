@@ -15,7 +15,7 @@ export async function Header() {
     <div className="store-topbar"><div className="container store-topbar-inner"><span>Free delivery on orders of ৳1,000+</span><span>Cash on Delivery · <a href="https://wa.me/8801886996632" target="_blank" rel="noopener noreferrer" aria-label="Chat with RYZORA customer support on WhatsApp">Customer Support</a></span></div></div>
     <div className="container nav">
       <Link href="/" className="brand brand-logo-link" aria-label="RYZORA home">
-        <img src="/ryzora-logo.svg" alt="RYZORA — Smart Choice. Better Life." className="brand-logo" />
+        <img src="/ryzora-logo.png" alt="RYZORA — Smart Choice. Better Life." className="brand-logo" />
       </Link>
       <nav className="store-main-nav"><Link href="/">Home</Link><Link href="/#categories">Shop by Category</Link><Link href="/#featured">Latest Products</Link><Link href="/#flash-sale">Offers</Link></nav>
       <div className="nav-actions"><Link className="nav-pill" href={accountHref}>{accountLabel}</Link>{user&&<form action="/auth/signout" method="post" className="header-signout"><button type="submit">Sign out</button></form>}<Link className="cart-link" href="/cart">Cart <span>→</span></Link></div>
