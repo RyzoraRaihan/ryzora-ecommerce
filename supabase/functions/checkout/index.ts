@@ -17,7 +17,8 @@ const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const RESEND_FROM_EMAIL = Deno.env.get("RESEND_FROM_EMAIL") ?? "";
 
 function escapeEmailHtml(value: unknown) {
-  return String(value ?? "").replace(/[^\x20-\x7E]/g, "?").slice(0, 100);
+  const entities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  return String(value ?? "").slice(0, 100).replace(/[&<>"']/g, (character) => entities[character]);
 }
 function formatInvoiceMoney(value: unknown) {
   return new Intl.NumberFormat("en-BD", { style: "currency", currency: "BDT", maximumFractionDigits: 0 }).format(Number(value ?? 0));
@@ -50,7 +51,7 @@ function json(data: unknown, status: number, origin: string | null) {
 
 
 function pdfSafeText(value: unknown) {
-  return String(value ?? "").replace(/[^\\x20-\\x7E]/g, "?").slice(0, 100);
+  return String(value ?? "").replace(/[^\x20-\x7E]/g, "?").slice(0, 100);
 }
 async function createInvoicePdf(order: Record<string, unknown>, items: Record<string, unknown>[], recipientName: string, phone: string, streetAddress: string, district: string) {
   const pdf = await PDFDocument.create();
