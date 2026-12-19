@@ -13,6 +13,7 @@ const items = [
   { href: "/admin/customers", label: "Customers", description: "View registered and guest buyers" },
   { href: "/admin/reports", label: "Analytics", description: "Sales reports and performance" },
   { href: "/admin/coupons", label: "Coupons", description: "Create and manage promotions" },
+  { href: "/admin/settings", label: "Settings", description: "Delivery charges and store settings" },
 ];
 
 export default function AdminNav() {
