@@ -77,7 +77,7 @@ export default function Checkout() {
         <div className="checkout-form">
           <label>Recipient name<input value={name} onChange={e => setName(e.target.value)} required autoComplete="name" /></label>
           <label>Mobile number<input value={phone} onChange={e => setPhone(e.target.value)} required inputMode="tel" autoComplete="tel" /></label>
-          <label>Email address (optional)<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" autoComplete="email" /></label>
+          <label>Email address (required for order confirmation & invoice)<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" autoComplete="email" required /></label>
           <label>Full delivery address<textarea value={address} onChange={e => setAddress(e.target.value)} required autoComplete="street-address" /></label>
           <label>District<input value={district} onChange={e => setDistrict(e.target.value)} /></label>
           <label>Order note (optional)<textarea value={note} onChange={e => setNote(e.target.value)} /></label>
