@@ -33,16 +33,16 @@ export default function AdminNav() {
         style={{
           display: "flex", alignItems: "center", justifyContent: "space-between",
           width: "100%", minHeight: 44, padding: "9px 12px",
-          border: "1px solid #e1e7ef", borderRadius: 8, background: open ? "#edf4fb" : "#fff",
-          color: "#123b66", cursor: "pointer", fontSize: 12, fontWeight: 800,
+          border: "1px solid #e8e8e8", borderRadius: 8, background: open ? "#fff1e8" : "#fff",
+          color: "#f07836", cursor: "pointer", fontSize: 12, fontWeight: 800,
         }}
       >
         <span style={{ display: "flex", alignItems: "center", gap: 9 }}>
           <span style={{ fontSize: 22, lineHeight: 1 }}>⋮</span>
           <span>Menu</span>
-          {activeItem && <span style={{ color: "#667085", fontWeight: 500 }}>· {activeItem.label}</span>}
+          {activeItem && <span style={{ color: "#777777", fontWeight: 500 }}>· {activeItem.label}</span>}
         </span>
-        <span style={{ fontSize: 10, color: "#667085" }}>{open ? "Close" : "All options"}</span>
+        <span style={{ fontSize: 10, color: "#777777" }}>{open ? "Close" : "All options"}</span>
       </button>
 
       {open && (
@@ -52,13 +52,13 @@ export default function AdminNav() {
           style={{
             position: "absolute", zIndex: 60, top: "calc(100% + 8px)", left: 0,
             width: "min(100%, 320px)", minWidth: 250, padding: 7,
-            background: "#fff", border: "1px solid #e1e7ef", borderRadius: 10,
-            boxShadow: "0 16px 40px rgba(24, 39, 75, .16)",
+            background: "#fff", border: "1px solid #e8e8e8", borderRadius: 10,
+            boxShadow: "0 16px 40px rgba(0, 0, 0, .12)",
           }}
         >
           <div style={{ padding: "9px 10px 10px", borderBottom: "1px solid #edf0f4", marginBottom: 5 }}>
-            <strong style={{ display: "block", color: "#172033", fontSize: 12 }}>Admin menu</strong>
-            <span style={{ color: "#667085", fontSize: 10 }}>All management options in one place</span>
+            <strong style={{ display: "block", color: "#171717", fontSize: 12 }}>Admin menu</strong>
+            <span style={{ color: "#777777", fontSize: 10 }}>All management options in one place</span>
           </div>
           {items.map((item) => {
             const active = item.exact
@@ -74,16 +74,16 @@ export default function AdminNav() {
                 style={{
                   display: "flex", alignItems: "center", justifyContent: "space-between",
                   gap: 10, padding: "10px", margin: "2px 0", borderRadius: 7,
-                  background: active ? "#edf4fb" : "#fff",
-                  color: active ? "#123b66" : "#344054",
+                  background: active ? "#fff1e8" : "#fff",
+                  color: active ? "#f07836" : "#444444",
                   textDecoration: "none",
                 }}
               >
                 <span style={{ display: "grid", gap: 3 }}>
                   <strong style={{ fontSize: 11 }}>{item.label}</strong>
-                  <small style={{ color: "#667085", fontSize: 9 }}>{item.description}</small>
+                  <small style={{ color: "#777777", fontSize: 9 }}>{item.description}</small>
                 </span>
-                {active && <span aria-hidden="true" style={{ color: "#e87516", fontSize: 15 }}>✓</span>}
+                {active && <span aria-hidden="true" style={{ color: "#f07836", fontSize: 15 }}>✓</span>}
               </Link>
             );
           })}
