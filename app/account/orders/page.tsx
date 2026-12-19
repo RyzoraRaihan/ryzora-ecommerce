@@ -23,7 +23,7 @@ export default async function CustomerOrdersPage() {
   return <main className="container customer-orders">
     <div className="orders-heading"><div><p className="eyebrow">YOUR RYZORA ACCOUNT</p><h1>My orders</h1><p>Track your purchases and review order details.</p></div><Link className="button button-dark" href="/">Continue shopping</Link></div>
     {error ? <div className="orders-empty"><h2>Orders could not be loaded</h2><p>Please refresh the page or contact RYZORA support.</p></div> :
-      !orders?.length ? <div className="orders-empty"><h2>No orders yet</h2><p>Your confirmed purchases will appear here.</p><Link href="/">Explore the collection →</Link></div> :
+      !orders?.length ? <div className="orders-empty"><h2>No orders yet</h2><p>Your orders and their latest fulfilment status will appear here.</p><Link href="/">Explore the collection →</Link></div> :
       <div className="customer-order-list">{orders.map(order => {
         const address = order.shipping_address as {recipient_name?:string;phone?:string;street_address?:string;division?:string;district?:string;upazila?:string;thana?:string};
         return <article className="customer-order-card" key={order.id}>
