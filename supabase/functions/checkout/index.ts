@@ -101,7 +101,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Name, phone number and delivery address are required" }, 400, origin);
     }
     const email = typeof rawAddress.email === "string" ? rawAddress.email.trim().slice(0, 254) : "";
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return json({ error: "Please enter a valid email address" }, 400, origin);
     }
     const shippingAddress = {
@@ -110,7 +110,7 @@ Deno.serve(async (req: Request) => {
       street_address: streetAddress,
       district: typeof rawAddress.district === "string" ? rawAddress.district.trim().slice(0, 100) : "",
       division: "Bangladesh",
-      ...(email ? { email } : {}),
+      email,
     };
 
     const items = body.items.map((item: { product_id: string; quantity: number }) => ({
