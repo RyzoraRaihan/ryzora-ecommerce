@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { money } from "@/lib/types";
 
@@ -44,6 +44,11 @@ export default function TrackOrderPage() {
   const [orders, setOrders] = useState<TrackedOrder[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const order = new URLSearchParams(window.location.search).get("order");
+    if (order) setOrderNumber(order.slice(0, 40).toUpperCase());
+  }, []);
 
   async function trackOrder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
