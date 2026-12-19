@@ -53,7 +53,7 @@ function json(data: unknown, status: number, origin: string | null) {
 function pdfSafeText(value: unknown) {
   return String(value ?? "").replace(/[^\x20-\x7E]/g, "?").slice(0, 100);
 }
-async function createInvoicePdf(order: Record<string, unknown>, items: Record<string, unknown>[], recipientName: string, phone: string, streetAddress: string, district: string) {
+async function createInvoicePdf(order: Record<string, unknown>, items: Record<string, unknown>[], recipientName: string, phone: string, streetAddress: string, district: string, storePhone: string, storeAddress: string) {
   const pdf = await PDFDocument.create();
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
@@ -66,6 +66,8 @@ async function createInvoicePdf(order: Record<string, unknown>, items: Record<st
   };
   line("RYZORA", 25, bold);
   line("SMART CHOICE. BETTER LIFE.", 9, regular);
+  if (storePhone) line(`Helpline: ${storePhone}`, 9, regular);
+  if (storeAddress) line(storeAddress, 8, regular);
   y -= 12;
   line("INVOICE", 18, bold);
   line(`Order ID: ${order.order_number}`, 11, bold);
@@ -206,6 +208,9 @@ Deno.serve(async (req: Request) => {
         : "Unable to place order. Please try again.";
       return json({ error: clientMessage }, 400, origin);
     }
+    const { data: storeSettings } = await adminClient.from("store_settings").select("store_phone,store_address").eq("id", 1).maybeSingle();
+    const storePhone = String(storeSettings?.store_phone ?? "").trim();
+    const storeAddress = String(storeSettings?.store_address ?? "").trim();
     let emailSent = false;
     let emailStatus = email ? "not_configured" : "not_requested";
     if (email && RESEND_API_KEY && RESEND_FROM_EMAIL && data?.order_id) {
@@ -219,8 +224,8 @@ Deno.serve(async (req: Request) => {
           const rows = (invoiceItems ?? []).map((item) =>
             `<tr><td style="padding:12px;border-bottom:1px solid #e8ece8">${escapeEmailHtml(item.product_name)}${item.sku ? `<br><small>SKU: ${escapeEmailHtml(item.sku)}</small>` : ""}</td><td style="padding:12px;border-bottom:1px solid #e8ece8;text-align:center">${Number(item.quantity)}</td><td style="padding:12px;border-bottom:1px solid #e8ece8;text-align:right">${formatInvoiceMoney(item.line_total)}</td></tr>`
           ).join("");
-          const invoiceHtml = `<div style="font-family:Arial,sans-serif;color:#17231e;max-width:680px;margin:auto"><div style="background:#174f3e;color:#fff;padding:26px 30px"><h1 style="margin:0;letter-spacing:2px">RYZORA</h1><p style="margin:8px 0 0">Smart Choice. Better Life.</p></div><div style="padding:28px 30px"><h2>Thank you for your order, ${escapeEmailHtml(recipientName)}.</h2><p>Your order has been received. Payment method: ${escapeEmailHtml(paymentMethod.toUpperCase())}.</p><p><strong>Order ID:</strong> ${escapeEmailHtml(data.order_number)}<br><strong>Payment:</strong> ${escapeEmailHtml(paymentMethod.toUpperCase())}<br><strong>Date:</strong> ${new Date().toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}</p><table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:12px;border-bottom:2px solid #174f3e">Product</th><th style="padding:12px;border-bottom:2px solid #174f3e">Qty</th><th style="text-align:right;padding:12px;border-bottom:2px solid #174f3e">Amount</th></tr></thead><tbody>${rows}</tbody></table><p style="text-align:right;font-size:20px"><strong>Subtotal: ${formatInvoiceMoney(data.subtotal)}</strong></p><p style="text-align:right">Discount: −${formatInvoiceMoney(data.discount_amount)}<br>Delivery: ${formatInvoiceMoney(data.delivery_fee)}</p><p style="text-align:right;font-size:20px"><strong>Grand total: ${formatInvoiceMoney(data.total_amount)}</strong></p><h3>Delivery details</h3><p>${escapeEmailHtml(recipientName)}<br>${escapeEmailHtml(phone)}<br>${escapeEmailHtml(streetAddress)}<br>${shippingAddress.thana ? `${escapeEmailHtml(shippingAddress.thana)}, ` : ""}${escapeEmailHtml(shippingAddress.upazila)}, ${escapeEmailHtml(shippingAddress.district)}, ${escapeEmailHtml(shippingAddress.division)}</p><p style="margin-top:28px"><a href="https://ryzora-ecommerce.vercel.app/track-order?order=${encodeURIComponent(data.order_number)}" style="background:#174f3e;color:#fff;padding:13px 20px;text-decoration:none">Track your order</a></p><p style="color:#66736c;font-size:12px;margin-top:32px">Thank you for choosing RYZORA.</p></div></div>`;
-          const invoicePdf = await createInvoicePdf(data, invoiceItems ?? [], recipientName, phone, streetAddress, `${shippingAddress.thana ? `${shippingAddress.thana}, ` : ""}${shippingAddress.upazila}, ${shippingAddress.district}, ${shippingAddress.division}`);
+          const invoiceHtml = `<div style="font-family:Arial,sans-serif;color:#17231e;max-width:680px;margin:auto"><div style="background:#fff;color:#171717;padding:24px 30px;border-bottom:2px solid #e66b2e"><img src="https://ryzora-ecommerce.vercel.app/ryzora-logo.svg" alt="RYZORA" style="display:block;width:170px;max-height:56px;object-fit:contain;object-position:left center"><p style="margin:8px 0 0;color:#555">Smart Choice. Better Life.</p></div><div style="padding:28px 30px"><h2>Thank you for your order, ${escapeEmailHtml(recipientName)}.</h2><p>Your order has been received. Payment method: ${escapeEmailHtml(paymentMethod.toUpperCase())}.</p><p><strong>Order ID:</strong> ${escapeEmailHtml(data.order_number)}<br><strong>Payment:</strong> ${escapeEmailHtml(paymentMethod.toUpperCase())}<br><strong>Date:</strong> ${new Date().toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}</p><table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:12px;border-bottom:2px solid #174f3e">Product</th><th style="padding:12px;border-bottom:2px solid #174f3e">Qty</th><th style="text-align:right;padding:12px;border-bottom:2px solid #174f3e">Amount</th></tr></thead><tbody>${rows}</tbody></table><p style="text-align:right;font-size:20px"><strong>Subtotal: ${formatInvoiceMoney(data.subtotal)}</strong></p><p style="text-align:right">Discount: −${formatInvoiceMoney(data.discount_amount)}<br>Delivery: ${formatInvoiceMoney(data.delivery_fee)}</p><p style="text-align:right;font-size:20px"><strong>Grand total: ${formatInvoiceMoney(data.total_amount)}</strong></p><h3>Delivery details</h3><p>${escapeEmailHtml(recipientName)}<br>${escapeEmailHtml(phone)}<br>${escapeEmailHtml(streetAddress)}<br>${shippingAddress.thana ? `${escapeEmailHtml(shippingAddress.thana)}, ` : ""}${escapeEmailHtml(shippingAddress.upazila)}, ${escapeEmailHtml(shippingAddress.district)}, ${escapeEmailHtml(shippingAddress.division)}</p><p style="margin-top:28px"><a href="https://ryzora-ecommerce.vercel.app/track-order?order=${encodeURIComponent(data.order_number)}" style="background:#174f3e;color:#fff;padding:13px 20px;text-decoration:none">Track your order</a></p><p style="color:#66736c;font-size:12px;margin-top:32px">Thank you for choosing RYZORA.</p><div style="border-top:1px solid #e8ece8;margin-top:22px;padding-top:14px;color:#66736c;font-size:12px">${storePhone ? `Helpline: ${escapeEmailHtml(storePhone)}<br>` : ""}${storeAddress ? `Address: ${escapeEmailHtml(storeAddress)}` : ""}</div></div></div>`;
+          const invoicePdf = await createInvoicePdf(data, invoiceItems ?? [], recipientName, phone, streetAddress, `${shippingAddress.thana ? `${shippingAddress.thana}, ` : ""}${shippingAddress.upazila}, ${shippingAddress.district}, ${shippingAddress.division}`, storePhone, storeAddress);
           const mailResponse = await fetch("https://api.resend.com/emails", {
             method: "POST",
             headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
