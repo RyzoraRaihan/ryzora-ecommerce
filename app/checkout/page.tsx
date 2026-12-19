@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/client";
 import { money } from "@/lib/types";
 
 type CartItem = { id: string; name: string; price: number; quantity: number };
+type Division = { division: string; divisionbn: string };
+type District = { district: string; upazilla: string[] };
 
 export default function Checkout() {
   const [items, setItems] = useState<CartItem[]>([]);
@@ -11,7 +13,13 @@ export default function Checkout() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
+  const [division, setDivision] = useState("");
   const [district, setDistrict] = useState("");
+  const [upazila, setUpazila] = useState("");
+  const [divisions, setDivisions] = useState<Division[]>([]);
+  const [districts, setDistricts] = useState<District[]>([]);
+  const [locationsLoading, setLocationsLoading] = useState(false);
+  const [locationError, setLocationError] = useState("");
   const [note, setNote] = useState("");
   const [couponCode, setCouponCode] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cod");
@@ -25,6 +33,11 @@ export default function Checkout() {
   useEffect(() => {
     try { setItems(JSON.parse(localStorage.getItem("ryzora-cart") || "[]")); }
     catch { setItems([]); }
+    fetch("/api/bangladesh-locations").then(async response => {
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload?.error || "Location data unavailable");
+      setDivisions(payload.data || []);
+    }).catch(() => setLocationError("বাংলাদেশের এলাকার তালিকা লোড হচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।"));
     const supabase = createClient();
     supabase.from("store_settings").select("inside_dhaka_delivery_fee,outside_dhaka_delivery_fee").eq("id", 1).single()
       .then(({ data }) => {
@@ -36,6 +49,22 @@ export default function Checkout() {
   }, []);
 
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  async function selectDivision(value: string) {
+    setDivision(value); setDistrict(""); setUpazila(""); setDistricts([]); setLocationError("");
+    if (!value) return;
+    setLocationsLoading(true);
+    try {
+      const response = await fetch(`/api/bangladesh-locations?division=${encodeURIComponent(value)}`);
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload?.error || "Location data unavailable");
+      setDistricts(payload.data || []);
+    } catch {
+      setLocationError("জেলা ও উপজেলা তালিকা লোড করা যায়নি। আবার চেষ্টা করুন।");
+    } finally { setLocationsLoading(false); }
+  }
+
+  const selectedDistrict = districts.find(item => item.district === district);
   const isDhaka = district.trim().toLocaleLowerCase("en") === "dhaka";
   const deliveryFee = isDhaka ? deliverySettings.inside_dhaka_delivery_fee : deliverySettings.outside_dhaka_delivery_fee;
 
@@ -53,8 +82,9 @@ export default function Checkout() {
             phone: phone.trim(),
             email: email.trim() || undefined,
             street_address: address.trim(),
+            division: division.trim(),
             district: district.trim(),
-            division: "Bangladesh"
+            upazila: upazila.trim()
           },
           customer_note: note,
           payment_method: paymentMethod,
@@ -93,7 +123,11 @@ export default function Checkout() {
           <label>Mobile number<input value={phone} onChange={e => setPhone(e.target.value)} required inputMode="tel" autoComplete="tel" /></label>
           <label>Email address (required for order confirmation & invoice)<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" autoComplete="email" required /></label>
           <label>Full delivery address<textarea value={address} onChange={e => setAddress(e.target.value)} required autoComplete="street-address" /></label>
-          <label>District<input value={district} onChange={e => setDistrict(e.target.value)} placeholder="Enter Dhaka or your district" required /></label>
+          <label>Division / বিভাগ<select value={division} onChange={e => selectDivision(e.target.value)} required><option value="">Select division</option>{divisions.map(item => <option key={item.division} value={item.division}>{item.division} — {item.divisionbn}</option>)}</select></label>
+          <label>District / জেলা<select value={district} onChange={e => { setDistrict(e.target.value); setUpazila(""); }} required disabled={!division || locationsLoading}><option value="">Select district</option>{districts.map(item => <option key={item.district} value={item.district}>{item.district}</option>)}</select></label>
+          <label>Upazila / উপজেলা<select value={upazila} onChange={e => setUpazila(e.target.value)} required disabled={!district || locationsLoading}><option value="">Select upazila</option>{(selectedDistrict?.upazilla || []).map(item => <option key={item} value={item}>{item}</option>)}</select></label>
+          {locationsLoading && <p className="muted">Loading districts and upazilas…</p>}
+          {locationError && <p className="muted" role="alert">{locationError}</p>}
           <label>Order note (optional)<textarea value={note} onChange={e => setNote(e.target.value)} /></label>
           <label>Payment method
             <select value={paymentMethod} onChange={e => { setPaymentMethod(e.target.value); setPaymentReference(""); }}>
@@ -112,7 +146,7 @@ export default function Checkout() {
           <label>Coupon code (optional)<input value={couponCode} onChange={e => setCouponCode(e.target.value.toUpperCase())} placeholder="Enter coupon code" autoCapitalize="characters" /></label>
           <p className="muted">Coupon validity and discount are securely checked when you place the order.</p>
           <div className="cod-note">{paymentMethod === "cod" ? "Cash on Delivery · BDT" : `${paymentMethod.toUpperCase()} · Manual verification required`}</div>
-          <button className="button button-dark" disabled={busy || !items.length || !name.trim() || !phone.trim() || !email.trim() || !address.trim() || !district.trim() || (paymentMethod !== "cod" && paymentReference.trim().length < 4)} onClick={placeOrder}>
+          <button className="button button-dark" disabled={busy || !items.length || !name.trim() || !phone.trim() || !email.trim() || !address.trim() || !division.trim() || !district.trim() || !upazila.trim() || (paymentMethod !== "cod" && paymentReference.trim().length < 4)} onClick={placeOrder}>
             {busy ? "Placing order…" : "Place order"}
           </button>
           {message && <p className="muted" role="status">{message}</p>}
