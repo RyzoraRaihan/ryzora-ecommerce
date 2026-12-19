@@ -101,11 +101,12 @@ export default function Checkout() {
               <option value="bkash">bKash (Manual)</option>
               <option value="nagad">Nagad (Manual)</option>
               <option value="rocket">Rocket (Manual)</option>
+              <option value="sslcommerz" disabled>SSLCommerz (Automatic — credentials pending)</option>
             </select>
           </label>
           {paymentMethod !== "cod" && <div className="cod-note">
             <strong>Manual payment selected</strong>
-            <p>পেমেন্ট অ্যাকাউন্ট নম্বর Admin Settings-এ যোগ না করা পর্যন্ত টাকা পাঠাবেন না। টাকা পাঠানোর পর Transaction ID এখানে দিন। Admin যাচাই করার পর পেমেন্ট Paid হবে।</p>
+            <p>পেমেন্ট অ্যাকাউন্ট নম্বর Admin Settings-এ যোগ না করা পর্যন্ত টাকা পাঠাবেন না। টাকা পাঠানোর পর Transaction ID এখানে দিন। Admin যাচাই করার পর পেমেন্ট Paid হবে। Automatic SSLCommerz চালু হবে Gateway credentials যোগ করার পর।</p>
             <label>Transaction ID<input value={paymentReference} onChange={e => setPaymentReference(e.target.value)} placeholder="Enter transaction ID" required /></label>
           </div>}
           <label>Coupon code (optional)<input value={couponCode} onChange={e => setCouponCode(e.target.value.toUpperCase())} placeholder="Enter coupon code" autoCapitalize="characters" /></label>
