@@ -214,7 +214,7 @@ export async function saveHomeBanner(formData: FormData) {
   if (!title || !Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 4) {
     throw new Error("Enter a banner title and a position from 1 to 5.");
   }
-  if (linkUrl && !linkUrl.startsWith("/") && !/^https:\\/\\//i.test(linkUrl)) {
+  if (linkUrl && !linkUrl.startsWith("/") && !linkUrl.startsWith("https://")) {
     throw new Error("Banner link must be a site path or an https URL.");
   }
   if (image instanceof File && image.size > 0 && (image.size > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(image.type))) {
