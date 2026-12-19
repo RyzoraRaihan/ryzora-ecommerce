@@ -200,3 +200,52 @@ export async function updatePaymentStatus(formData: FormData) {
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${id}`);
 }
+
+
+export async function saveHomeBanner(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("id") || "");
+  const title = String(formData.get("title") || "").trim();
+  const subtitle = String(formData.get("subtitle") || "").trim() || null;
+  const linkUrl = String(formData.get("link_url") || "").trim() || null;
+  const sortOrder = Number(formData.get("sort_order") || 0);
+  const image = formData.get("image");
+  const existingImage = String(formData.get("existing_image_url") || "").trim();
+  if (!title || !Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 4) {
+    throw new Error("Enter a banner title and a position from 1 to 5.");
+  }
+  if (linkUrl && !linkUrl.startsWith("/") && !/^https:\\/\\//i.test(linkUrl)) {
+    throw new Error("Banner link must be a site path or an https URL.");
+  }
+  if (image instanceof File && image.size > 0 && (image.size > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(image.type))) {
+    throw new Error("Banner image must be JPEG, PNG, WebP or AVIF and no larger than 5 MB.");
+  }
+  let imageUrl = existingImage;
+  if (image instanceof File && image.size > 0) {
+    const extByType: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
+    const path = `home-banners/${crypto.randomUUID()}.${extByType[image.type]}`;
+    const { error: uploadError } = await supabase.storage.from("product-images").upload(path, image, { contentType: image.type, upsert: false });
+    if (uploadError) throw new Error(uploadError.message);
+    imageUrl = supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+  }
+  if (!imageUrl) throw new Error("Please upload a banner image.");
+  const payload = { title, subtitle, link_url: linkUrl, image_url: imageUrl, sort_order: sortOrder, is_active: formData.get("is_active") === "on", updated_at: new Date().toISOString() };
+  const result = id
+    ? await supabase.from("home_banners").update(payload).eq("id", id).select("id").single()
+    : await supabase.from("home_banners").insert(payload).select("id").single();
+  if (result.error) throw new Error(result.error.message);
+  revalidatePath("/");
+  revalidatePath("/admin/banners");
+  redirect("/admin/banners");
+}
+
+export async function deleteHomeBanner(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("id") || "");
+  if (!id) throw new Error("Banner not found.");
+  const { error } = await supabase.from("home_banners").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/");
+  revalidatePath("/admin/banners");
+  redirect("/admin/banners");
+}
