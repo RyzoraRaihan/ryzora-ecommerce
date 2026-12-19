@@ -926,3 +926,23 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
   .policy-page{padding-top:45px;padding-bottom:65px}
   .policy-intro{margin-bottom:30px}
 }
+
+
+/* Light admin navigation to match the approved storefront theme */
+.admin-sidebar{background:#fff!important;color:#171717;border-right:1px solid #e8e8e8}
+.admin-sidebar .brand{color:#171717!important}
+.admin-sidebar .brand span{color:#f07836}
+.admin-sidebar>.eyebrow{color:#858585!important}
+.admin-nav-link{color:#555!important}
+.admin-nav-link:hover{background:#fff5ef!important;color:#c95b24!important}
+.admin-nav-link.is-active{background:#fff0e7!important;border-color:#f5d4c1!important;color:#b84e1d!important}
+.admin-live-label{background:#fff0e7!important;color:#a84d1c!important}
+.admin-live-label i{background:#f07836!important}
+.admin-store-link{background:#fff;border-color:#e8e8e8!important;color:#333!important}
+.admin-store-link span{color:#f07836!important}
+.admin-account{border-color:#e8e8e8!important}
+.admin-account-copy b{color:#333!important}
+.admin-account-copy small{color:#777!important}
+.admin-avatar{background:#fff0e7!important;color:#b84e1d!important}
+.admin-signout{background:#fff1ef!important;color:#b42318!important}
+@media(max-width:900px){.admin-sidebar{background:#fff!important;border-color:#e8e8e8!important}}
