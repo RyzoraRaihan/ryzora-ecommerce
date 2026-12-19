@@ -26,5 +26,21 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><Header />{children}<footer className="footer"><div className="container footer-inner"><Link href="/" className="footer-logo-link" aria-label="RYZORA home"><img src="/ryzora-logo.png" alt="RYZORA — Smart Choice. Better Life." className="footer-logo" /></Link><nav className="footer-links"><Link href="/track-order">Track Order</Link><Link href="/policies#delivery">Delivery</Link><Link href="/policies#returns">Returns</Link><Link href="/policies#privacy">Privacy</Link><Link href="/policies#terms">Terms</Link></nav><span>© {new Date().getFullYear()} RYZORA</span></div></footer></body></html>;
+  return <html lang="en"><body><Header />{children}<footer className="footer"><div className="container footer-inner">
+    <div className="footer-brand-payment">
+      <Link href="/" className="footer-logo-link" aria-label="RYZORA home"><img src="/ryzora-logo.png" alt="RYZORA — Smart Choice. Better Life." className="footer-logo" /></Link>
+      <div className="footer-payments" aria-label="Accepted payment methods">
+        <span className="footer-payment-title">WE ACCEPT</span>
+        <div className="footer-payment-icons">
+          <span className="payment-icon payment-cod"><span className="payment-cod-symbol">৳</span><b>COD</b></span>
+          <span className="payment-icon payment-bkash"><b>bKash</b></span>
+          <span className="payment-icon payment-nagad"><b>Nagad</b></span>
+          <span className="payment-icon payment-rocket"><b>Rocket</b></span>
+          <span className="payment-icon payment-upay"><b>upay</b></span>
+        </div>
+      </div>
+    </div>
+    <nav className="footer-links"><Link href="/track-order">Track Order</Link><Link href="/policies#delivery">Delivery</Link><Link href="/policies#returns">Returns</Link><Link href="/policies#privacy">Privacy</Link><Link href="/policies#terms">Terms</Link></nav>
+    <span className="footer-copyright">© {new Date().getFullYear()} RYZORA</span>
+  </div></footer></body></html>;
 }
