@@ -30,12 +30,8 @@ export default function Checkout() {
     setBusy(true);
     setMessage("");
     setEmailMessage("");
-    let signedIn = false;
     try {
       const supabase = createClient();
-      const { data: { session } } = await supabase.auth.getSession();
-      signedIn = !!session;
-
       const { data, error } = await supabase.functions.invoke("checkout", {
         body: {
           items: items.map(item => ({ product_id: item.id, quantity: item.quantity })),
@@ -61,22 +57,10 @@ export default function Checkout() {
       setPlacedOrder(data.order);
       setMessage(`Order placed successfully: ${data.order.order_number}`);
 
-      if (signedIn) {
-        try {
-          const emailResponse = await fetch("/api/test-order-email", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ order_number: data.order.order_number })
-          });
-          const emailResult = await emailResponse.json();
-          setEmailMessage(emailResponse.ok
-            ? emailResult.message
-            : `Test email not sent: ${emailResult.error || "Please check the email setup."}`);
-        } catch {
-          setEmailMessage("Order placed, but the store test email could not be sent.");
-        }
-      } else if (email.trim()) {
-        setEmailMessage("Your email address has been saved with this order. Customer email invoices will be enabled after RYZORA verifies its sending domain.");
+      if (email.trim()) {
+        setEmailMessage(data.email_sent
+          ? `Order confirmation and invoice sent to ${email.trim()}.`
+          : "Order placed successfully. Email invoice delivery is not configured yet; please save your Order ID for tracking.");
       }
     } catch {
       setMessage("Unable to reach checkout. Please try again.");
