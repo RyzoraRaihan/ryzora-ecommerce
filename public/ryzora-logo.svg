@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 120" role="img" aria-labelledby="title">
   <title id="title">RYZORA — Smart Choice. Better Life.</title>
-  <g fill="none" stroke="#f07836" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter">
+  <g fill="none" stroke="#171717" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter">
     <path d="M22 92V20h44c22 0 34 11 34 29 0 15-9 25-25 28l34 15"/>
     <path d="M23 55h44c10 0 16-5 16-14s-6-14-16-14H23"/>
     <path d="M31 92l43-39"/>
   </g>
-  <path d="M17 104h104" fill="none" stroke="#f07836" stroke-width="3"/>
+  <path d="M17 104h104" fill="none" stroke="#171717" stroke-width="3"/>
   <text x="143" y="70" fill="#171717" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="800" letter-spacing="3">RYZORA</text>
   <text x="146" y="98" fill="#777777" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="500" letter-spacing="3.5">SMART CHOICE. BETTER LIFE.</text>
 </svg>
