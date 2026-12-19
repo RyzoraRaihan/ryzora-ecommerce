@@ -64,7 +64,7 @@ export default function Checkout() {
     } finally { setLocationsLoading(false); }
   }
 
-  const selectedDistrict = districts.find(item => item.district === district);
+  const selectedDistrict = districts.find(item => item.district === district) || (district === "Chattogram Sadar" ? districts.find(item => item.district.toLowerCase() === "chattogram") : undefined);
   const isDhaka = district.trim().toLocaleLowerCase("en") === "dhaka";
   const deliveryFee = isDhaka ? deliverySettings.inside_dhaka_delivery_fee : deliverySettings.outside_dhaka_delivery_fee;
 
@@ -124,8 +124,8 @@ export default function Checkout() {
           <label>Email address (required for order confirmation & invoice)<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" autoComplete="email" required /></label>
           <label>Full delivery address<textarea value={address} onChange={e => setAddress(e.target.value)} required autoComplete="street-address" /></label>
           <label>Division / বিভাগ<select value={division} onChange={e => selectDivision(e.target.value)} required><option value="">Select division</option>{divisions.map(item => <option key={item.division} value={item.division}>{item.division} — {item.divisionbn}</option>)}</select></label>
-          <label>District / জেলা<select value={district} onChange={e => { setDistrict(e.target.value); setUpazila(""); }} required disabled={!division || locationsLoading}><option value="">Select district</option>{districts.map(item => <option key={item.district} value={item.district}>{item.district}</option>)}</select></label>
-          <label>Upazila / উপজেলা<select value={upazila} onChange={e => setUpazila(e.target.value)} required disabled={!district || locationsLoading}><option value="">Select upazila</option>{[...(district.trim().toLowerCase() === "chattogram" ? ["Chattogram Sadar"] : []), ...(selectedDistrict?.upazilla || [])].filter((item, index, list) => list.indexOf(item) === index).map(item => <option key={item} value={item}>{item}</option>)}</select></label>
+          <label>District / জেলা<select value={district} onChange={e => { setDistrict(e.target.value); setUpazila(""); }} required disabled={!division || locationsLoading}><option value="">Select district</option>{districts.map(item => <option key={item.district} value={item.district}>{item.district}</option>)}{division.toLowerCase() === "chattogram" && !districts.some(item => item.district === "Chattogram Sadar") && <option value="Chattogram Sadar">Chattogram Sadar</option>}</select></label>
+          <label>Upazila / উপজেলা<select value={upazila} onChange={e => setUpazila(e.target.value)} required disabled={!district || locationsLoading}><option value="">Select upazila</option>{(selectedDistrict?.upazilla || []).map(item => <option key={item} value={item}>{item}</option>)}</select></label>
           {locationsLoading && <p className="muted">Loading districts and upazilas…</p>}
           {locationError && <p className="muted" role="alert">{locationError}</p>}
           <label>Order note (optional)<textarea value={note} onChange={e => setNote(e.target.value)} /></label>
