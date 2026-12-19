@@ -949,3 +949,57 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 
 .category-thumb{display:block;width:100%;height:112px;background:#e9ece6 center/cover no-repeat;border-radius:2px;margin-bottom:14px}
 .category-card:has(.category-thumb){min-height:245px}
+
+
+/* RYZORA mobile accessories hero banner */
+.hero-accessories{background:linear-gradient(115deg,#f7f7f5 0%,#f1f0ed 58%,#e9e8e4 100%);color:#171717;overflow:hidden}
+.hero-accessories .hero-grid{min-height:490px;grid-template-columns:1fr 1fr;gap:30px}
+.hero-accessories .hero-copy{padding:68px 0}
+.hero-accessories .hero-copy .eyebrow{color:#d9652b}
+.hero-accessories .hero-copy h1{font-size:clamp(45px,5.7vw,72px);line-height:1.02;letter-spacing:-3px;margin:0 0 20px}
+.hero-accessories .hero-copy h1 em{color:#e66e32}
+.hero-accessories .hero-copy>p:not(.eyebrow){max-width:410px;color:#626262;font-size:14px;line-height:1.85}
+.hero-accessories .hero-buttons{margin-top:26px}
+.hero-shop-button{background:#171717;color:#fff;min-width:142px;min-height:49px;border-radius:3px;gap:18px}
+.hero-shop-button:hover{background:#e66e32;color:#fff}
+.hero-accessories .hero-note{margin-top:35px;color:#777}
+.hero-accessories .hero-note .dot{background:#e66e32}
+.hero-accessory-stage{position:relative;min-height:420px;height:100%;display:grid;place-items:center;isolation:isolate}
+.accessory-orbit{position:absolute;border:1px solid #17171712;border-radius:50%;width:370px;height:370px;z-index:-1}
+.accessory-orbit-two{width:270px;height:270px;border-color:#e66e3233}
+.accessory-tile{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fff;border:1px solid #e7e5e1;border-radius:13px;box-shadow:0 22px 55px #17171712;width:145px;height:150px;color:#171717}
+.accessory-tile>span{font-family:Arial,sans-serif;font-size:58px;font-weight:800;line-height:1;color:#242424}
+.accessory-tile small{font-size:8px;letter-spacing:1.2px;font-weight:800;color:#85817c}
+.accessory-headphones{top:9%;left:12%;transform:rotate(-9deg)}
+.accessory-headphones>span{font-size:65px}
+.accessory-earbuds{top:13%;right:7%;transform:rotate(8deg);width:132px;height:136px}
+.accessory-earbuds>span{font-size:52px}
+.accessory-charger{bottom:9%;left:17%;transform:rotate(7deg);width:132px;height:136px}
+.accessory-charger>span{font-size:75px;color:#e66e32}
+.accessory-powerbank{bottom:8%;right:10%;transform:rotate(-7deg);width:145px;height:150px}
+.accessory-powerbank>span{font-size:58px;letter-spacing:-8px}
+.accessory-stage-caption{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:8px;letter-spacing:1.6px;font-weight:800;color:#777}
+.accessory-stage-caption span{margin-left:15px;color:#e66e32}
+@media(max-width:760px){
+ .hero-accessories .hero-grid{min-height:0;grid-template-columns:1fr;gap:0;padding-top:8px}
+ .hero-accessories .hero-copy{padding:37px 0 5px}
+ .hero-accessories .hero-copy h1{font-size:clamp(39px,11vw,54px);letter-spacing:-2px;margin-bottom:13px}
+ .hero-accessories .hero-copy>p:not(.eyebrow){font-size:12px;line-height:1.7;max-width:340px;margin-bottom:0}
+ .hero-accessories .hero-buttons{margin-top:18px}
+ .hero-shop-button{min-height:44px;min-width:130px;padding:11px 17px}
+ .hero-accessories .hero-note{margin-top:18px;font-size:10px}
+ .hero-accessory-stage{min-height:270px;height:270px;margin:0 -8px 8px}
+ .accessory-orbit{width:250px;height:250px}
+ .accessory-orbit-two{width:185px;height:185px}
+ .accessory-tile{width:104px;height:108px;border-radius:10px;gap:7px}
+ .accessory-tile>span{font-size:43px}
+ .accessory-tile small{font-size:6px;letter-spacing:.8px}
+ .accessory-headphones{top:5%;left:13%}
+ .accessory-earbuds{top:7%;right:11%;width:98px;height:102px}
+ .accessory-earbuds>span{font-size:39px}
+ .accessory-charger{bottom:9%;left:17%;width:98px;height:102px}
+ .accessory-charger>span{font-size:54px}
+ .accessory-powerbank{bottom:8%;right:12%;width:104px;height:108px}
+ .accessory-powerbank>span{font-size:44px}
+ .accessory-stage-caption{bottom:0;font-size:7px}
+}
