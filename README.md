@@ -35,6 +35,15 @@ Create an account through `/auth/signup` using the configured owner email. The d
 
 Only the publishable key belongs in browser configuration. Never expose a Supabase secret/service-role key in `NEXT_PUBLIC_*` variables or client code.
 
+## Transactional email
+
+The checkout Edge Function sends a customer order confirmation and full itemized invoice when both Supabase Edge Function secrets are configured:
+
+- `RESEND_API_KEY`
+- `RESEND_FROM_EMAIL` (must be a sender address on a domain verified in Resend)
+
+Add these under Supabase Dashboard → Edge Functions → Secrets. Vercel environment variables are not automatically shared with Supabase Edge Functions. The `onboarding@resend.dev` sender is for Resend testing and is not a production sender for arbitrary customer addresses.
+
 ## Before public launch
 
 - Checkout currently supports Cash on Delivery only; bKash, Nagad and card gateway integrations are not connected.
