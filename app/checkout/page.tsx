@@ -14,6 +14,8 @@ export default function Checkout() {
   const [district, setDistrict] = useState("");
   const [note, setNote] = useState("");
   const [couponCode, setCouponCode] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [paymentReference, setPaymentReference] = useState("");
   const [message, setMessage] = useState("");
   const [emailMessage, setEmailMessage] = useState("");
   const [placedOrder, setPlacedOrder] = useState<{ order_number: string; subtotal: number; discount_amount: number; delivery_fee: number; total_amount: number; coupon_code?: string | null } | null>(null);
@@ -55,7 +57,8 @@ export default function Checkout() {
             division: "Bangladesh"
           },
           customer_note: note,
-          payment_method: "cod",
+          payment_method: paymentMethod,
+          payment_reference: paymentReference.trim(),
           coupon_code: couponCode.trim() || null
         }
       });
@@ -92,10 +95,23 @@ export default function Checkout() {
           <label>Full delivery address<textarea value={address} onChange={e => setAddress(e.target.value)} required autoComplete="street-address" /></label>
           <label>District<input value={district} onChange={e => setDistrict(e.target.value)} placeholder="Enter Dhaka or your district" required /></label>
           <label>Order note (optional)<textarea value={note} onChange={e => setNote(e.target.value)} /></label>
+          <label>Payment method
+            <select value={paymentMethod} onChange={e => { setPaymentMethod(e.target.value); setPaymentReference(""); }}>
+              <option value="cod">Cash on Delivery</option>
+              <option value="bkash">bKash (Manual)</option>
+              <option value="nagad">Nagad (Manual)</option>
+              <option value="rocket">Rocket (Manual)</option>
+            </select>
+          </label>
+          {paymentMethod !== "cod" && <div className="cod-note">
+            <strong>Manual payment selected</strong>
+            <p>পেমেন্ট অ্যাকাউন্ট নম্বর Admin Settings-এ যোগ না করা পর্যন্ত টাকা পাঠাবেন না। টাকা পাঠানোর পর Transaction ID এখানে দিন। Admin যাচাই করার পর পেমেন্ট Paid হবে।</p>
+            <label>Transaction ID<input value={paymentReference} onChange={e => setPaymentReference(e.target.value)} placeholder="Enter transaction ID" required /></label>
+          </div>}
           <label>Coupon code (optional)<input value={couponCode} onChange={e => setCouponCode(e.target.value.toUpperCase())} placeholder="Enter coupon code" autoCapitalize="characters" /></label>
           <p className="muted">Coupon validity and discount are securely checked when you place the order.</p>
-          <div className="cod-note">Cash on Delivery · BDT</div>
-          <button className="button button-dark" disabled={busy || !items.length || !name.trim() || !phone.trim() || !email.trim() || !address.trim() || !district.trim()} onClick={placeOrder}>
+          <div className="cod-note">{paymentMethod === "cod" ? "Cash on Delivery · BDT" : `${paymentMethod.toUpperCase()} · Manual verification required`}</div>
+          <button className="button button-dark" disabled={busy || !items.length || !name.trim() || !phone.trim() || !email.trim() || !address.trim() || !district.trim() || (paymentMethod !== "cod" && paymentReference.trim().length < 4)} onClick={placeOrder}>
             {busy ? "Placing order…" : "Place order"}
           </button>
           {message && <p className="muted" role="status">{message}</p>}
