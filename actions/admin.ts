@@ -170,3 +170,19 @@ export async function hideProduct(formData: FormData) {
   revalidatePath("/admin/products");
   redirect("/admin/products");
 }
+
+export async function updatePaymentStatus(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("id") || "");
+  const paymentStatus = String(formData.get("payment_status") || "");
+  if (!id || !["pending", "paid", "failed", "refunded"].includes(paymentStatus)) {
+    throw new Error("Invalid payment status.");
+  }
+  const { data, error } = await supabase.from("orders")
+    .update({ payment_status: paymentStatus, updated_at: new Date().toISOString() })
+    .eq("id", id).select("id").maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("Payment status was not updated.");
+  revalidatePath("/admin/orders");
+  revalidatePath(`/admin/orders/${id}`);
+}
