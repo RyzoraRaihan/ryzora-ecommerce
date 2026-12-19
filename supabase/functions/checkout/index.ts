@@ -77,6 +77,7 @@ async function createInvoicePdf(order: Record<string, unknown>, items: Record<st
   line(phone, 10);
   line(streetAddress, 10);
   line(district, 10);
+  if (order.thana) line(order.thana, 10);
   y -= 12;
   line("ITEM", 9, bold);
   for (const item of items) {
@@ -157,6 +158,10 @@ Deno.serve(async (req: Request) => {
     const division = typeof rawAddress.division === "string" ? rawAddress.division.trim().slice(0, 80) : "";
     const district = typeof rawAddress.district === "string" ? rawAddress.district.trim().slice(0, 80) : "";
     const upazila = typeof rawAddress.upazila === "string" ? rawAddress.upazila.trim().slice(0, 100) : "";
+    const thana = typeof rawAddress.thana === "string" ? rawAddress.thana.trim().slice(0, 100) : "";
+    if (district.toLowerCase() === "chattogram" && upazila.toLowerCase() === "chattogram sadar" && !thana) {
+      return json({ error: "Please select your thana for Chattogram Sadar." }, 400, origin);
+    }
     if (!recipientName || !phone || !streetAddress || !division || !district || !upazila) {
       return json({ error: "Name, phone, street address, division, district and upazila are required" }, 400, origin);
     }
@@ -171,6 +176,7 @@ Deno.serve(async (req: Request) => {
       division,
       district,
       upazila,
+      ...(thana ? { thana } : {}),
       email,
       payment_reference: paymentMethod === "cod" ? null : paymentReference,
     };
