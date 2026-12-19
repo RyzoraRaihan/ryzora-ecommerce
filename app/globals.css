@@ -721,3 +721,81 @@ body{background:#fff;color:#172033}
 .order-now-detail{background:#f07836;color:#fff;border:1px solid #f07836}
 .order-now-detail:hover{background:#dc6123;border-color:#dc6123}
 @media(max-width:520px){.product-purchase-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.product-purchase-actions .button{padding:13px 9px;font-size:11px}}
+
+
+/* RYZORA light storefront and charcoal/orange admin palette */
+:root{--ink:#171717;--muted:#777;--green:#171717;--lime:#f07836;--paper:#f7f7f7;--line:#e7e7e7}
+body{background:#fff;color:#171717}
+.header{background:#fff;border-color:#e8e8e8}
+.store-topbar{background:#171717;color:#d7d7d7;border-color:#292929}
+.store-main-nav a{color:#444}
+.store-main-nav a:hover,.store-category-inner a:hover{color:#f07836}
+.nav-pill{border-color:#dedede;color:#222}
+.cart-link{color:#222}.cart-link span{color:#f07836}
+.store-category-bar{background:#f7f7f7;border-color:#e8e8e8}
+.store-category-inner a{color:#4d4d4d}
+.store-category-label{color:#f07836}
+.store-category-note{color:#777}
+.header-signout button{color:#555}
+.hero{background:#f4f4f4;color:#171717;border-color:#e7e7e7}
+.hero h1 em{color:#f07836}
+.hero-copy>p:not(.eyebrow){color:#666}
+.eyebrow{color:#e36c2f}.eyebrow.light{color:#e36c2f}
+.hero-note{color:#666}
+.art-orbit{border-color:#17171718}.orbit-two{border-color:#f0783640}
+.device-screen{background:linear-gradient(145deg,#ffc08d,#f07836 55%,#272727);color:#171717}
+.floating-chip{background:#fff;color:#242424;box-shadow:0 12px 30px #00000018}
+.button-dark{background:#f07836;color:#fff}
+.button-dark:hover{background:#dd6428}
+.button-light{background:#171717;color:#fff}
+.benefits{background:#fff;border-color:#e8e8e8}
+.benefit-grid div{color:#555}.benefit-grid b{color:#f07836}
+.section-tint{background:#f7f7f7}
+.category-card{background:#f4f4f4}.category-card:hover{background:#fff0e7}
+.category-mark{color:#f07836}
+.product-card{background:#fff;border-color:#e8e8e8}
+.product-image{background:#f7f7f7}
+.tag{background:#f07836;color:#fff}
+.product-info .eyebrow{color:#e36c2f}
+.stock{color:#347a49}.out-stock{color:#b64b42}
+.closing-cta{background:#171717;color:#fff}
+.footer{background:#171717;color:#ddd}
+.footer-links a{color:#f5a06f}
+.detail-image{background:#f7f7f7}
+.auth-wrap{background:#f7f7f7}
+.auth-card{background:#fff;border-color:#e8e8e8}
+.auth-card input:focus,.admin-form input:focus,.checkout-form input:focus{border-color:#f07836}
+.checkout-page .order-summary{background:#f7f7f7}
+.cod-note{background:#fff0e7;color:#8b431d}
+.admin-shell{background:#f6f6f6}
+.admin-sidebar{background:#171717;color:#fff;border-color:#292929}
+.admin-sidebar .brand{color:#fff}
+.admin-sidebar .brand span{color:#f07836}
+.admin-sidebar .eyebrow{color:#f5a06f}
+.admin-sidebar>a:not(.brand){color:#e2e2e2}
+.admin-main{background:#f6f6f6}
+.admin-topbar{background:#fff;border-color:#e8e8e8}
+.admin-topbar>div span{color:#f07836}
+.admin-topbar>div b,.admin-topbar-account{color:#777}
+.admin-panel,.stat-card{background:#fff;border-color:#e8e8e8;box-shadow:0 2px 8px #00000008}
+.table-wrap th{background:#f7f7f7}
+.table-wrap td a,.panel-head a,.muted a{color:#e36c2f}
+.status{background:#fff0e7;border-color:#f6d7c4;color:#a84d1c}
+.mini-button{background:#f07836;color:#fff}
+.admin-live-label{background:#2a2a2a;color:#ffc08d}
+.admin-live-label i{background:#f07836}
+.admin-nav-link{color:#dedede}
+.admin-nav-link:hover{background:#292929;color:#fff}
+.admin-nav-link.is-active{background:#f07836;border-color:#f07836;color:#fff}
+.admin-store-link{border-color:#454545;color:#fff}
+.admin-store-link span{color:#f07836}
+.admin-account{border-color:#333}
+.admin-avatar{background:#f07836;color:#fff}
+.admin-signout{background:#f07836;color:#fff}
+.admin-shortcut-grid a{background:#fff;border-color:#e8e8e8}
+.admin-shortcut-grid a:hover{border-color:#f07836;background:#fff7f1}
+.admin-shortcut-grid b{color:#333}
+.order-now-button,.order-now-detail{background:#f07836;border-color:#f07836;color:#fff}
+.order-now-button:hover,.order-now-detail:hover{background:#dd6428;border-color:#dd6428}
+.track-order-card,.track-result{background:#fff;border-color:#e8e8e8}
+@media(max-width:900px){.admin-sidebar{background:#171717;border-color:#292929}}
