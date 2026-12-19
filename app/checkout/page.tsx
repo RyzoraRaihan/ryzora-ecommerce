@@ -7,7 +7,6 @@ type CartItem = { id: string; name: string; price: number; quantity: number };
 
 export default function Checkout() {
   const [items, setItems] = useState<CartItem[]>([]);
-  const [buyNowMode, setBuyNowMode] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -115,7 +114,7 @@ export default function Checkout() {
         </div>
       </div>
       <aside className="order-summary">
-        <h2>{buyNowMode ? "Your selected product" : "Your order"}</h2>
+        <h2>Your order</h2>
         {items.map(item => <div className="summary-row" key={item.id}><span>{item.name} × {item.quantity}</span><b>{money(item.price * item.quantity)}</b></div>)}
         <div className="summary-total"><span>Subtotal</span><b>{money(total)}</b></div>
         {!items.length && <p className="muted">Your cart is empty. Add products to continue.</p>}
