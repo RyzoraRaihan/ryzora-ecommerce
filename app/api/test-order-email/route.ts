@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 export const runtime = "nodejs";
 
 const TEST_RECIPIENT = "info.ryzora@gmail.com";
-const SENDER = "RYZORA <onboarding@resend.dev>";
+const SENDER = process.env.RESEND_FROM_EMAIL || "RYZORA <onboarding@resend.dev>";
 
 function ascii(value: unknown) {
   return String(value ?? "").normalize("NFKD").replace(/[^\x20-\x7E]/g, "?");
