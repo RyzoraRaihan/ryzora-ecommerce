@@ -825,3 +825,104 @@ body{background:#fff;color:#171717}
 .summary-total b{font-size:20px}
 @media(max-width:850px){.checkout-page{grid-template-columns:1fr;gap:24px;padding-top:34px}.order-summary{position:static;order:2}.checkout-form{padding:18px}}
 @media(max-width:520px){.checkout-page{padding-bottom:55px}.checkout-intro{margin-bottom:22px}.checkout-page h1{font-size:31px}.checkout-form{gap:15px;padding:15px;border-radius:8px}.checkout-form input,.checkout-form textarea,.checkout-form select{min-height:45px;font-size:13px}.order-summary{padding:18px}}
+
+
+/* Final RYZORA design polish — consistent light palette and readable type scale */
+:root{
+  color-scheme:light;
+  --ryzora-ink:#171717;
+  --ryzora-muted:#737373;
+  --ryzora-orange:#f07836;
+  --ryzora-paper:#f7f7f7;
+  --ryzora-line:#e8e8e8;
+}
+body{background:#fff;color:var(--ryzora-ink);font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3{font-family:Manrope,sans-serif;color:inherit;font-weight:700}
+h1{letter-spacing:-1.25px}
+h2{letter-spacing:-.65px}
+h3{letter-spacing:-.25px}
+p{line-height:1.75}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.7px;line-height:1.45;color:#d9652b}
+small,.muted,.section-aside,.category-card small,.product-info .eyebrow{line-height:1.55}
+.muted{font-size:12px;color:#737373}
+.button{font-size:12px;font-weight:700;letter-spacing:.1px}
+.button-dark{background:var(--ryzora-orange);color:#fff}
+.button-dark:hover{background:#df6428}
+.hero{background:#f4f4f4;color:#171717}
+.hero h1{font-weight:800;letter-spacing:-2.6px}
+.hero-copy>p:not(.eyebrow){font-size:15px;line-height:1.85;color:#626262}
+.hero-note{font-size:11px;color:#737373}
+.section-head h2{font-size:clamp(25px,3vw,34px);font-weight:750;line-height:1.18}
+.section-aside{font-size:12px;color:#777}
+.benefit-grid span{font-size:12px;line-height:1.45}
+.category-card b{font-size:16px;font-weight:750}
+.category-card small{font-size:11px;color:#737373}
+.product-info h3{font-size:15px;font-weight:700;line-height:1.45}
+.product-info .eyebrow{font-size:9px;letter-spacing:1.3px}
+.price-row>b{font-size:15px;font-weight:800}
+.price-row del{font-size:11px}
+.stock,.out-stock{font-size:11px;font-weight:600}
+.detail-copy h1{font-size:clamp(28px,4vw,40px);line-height:1.15;font-weight:800}
+.detail-copy>p:not(.eyebrow),.detail-description{font-size:14px;line-height:1.85;color:#666}
+.detail-price{font-size:25px;font-weight:800;color:#171717}
+.auth-wrap{background:#f7f7f7}
+.auth-card{background:#fff;color:#171717;border-color:#e8e8e8;border-radius:10px;box-shadow:0 14px 40px #1717170a}
+.auth-card h1{font-size:clamp(25px,4vw,30px);line-height:1.2;font-weight:800}
+.auth-card label{font-size:12px;font-weight:700;color:#333}
+.auth-card input{background:#fff;color:#171717;border-color:#dedede;min-height:45px;border-radius:6px}
+.auth-card input:focus{border-color:var(--ryzora-orange);box-shadow:0 0 0 3px #f0783618}
+.auth-helper,.auth-card .muted{font-size:12px}
+.auth-card .muted a,.auth-helper a{color:#c95b24}
+.customer-orders{background:#fff;color:#171717}
+.orders-heading h1{font-size:clamp(30px,4vw,42px);font-weight:800}
+.orders-heading p:not(.eyebrow){font-size:13px;color:#737373}
+.customer-order-card,.orders-empty{background:#fff;color:#171717;border-color:#e8e8e8;border-radius:9px;box-shadow:0 5px 20px #17171708}
+.customer-order-top h2{font-size:18px;font-weight:800}
+.customer-order-top p,.customer-order-bottom small{font-size:11px;color:#737373}
+.customer-order-bottom span{font-size:10px;font-weight:700;letter-spacing:.8px;color:#858585}
+.customer-order-bottom b{font-size:12px;color:#333}
+.customer-order-total b{font-size:18px;font-weight:800;color:#171717}
+.orders-empty p{font-size:13px;color:#737373}
+.orders-empty a{color:#c95b24}
+.track-order-page{padding-top:60px;padding-bottom:90px}
+.track-order-card,.track-result{background:#fff;color:#171717;border-color:#e8e8e8;border-radius:10px;box-shadow:0 10px 32px #17171708}
+.track-order-card h1{font-size:clamp(29px,4vw,40px);font-weight:800;line-height:1.15}
+.track-order-card>p:not(.eyebrow){font-size:13px;line-height:1.75;color:#737373}
+.track-order-form label{font-size:12px;font-weight:700;color:#333}
+.track-order-form label span{font-size:11px;font-weight:400;color:#858585}
+.track-order-form input{min-height:45px;border-radius:6px;background:#fff;color:#171717;border-color:#dedede}
+.track-order-form input:focus{border-color:var(--ryzora-orange);outline:2px solid #f0783618}
+.track-result-head h2{font-size:19px;font-weight:800}
+.track-step b{font-size:12px;font-weight:700}
+.track-step small{font-size:11px;line-height:1.55}
+.policy-page{background:#fff;color:#171717}
+.policy-container h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+.policy-container section h2{font-size:20px;font-weight:750}
+.policy-container section p,.policy-intro,.policy-contact p{font-size:13px;line-height:1.85;color:#666}
+.policy-container a,.policy-contact>a{color:#c95b24}
+.policy-container section{border-color:#e8e8e8}
+.policy-contact{background:#f7f7f7;border-color:#e8e8e8;border-radius:8px}
+.admin-heading h1{font-size:clamp(27px,3vw,35px);font-weight:800;letter-spacing:-1.1px}
+.admin-heading p:not(.eyebrow){font-size:12px;line-height:1.65}
+.panel-head h2,.category-admin-grid h2,.category-admin-list>h2{font-size:16px;font-weight:800;letter-spacing:-.35px}
+.stat-card span{font-size:11px;font-weight:600;line-height:1.45}
+.stat-card b{font-weight:800;letter-spacing:-.7px}
+.stat-card small,.admin-shortcut-grid small{font-size:10px;line-height:1.55}
+.table-wrap th{font-size:9px;font-weight:800;letter-spacing:.75px}
+.table-wrap td{font-size:11px;line-height:1.55}
+.table-wrap td small{font-size:10px;line-height:1.5}
+.admin-form label,.coupon-form label,.checkout-form label{font-size:12px;font-weight:700;line-height:1.5}
+.admin-form input,.admin-form textarea,.admin-form select,.coupon-form input,.coupon-form select{font-size:13px}
+.admin-form input:focus,.admin-form textarea:focus,.admin-form select:focus,.coupon-form input:focus,.coupon-form select:focus{border-color:var(--ryzora-orange);box-shadow:0 0 0 3px #f0783618;outline:none}
+.footer{background:#171717;color:#ddd}
+.footer-links a{font-size:11px;color:#f5a06f}
+.footer-inner{font-size:11px;line-height:1.6}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--ryzora-orange);outline-offset:3px}
+@media(max-width:700px){
+  .track-order-page{padding-top:38px;padding-bottom:60px}
+  .customer-orders{padding-top:40px;padding-bottom:65px}
+  .customer-order-card{padding:16px}
+  .customer-order-bottom{gap:14px}
+  .policy-page{padding-top:45px;padding-bottom:65px}
+  .policy-intro{margin-bottom:30px}
+}
