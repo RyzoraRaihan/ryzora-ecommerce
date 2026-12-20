@@ -1193,3 +1193,7 @@ body{background:#fff;color:#171717}
   .store-topbar-inner{min-height:38px;height:auto;gap:8px;flex-wrap:wrap;padding-top:7px;padding-bottom:7px}
   .store-topbar-inner span:last-child{display:inline!important}
 }
+
+
+/* Keep the supplied payment-logo strip responsive in the footer */
+.footer-payment-methods-image{display:block;width:462px;max-width:100%;height:auto;object-fit:contain}
