@@ -1218,3 +1218,22 @@ body{background:#fff;color:#171717}
   .footer-payment-title{font-size:14px}
   .footer-links a[href="/track-order"]{font-size:15px;font-weight:900}
 }
+
+
+/* Footer brand statement aligned on the left */
+.footer-brand-intro{display:flex;align-items:center;gap:16px;min-width:0}
+.footer-brand-copy{display:grid;gap:5px}
+.footer-brand-copy strong{font:800 13px Manrope,sans-serif;letter-spacing:.5px;color:#242424}
+.footer-brand-copy span{font-size:12px;font-weight:500;color:#555;white-space:nowrap}
+/* Restore original compact footer payment heading and Track Order sizing */
+.footer-payment-title{font-size:9px;font-weight:800;letter-spacing:1.8px}
+.footer-links a[href="/track-order"]{font-size:11px;font-weight:400}
+@media(max-width:760px){
+  .footer-brand-intro{align-items:center;gap:12px}
+  .footer-brand-copy strong{font-size:12px}
+  .footer-brand-copy span{font-size:11px;white-space:normal}
+}
+@media(max-width:600px){
+  .footer-payment-title{font-size:9px}
+  .footer-links a[href="/track-order"]{font-size:11px;font-weight:400}
+}
