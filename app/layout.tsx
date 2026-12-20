@@ -40,7 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </div>
       </div>
     </div>
-    <nav className="footer-links"><Link href="/track-order">Track Order</Link><Link href="/policies#delivery">Delivery</Link><Link href="/policies#returns">Returns</Link><Link href="/policies#privacy">Privacy</Link><Link href="/policies#terms">Terms</Link></nav>
+    <nav className="footer-links"><Link href="/track-order">Track Order</Link><Link href="/policies#delivery">Delivery</Link><Link href="/policies#returns">Returns</Link><Link href="/policies#privacy">Privacy</Link><Link href="/policies#terms">Terms</Link><a href="https://facebook.com/ryzorabd" target="_blank" rel="noopener noreferrer" aria-label="Visit the official RYZORA Facebook Page">Facebook</a></nav>
     <span className="footer-copyright">© {new Date().getFullYear()} RYZORA</span>
   </div></footer></body></html>;
 }
