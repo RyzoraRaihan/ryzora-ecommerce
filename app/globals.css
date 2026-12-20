@@ -1197,3 +1197,15 @@ body{background:#fff;color:#171717}
 
 /* Keep the supplied payment-logo strip responsive in the footer */
 .footer-payment-methods-image{display:block;width:462px;max-width:100%;height:auto;object-fit:contain}
+
+
+/* RYZORA footer — clean ash grey theme */
+.footer{
+  background:#e5e5e5;
+  color:#242424;
+  border-top:1px solid #d2d2d2;
+}
+.footer-payment-title{color:#242424}
+.footer-links a{color:#4a4a4a}
+.footer-links a:hover{color:#111}
+.footer-copyright{color:#555}
