@@ -1289,3 +1289,22 @@ body{background:#fff;color:#171717}
   .footer-links{gap:10px 12px}
   .footer-links a{font-size:10px}
 }
+
+
+/* Individual category photos from the generated 3x2 product sprite */
+.category-thumb{position:relative}
+.category-thumb img.category-sprite{
+  position:absolute;
+  top:0;
+  left:0;
+  width:300%;
+  height:200%;
+  max-width:none;
+  object-fit:fill;
+  mix-blend-mode:normal;
+}
+.category-card-sprite-mobile-chargers .category-sprite{transform:translateX(-33.3333%)}
+.category-card-sprite-wifi-routers .category-sprite{transform:translateX(-66.6667%)}
+.category-card-sprite-power-banks .category-sprite{transform:translateY(-50%)}
+.category-card-sprite-wireless-earbuds .category-sprite{transform:translate(-33.3333%,-50%)}
+.category-card-sprite-headphones .category-sprite{transform:translate(-66.6667%,-50%)}
