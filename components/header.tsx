@@ -12,7 +12,7 @@ export async function Header() {
     accountLabel = role?.role === "admin" ? "Admin Panel" : "My orders";
   }
   return <header className="header">
-    <div className="store-topbar"><div className="container store-topbar-inner"><span>Free delivery on orders of ৳1,000+</span><span>Cash on Delivery · <a href="https://wa.me/8801886996632" target="_blank" rel="noopener noreferrer" aria-label="Chat with RYZORA customer support on WhatsApp">Customer Support</a></span></div></div>
+    <div className="store-topbar"><div className="container store-topbar-inner"><span className="topbar-item"><span className="topbar-icon" aria-hidden="true">🚚</span> Free delivery on orders of ৳1,000+</span><span className="topbar-item"><span className="topbar-icon" aria-hidden="true">💵</span> Cash on Delivery</span><span className="topbar-item"><span className="topbar-icon" aria-hidden="true">🎧</span> <a href="https://wa.me/8801886996632" target="_blank" rel="noopener noreferrer" aria-label="Chat with RYZORA customer support on WhatsApp">Customer Support</a></span></div></div>
     <div className="container nav">
       <Link href="/" className="brand brand-logo-link" aria-label="RYZORA home">
         <img src="/ryzora-logo.png" alt="RYZORA — Smart Choice. Better Life." className="brand-logo" />
