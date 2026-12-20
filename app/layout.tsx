@@ -4,31 +4,55 @@ import "./globals.css";
 import { Header } from "@/components/header";
 import { MetaPixel } from "@/components/meta-pixel";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ryzora-ecommerce.vercel.app";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ryzorabd.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: "RYZORA SMART CHOICE", template: "%s | RYZORA SMART CHOICE" },
-  description: "Shop smartphones, gadgets and everyday tech essentials at RYZORA. Smart Choice. Better Life.",
-  applicationName: "RYZORA SMART CHOICE",
+  title: {
+    default: "RYZORA Bangladesh | Shop Gadgets & Mobile Accessories Online",
+    template: "%s | RYZORA Bangladesh"
+  },
+  description: "Shop mobile accessories, gadgets and everyday tech essentials online in Bangladesh at RYZORA. Enjoy carefully selected products, secure checkout and Cash on Delivery. Smart Choice. Better Life.",
+  applicationName: "RYZORA",
+  category: "ecommerce",
+  keywords: [
+    "RYZORA", "RYZORA Bangladesh", "RYZORA online shop", "buy gadgets online Bangladesh",
+    "mobile accessories Bangladesh", "smart gadgets Bangladesh", "online shopping Bangladesh",
+    "mobile charger", "wireless earbuds", "headphones", "power bank", "WiFi router"
+  ],
   icons: { icon: "https://imrs.cartup.com/api/v1/image-resize?imageUrl=https://sl-dev-s3.s3.amazonaws.com/seller/home/bdae1ee1-9243-4237-aec7-7d72893bee59.png&width=168" },
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: siteUrl,
-    siteName: "RYZORA",
-    title: "RYZORA SMART CHOICE",
-    description: "Discover considered essentials, smart devices and everyday upgrades."
+    siteName: "RYZORA Bangladesh",
+    locale: "en_BD",
+    title: "RYZORA Bangladesh | Shop Gadgets & Mobile Accessories Online",
+    description: "Discover mobile accessories, smart gadgets and everyday tech essentials at RYZORA. Smart Choice. Better Life."
   },
   twitter: {
-    card: "summary",
-    title: "RYZORA SMART CHOICE",
-    description: "Smart Choice. Better Life."
-  }
+    card: "summary_large_image",
+    title: "RYZORA Bangladesh | Smart Choice. Better Life.",
+    description: "Shop mobile accessories and smart gadgets online in Bangladesh at RYZORA."
+  },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } }
+};
+
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "RYZORA",
+  url: siteUrl,
+  email: "info@ryzorabd.com",
+  telephone: "+8801886996632",
+  slogan: "Smart Choice. Better Life.",
+  sameAs: ["https://facebook.com/ryzorabd"]
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><MetaPixel /><Header />{children}<footer className="footer"><div className="container footer-inner">
+  return <html lang="en-BD"><body>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema).replace(/</g, "\\u003c") }} />
+    <MetaPixel /><Header />{children}<footer className="footer"><div className="container footer-inner">
     <div className="footer-brand-payment">
       <div className="footer-brand-intro">
         <Link href="/" className="footer-logo-link" aria-label="RYZORA home"><img src="/ryzora-logo.png" alt="RYZORA — Smart Choice. Better Life." className="footer-logo" /></Link>
