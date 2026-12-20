@@ -1335,3 +1335,8 @@ body{background:#fff;color:#171717}
   .store-topbar-inner .topbar-item{font-size:10px;gap:4px;}
   .store-topbar-inner .topbar-icon{font-size:13px;}
 }
+
+
+/* Customer support is available in the footer, not the top announcement bar */
+.footer-support-link{font-weight:800!important;color:#e66e32!important;}
+.footer-support-link:hover{text-decoration:underline;text-underline-offset:3px;}
