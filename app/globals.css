@@ -1166,3 +1166,18 @@ body{background:#fff;color:#171717}
   .store-category-label{font-size:14px}
   .store-category-inner a{font-size:13px;font-weight:800}
 }
+
+
+/* Make primary navigation and store tagline more prominent */
+.store-main-nav a{
+  font-size:15px;
+  font-weight:800;
+}
+.store-category-note{
+  font-size:13px;
+  font-weight:800;
+}
+@media(max-width:600px){
+  .store-main-nav a{font-size:14px;font-weight:800}
+  .store-category-note{display:inline;font-size:11px;font-weight:800}
+}
