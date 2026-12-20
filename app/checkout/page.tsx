@@ -63,7 +63,7 @@ export default function Checkout() {
 
   useEffect(() => {
     if (placedOrder && !purchaseTracked) {
-      trackMetaEvent("Purchase", { value: Number(placedOrder.total_amount), currency: "BDT", content_type: "product", content_ids: items.map(item => item.id), order_id: placedOrder.order_number, num_items: items.reduce((sum, item) => sum + item.quantity, 0) });
+      trackMetaEvent("Purchase", { value: Number(placedOrder.total_amount), currency: "BDT", content_type: "product", order_id: placedOrder.order_number });
       setPurchaseTracked(true);
     }
   }, [placedOrder, purchaseTracked, items]);
