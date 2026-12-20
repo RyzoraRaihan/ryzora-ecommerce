@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: { default: "RYZORA — Smart Choice. Better Life.", template: "%s | RYZORA" },
   description: "Shop smartphones, gadgets and everyday tech essentials at RYZORA. Smart Choice. Better Life.",
   applicationName: "RYZORA",
+  icons: { icon: "https://imrs.cartup.com/api/v1/image-resize?imageUrl=https://sl-dev-s3.s3.amazonaws.com/seller/home/bdae1ee1-9243-4237-aec7-7d72893bee59.png&width=168" },
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
