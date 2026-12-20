@@ -1150,3 +1150,19 @@ body{background:#fff;color:#171717}
  .banner-admin-panel,.banner-list-panel{padding:15px}
  .banner-edit-form .form-row{grid-template-columns:1fr}
 }
+
+
+/* Stronger, more readable category navigation */
+.store-category-label{
+  font-size:15px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+.store-category-inner a{
+  font-size:14px;
+  font-weight:800;
+}
+@media(max-width:600px){
+  .store-category-label{font-size:14px}
+  .store-category-inner a{font-size:13px;font-weight:800}
+}
