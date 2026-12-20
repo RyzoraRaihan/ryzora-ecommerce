@@ -1308,3 +1308,17 @@ body{background:#fff;color:#171717}
 .category-card-sprite-power-banks .category-sprite{transform:translateY(-50%)}
 .category-card-sprite-wireless-earbuds .category-sprite{transform:translate(-33.3333%,-50%)}
 .category-card-sprite-headphones .category-sprite{transform:translate(-66.6667%,-50%)}
+
+
+/* RYZORA category cards — individual images and clean mobile grid */
+.category-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
+.category-card{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;min-height:0;padding:10px;gap:10px;}
+.category-thumb{display:block;width:100%;height:auto;aspect-ratio:1/1;overflow:hidden;border-radius:10px;background:#f5f5f5;margin:0;}
+.category-thumb img{display:block;width:100%;height:100%;object-fit:cover;mix-blend-mode:normal;}
+.category-card b{display:block;min-height:2.4em;font-size:13px;line-height:1.25;text-align:center;}
+@media(max-width:760px){
+ .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+ .category-card{padding:9px;gap:9px;border-radius:13px;}
+ .category-thumb{aspect-ratio:1/1;}
+ .category-card b{font-size:13px;min-height:2.5em;}
+}
