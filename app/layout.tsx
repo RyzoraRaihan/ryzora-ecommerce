@@ -8,21 +8,21 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ryzora-ecommerce.ve
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: "RYZORA — Smart Choice. Better Life.", template: "%s | RYZORA" },
+  title: { default: "RYZORA SMART CHOICE", template: "%s | RYZORA SMART CHOICE" },
   description: "Shop smartphones, gadgets and everyday tech essentials at RYZORA. Smart Choice. Better Life.",
-  applicationName: "RYZORA",
+  applicationName: "RYZORA SMART CHOICE",
   icons: { icon: "https://imrs.cartup.com/api/v1/image-resize?imageUrl=https://sl-dev-s3.s3.amazonaws.com/seller/home/bdae1ee1-9243-4237-aec7-7d72893bee59.png&width=168" },
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: siteUrl,
     siteName: "RYZORA",
-    title: "RYZORA — Smart Choice. Better Life.",
+    title: "RYZORA SMART CHOICE",
     description: "Discover considered essentials, smart devices and everyday upgrades."
   },
   twitter: {
     card: "summary",
-    title: "RYZORA — Smart Choice. Better Life.",
+    title: "RYZORA SMART CHOICE",
     description: "Smart Choice. Better Life."
   }
 };
