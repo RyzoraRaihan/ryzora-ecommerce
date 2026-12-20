@@ -1340,3 +1340,7 @@ body{background:#fff;color:#171717}
 /* Customer support is available in the footer, not the top announcement bar */
 .footer-support-link{font-weight:800!important;color:#e66e32!important;}
 .footer-support-link:hover{text-decoration:underline;text-underline-offset:3px;}
+
+
+/* Emphasize Admin Panel navigation link */
+.nav-pill.admin-panel-link{font-weight:900;}
