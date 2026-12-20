@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { Header } from "@/components/header";
+import { MetaPixel } from "@/components/meta-pixel";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ryzora-ecommerce.vercel.app";
 
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><Header />{children}<footer className="footer"><div className="container footer-inner">
+  return <html lang="en"><body><MetaPixel /><Header />{children}<footer className="footer"><div className="container footer-inner">
     <div className="footer-brand-payment">
       <Link href="/" className="footer-logo-link" aria-label="RYZORA home"><img src="/ryzora-logo.png" alt="RYZORA — Smart Choice. Better Life." className="footer-logo" /></Link>
       <div className="footer-payments" aria-label="Accepted payment methods">
