@@ -38,7 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <div className="footer-payment-icons"><img src="/payment-methods.png" alt="bKash, Cash on Delivery, Nagad, SSLCommerz and upay" className="footer-payment-methods-image" /></div>
       </div>
     </div>
-    <nav className="footer-links"><Link href="/track-order">Track Order</Link><Link href="/policies#delivery">Delivery</Link><Link href="/policies#returns">Returns</Link><Link href="/policies#privacy">Privacy</Link><Link href="/policies#terms">Terms</Link><a href="https://facebook.com/ryzorabd" target="_blank" rel="noopener noreferrer" aria-label="Visit the official RYZORA Facebook Page">Facebook</a></nav>
+    <nav className="footer-links"><Link href="/track-order">Track Order</Link><Link href="/policies#delivery">Delivery</Link><Link href="/policies#returns">Returns</Link><Link href="/policies#privacy">Privacy</Link><Link href="/policies#terms">Terms</Link><a href="https://facebook.com/ryzorabd" target="_blank" rel="noopener noreferrer" aria-label="Visit the official RYZORA Facebook Page">Facebook</a><a className="footer-support-link" href="https://wa.me/8801886996632" target="_blank" rel="noopener noreferrer" aria-label="Chat with RYZORA customer support on WhatsApp">🎧 Customer Support</a></nav>
     <span className="footer-copyright">© {new Date().getFullYear()} RYZORA</span>
   </div></footer></body></html>;
 }
