@@ -1322,3 +1322,16 @@ body{background:#fff;color:#171717}
  .category-thumb{aspect-ratio:1/1;}
  .category-card b{font-size:13px;min-height:2.5em;}
 }
+
+
+/* Announcement bar — bold icon-led service highlights */
+.store-topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;}
+.store-topbar-inner .topbar-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:800;line-height:1.35;}
+.store-topbar-inner .topbar-icon{display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1;}
+.store-topbar-inner .topbar-item a{font-weight:900;text-decoration:none;}
+.store-topbar-inner .topbar-item a:hover{text-decoration:underline;text-underline-offset:3px;}
+@media(max-width:600px){
+  .store-topbar-inner{justify-content:center;gap:7px 12px;padding-top:7px;padding-bottom:7px;}
+  .store-topbar-inner .topbar-item{font-size:10px;gap:4px;}
+  .store-topbar-inner .topbar-icon{font-size:13px;}
+}
