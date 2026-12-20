@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { money } from "@/lib/types";
+import { trackMetaEvent } from "@/components/meta-pixel";
 
 type CartItem = { id: string; name: string; price: number; quantity: number };
 type Division = { division: string; divisionbn: string };
@@ -30,6 +31,8 @@ export default function Checkout() {
   const [placedOrder, setPlacedOrder] = useState<{ order_number: string; subtotal: number; discount_amount: number; delivery_fee: number; total_amount: number; coupon_code?: string | null } | null>(null);
   const [deliverySettings, setDeliverySettings] = useState({ inside_dhaka_delivery_fee: 100, outside_dhaka_delivery_fee: 130 });
   const [busy, setBusy] = useState(false);
+  const [checkoutTracked, setCheckoutTracked] = useState(false);
+  const [purchaseTracked, setPurchaseTracked] = useState(false);
 
   useEffect(() => {
     try { setItems(JSON.parse(localStorage.getItem("ryzora-cart") || "[]")); }
@@ -50,6 +53,20 @@ export default function Checkout() {
   }, []);
 
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  useEffect(() => {
+    if (items.length && !checkoutTracked) {
+      trackMetaEvent("InitiateCheckout", { content_ids: items.map(item => item.id), content_type: "product", value: total, currency: "BDT", num_items: items.reduce((sum, item) => sum + item.quantity, 0) });
+      setCheckoutTracked(true);
+    }
+  }, [items, total, checkoutTracked]);
+
+  useEffect(() => {
+    if (placedOrder && !purchaseTracked) {
+      trackMetaEvent("Purchase", { value: Number(placedOrder.total_amount), currency: "BDT", content_type: "product", content_ids: items.map(item => item.id), order_id: placedOrder.order_number, num_items: items.reduce((sum, item) => sum + item.quantity, 0) });
+      setPurchaseTracked(true);
+    }
+  }, [placedOrder, purchaseTracked, items]);
 
   async function selectDivision(value: string) {
     setDivision(value); setDistrict(""); setUpazila(""); setThana(""); setDistricts([]); setLocationError("");
