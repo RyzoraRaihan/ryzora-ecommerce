@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/types";
+import styles from "./customers.module.css";
 
 type CustomerRow = {
   id: string;
@@ -77,7 +78,7 @@ export default async function AdminCustomers() {
   const repeatCount = customerRows.filter((customer) => customer.orderCount > 1).length;
 
   return (
-    <>
+    <div className={styles.customersPage}>
       <div className="admin-heading">
         <div><p className="eyebrow">CUSTOMER RELATIONSHIPS</p><h1>Customers</h1><p>Registered accounts and guest buyers, grouped by customer identity.</p></div>
       </div>
@@ -92,14 +93,14 @@ export default async function AdminCustomers() {
             <div className="stat-card"><span>Customers with orders</span><b>{activeCount}</b></div>
             <div className="stat-card"><span>Repeat customers</span><b>{repeatCount}</b></div>
           </div>
-          <div className="admin-panel table-wrap">
+          <div className={"admin-panel table-wrap "+styles.customerTable}>
             <table>
               <thead><tr><th>Customer</th><th>Phone</th><th>Type</th><th>First seen</th><th>Orders</th><th>Total order value</th><th>Latest order</th></tr></thead>
               <tbody>
                 {customerRows.map((customer) => (
                   <tr key={customer.id}>
-                    <td><b>{customer.name}</b></td>
-                    <td>{customer.phone || "—"}</td>
+                    <td><div className={styles.customerIdentity}><span>{(customer.name.trim()[0] || "R").toUpperCase()}</span><b>{customer.name}</b></div></td>
+                    <td>{customer.phone ? <a className={styles.customerPhone} href={`tel:${customer.phone}`}>{customer.phone}</a> : "—"}</td>
                     <td><span className="status">{customer.kind}</span></td>
                     <td>{customer.joinedAt ? new Date(customer.joinedAt).toLocaleDateString("en-BD") : "—"}</td>
                     <td>{customer.orderCount}</td>
@@ -113,6 +114,6 @@ export default async function AdminCustomers() {
           </div>
         </>
       )}
-    </>
+    </div>
   );
 }
