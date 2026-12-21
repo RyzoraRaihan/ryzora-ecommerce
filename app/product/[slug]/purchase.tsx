@@ -15,10 +15,11 @@ export function AddToCart({product,disabled,stockQuantity}:{product:Item;disable
    let cart:Item[]=[];
    try { const parsed=JSON.parse(stored||"[]"); cart=Array.isArray(parsed)?parsed:[]; } catch { cart=[]; }
    const old=cart.find((x)=>x.id===product.id);
-   if(old) old.quantity=Math.min(stockQuantity,(old.quantity||0)+quantity);
+   if(old) old.quantity=Math.min(stockQuantity,Math.max(0,Number(old.quantity)||0)+quantity);
    else cart.push({...product,quantity});
    localStorage.setItem("ryzora-cart",JSON.stringify(cart));
    setAdded(true);
+   window.setTimeout(()=>setAdded(false),2200);
  }
  function orderNow(){
    localStorage.setItem("ryzora-buy-now",JSON.stringify([{...product,quantity}]));
@@ -34,6 +35,7 @@ export function AddToCart({product,disabled,stockQuantity}:{product:Item;disable
        <button type="button" aria-label="Increase quantity" onClick={()=>setQuantity((q)=>Math.min(Math.max(1,stockQuantity),q+1))} disabled={disabled||quantity>=stockQuantity}>+</button>
      </div>
      <small>{stockQuantity>0?`${stockQuantity} in stock`:"Out of stock"}</small>
+     <strong className="detail-quantity-total">Subtotal: ৳{(product.price*quantity).toLocaleString("en-BD")}</strong>
    </div>
    <div className="product-purchase-actions">
      <button className="button button-dark" onClick={add} disabled={disabled}>{added?"Add more to cart ↗":"Add to cart ↗"}</button>
