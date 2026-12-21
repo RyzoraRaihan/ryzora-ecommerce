@@ -8,9 +8,9 @@ const statuses = ["pending", "processed", "failed", "cancelled"];
 
 export default async function RefundsAdmin({ searchParams }: { searchParams: Promise<Search> }) {
   const params = await searchParams;
-  const q = (params.q ?? "").trim().replace(/[^a-zA-Z0-9_\\-\\s]/g, " ").replace(/\\s+/g, " ").trim();
+  const q = (params.q ?? "").trim().replace(/[^\w\s-]/g, " ").replace(/\s+/g, " ").trim();
   const status = statuses.includes(params.status ?? "") ? params.status! : "all";
-  const validDate = (value?: string) => !!value && /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+  const validDate = (value?: string) => !!value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
   const from = validDate(params.from) ? params.from! : "";
   const to = validDate(params.to) ? params.to! : "";
   const supabase = await createClient();
