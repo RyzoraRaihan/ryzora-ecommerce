@@ -1,5 +1,9 @@
 package com.ryzora.admin
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,7 +45,7 @@ fun ProductsScreen(
     loading: Boolean,
     error: String?,
     onRefresh: () -> Unit,
-    onSave: (AdminProduct) -> Unit,
+    onSave: (AdminProduct, Uri?) -> Unit,
     onVisibilityChange: (String, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -102,8 +106,8 @@ fun ProductsScreen(
             }
         }
     }
-    if (adding) ProductEditorDialog(null, categories, onDismiss = { adding = false }, onSave = { onSave(it); adding = false })
-    editing?.let { current -> ProductEditorDialog(current, categories, onDismiss = { editing = null }, onSave = { onSave(it); editing = null }) }
+    if (adding) ProductEditorDialog(null, categories, onDismiss = { adding = false }, onSave = { product, image -> onSave(product, image); adding = false })
+    editing?.let { current -> ProductEditorDialog(current, categories, onDismiss = { editing = null }, onSave = { product, image -> onSave(product, image); editing = null }) }
 }
 
 @Composable
@@ -111,7 +115,7 @@ private fun ProductEditorDialog(
     product: AdminProduct?,
     categories: List<AdminCategory>,
     onDismiss: () -> Unit,
-    onSave: (AdminProduct) -> Unit
+    onSave: (AdminProduct, Uri?) -> Unit
 ) {
     var name by remember(product?.id) { mutableStateOf(product?.name.orEmpty()) }
     var slug by remember(product?.id) { mutableStateOf(product?.slug.orEmpty()) }
@@ -126,6 +130,8 @@ private fun ProductEditorDialog(
     var featured by remember(product?.id) { mutableStateOf(product?.featured ?: false) }
     var categoryId by remember(product?.id) { mutableStateOf(product?.categoryId.orEmpty()) }
     var categoryExpanded by remember { mutableStateOf(false) }
+    var selectedImage by remember(product?.id) { mutableStateOf<Uri?>(null) }
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri -> selectedImage = uri }
     var validation by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -140,7 +146,7 @@ private fun ProductEditorDialog(
                     OutlinedTextField(stock, { stock = it }, label = { Text("Stock") }, modifier = Modifier.weight(1f), singleLine = true)
                 }
                 OutlinedTextField(compare, { compare = it }, label = { Text("Compare-at price (optional)") }, singleLine = true)
-                OutlinedTextField(cost, { cost = it }, label = { Text("Private product cost ৳ (optional)") }, supportingText = { Text("Admin-only purchase cost. Never shown to storefront customers.") }, singleLine = true)
+                OutlinedTextField(cost, { cost = it }, label = { Text("Private product cost ৳ (optional)") }, supportingText = { Text("Admin-only purchase cost. Never shown to storefront customers.") }, singleLine = true)\n                OutlinedButton(onClick = { imagePicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) { Text(if (selectedImage == null) "Choose product image" else "Change selected image") }\n                Text(if (selectedImage == null) "Optional: JPEG, PNG, WebP or AVIF, up to 5 MB. Existing image stays unchanged if no new image is selected." else "A new image is selected and will become the primary product image.", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
                 androidx.compose.foundation.layout.Box {
                     OutlinedButton(onClick = { categoryExpanded = true }, modifier = Modifier.fillMaxWidth()) {
                         Text(categories.firstOrNull { it.id == categoryId }?.name ?: "Uncategorised")
@@ -172,7 +178,7 @@ private fun ProductEditorDialog(
                     cost.isNotBlank() && (costValue == null || costValue < 0) -> "Enter a valid private product cost."
                     else -> null
                 }
-                if (validation == null) onSave(AdminProduct(product?.id.orEmpty(), name.trim(), slug, sku.trim(), p!!, cp, s!!, categoryId.ifBlank { null }, shortDescription.trim(), description.trim(), active, featured, costValue))
+                if (validation == null) onSave(AdminProduct(product?.id.orEmpty(), name.trim(), slug, sku.trim(), p!!, cp, s!!, categoryId.ifBlank { null }, shortDescription.trim(), description.trim(), active, featured, costValue), selectedImage)
             }) { Text("Save product") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
