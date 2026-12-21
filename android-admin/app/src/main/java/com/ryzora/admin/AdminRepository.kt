@@ -279,6 +279,35 @@ class AdminRepository {
         map.values.map { c -> AdminCustomer(c.id, c.name, c.phone, c.kind, c.joined, c.count, c.spent, c.last, c.tags.toList()) }.sortedByDescending { it.totalSpent }
     }
 
+
+    suspend fun setCustomerTag(session: AdminSession, customer: AdminCustomer, tag: String, enabled: Boolean) = withContext(Dispatchers.IO) {
+        require(tag in setOf("VIP", "PRIORITY", "FOLLOW_UP", "WHOLESALE")) { "Choose a valid customer tag." }
+        val registered = customer.kind == "Registered"
+        val identity = if (registered) customer.id else customer.phone
+        require(identity.isNotBlank()) { "This guest customer has no phone number for tagging." }
+        val filterColumn = if (registered) "customer_user_id" else "customer_phone"
+        val filterValue = java.net.URLEncoder.encode(identity, "UTF-8")
+        val base = "$baseUrl/rest/v1/customer_tags?$filterColumn=eq.$filterValue&tag=eq.$tag"
+        if (enabled) {
+            val check = JSONArray(execute(request(base + "&select=id&limit=1", session.accessToken)))
+            if (check.length() == 0) {
+                val payload = JSONObject().put("customer_user_id", if (registered) customer.id else JSONObject.NULL)
+                    .put("customer_phone", if (registered) JSONObject.NULL else customer.phone)
+                    .put("tag", tag).put("created_by", session.userId)
+                val req = Request.Builder().url("$baseUrl/rest/v1/customer_tags")
+                    .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
+                    .header("Content-Type", "application/json").header("Prefer", "return=representation")
+                    .post(payload.toString().toRequestBody(jsonType)).build()
+                if (JSONArray(execute(req)).length() == 0) throw IOException("Customer tag was not saved.")
+            }
+        } else {
+            val req = Request.Builder().url(base).header("apikey", apiKey)
+                .header("Authorization", "Bearer ${session.accessToken}")
+                .header("Prefer", "return=representation").delete().build()
+            execute(req)
+        }
+    }
+
     suspend fun loadOrders(session: AdminSession): List<AdminOrder> = withContext(Dispatchers.IO) {
         val rows = JSONArray(execute(request(
             "/rest/v1/orders?select=id,order_number,status,payment_status,payment_method,total_amount,placed_at,shipping_address&order=placed_at.desc&limit=100",
