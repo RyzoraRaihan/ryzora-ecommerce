@@ -317,18 +317,26 @@ class AdminRepository {
 
     suspend fun loadProducts(session: AdminSession): List<AdminProduct> = withContext(Dispatchers.IO) {
         val rows = JSONArray(execute(request("/rest/v1/products?select=id,name,slug,sku,price,compare_at_price,stock_quantity,category_id,short_description,description,is_active,is_featured&order=created_at.desc&limit=500", session.accessToken)))
+        val costs = JSONArray(execute(request("/rest/v1/product_costs?select=product_id,cost_price&limit=1000", session.accessToken)))
+        val costByProduct = (0 until costs.length()).associate { i ->
+            val row = costs.getJSONObject(i)
+            row.optString("product_id") to row.optDouble("cost_price")
+        }
         (0 until rows.length()).map { i ->
             val row = rows.getJSONObject(i)
-            AdminProduct(row.optString("id"), row.optString("name"), row.optString("slug"), row.optString("sku"),
+            val id = row.optString("id")
+            AdminProduct(id, row.optString("name"), row.optString("slug"), row.optString("sku"),
                 row.optDouble("price"), if (row.isNull("compare_at_price")) null else row.optDouble("compare_at_price"),
                 row.optInt("stock_quantity"), if (row.isNull("category_id")) null else row.optString("category_id"),
-                row.optString("short_description"), row.optString("description"), row.optBoolean("is_active", true), row.optBoolean("is_featured"))
+                row.optString("short_description"), row.optString("description"), row.optBoolean("is_active", true), row.optBoolean("is_featured"),
+                costByProduct[id])
         }
     }
 
     suspend fun saveProduct(session: AdminSession, product: AdminProduct) = withContext(Dispatchers.IO) {
         require(product.name.isNotBlank() && product.slug.matches(Regex("[a-z0-9]+(?:-[a-z0-9]+)*"))) { "Enter a product name and valid URL slug." }
-        require(product.price >= 0 && product.stock >= 0) { "Price and stock cannot be negative." }
+        require(product.price.isFinite() && product.price >= 0 && product.stock >= 0) { "Price and stock cannot be negative." }
+        require(product.costPrice == null || (product.costPrice.isFinite() && product.costPrice >= 0)) { "Product cost must be zero or higher." }
         require(product.compareAtPrice == null || product.compareAtPrice > product.price) { "Compare-at price must be greater than sale price." }
         val payload = JSONObject()
             .put("name", product.name.trim()).put("slug", product.slug)
@@ -339,13 +347,46 @@ class AdminRepository {
             .put("short_description", if (product.shortDescription.isBlank()) JSONObject.NULL else product.shortDescription)
             .put("description", if (product.description.isBlank()) JSONObject.NULL else product.description)
             .put("is_active", product.active).put("is_featured", product.featured)
-        val url = if (product.id.isBlank()) "$baseUrl/rest/v1/products" else "$baseUrl/rest/v1/products?id=eq.${product.id}"
-        val builder = Request.Builder().url(url).header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
+
+        val existingCost = if (product.id.isBlank()) null else {
+            val rows = JSONArray(execute(request("/rest/v1/product_costs?select=cost_price,updated_at&product_id=eq.${product.id}&limit=1", session.accessToken)))
+            if (rows.length() == 0) null else rows.getJSONObject(0)
+        }
+        val productUrl = if (product.id.isBlank()) "$baseUrl/rest/v1/products" else "$baseUrl/rest/v1/products?id=eq.${product.id}"
+        val builder = Request.Builder().url(productUrl).header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
             .header("Content-Type", "application/json").header("Prefer", "return=representation")
         val req = if (product.id.isBlank()) builder.post(payload.toString().toRequestBody(jsonType)).build()
                   else builder.patch(payload.toString().toRequestBody(jsonType)).build()
+
         val saved = JSONArray(execute(req))
         if (saved.length() == 0) throw IOException("Product was not saved. Check admin permissions and refresh.")
+        val productId = saved.getJSONObject(0).optString("id").ifBlank { product.id }
+
+        try {
+            if (product.costPrice == null) {
+                val delete = Request.Builder().url("$baseUrl/rest/v1/product_costs?product_id=eq.$productId")
+                    .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
+                    .header("Prefer", "return=minimal").delete().build()
+                execute(delete)
+            } else {
+                val costPayload = JSONObject().put("product_id", productId).put("cost_price", product.costPrice)
+                    .put("updated_at", java.time.Instant.now().toString()).toString().toRequestBody(jsonType)
+                val costRequest = Request.Builder().url("$baseUrl/rest/v1/product_costs?on_conflict=product_id")
+                    .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
+                    .header("Content-Type", "application/json").header("Prefer", "resolution=merge-duplicates,return=minimal")
+                    .post(costPayload).build()
+                execute(costRequest)
+            }
+        } catch (costError: Exception) {
+            if (product.id.isBlank()) {
+                val rollback = Request.Builder().url("$baseUrl/rest/v1/products?id=eq.$productId")
+                    .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
+                    .header("Prefer", "return=minimal").delete().build()
+                runCatching { execute(rollback) }
+                throw IOException("Product creation was cancelled because its private cost could not be saved. ${costError.message}")
+            }
+            throw IOException("Product details were saved, but private cost could not be updated. Review this product before retrying. ${costError.message}")
+        }
     }
 
     suspend fun setProductVisibility(session: AdminSession, productId: String, active: Boolean) = withContext(Dispatchers.IO) {
