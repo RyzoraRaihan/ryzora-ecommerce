@@ -18,15 +18,30 @@ export default async function AdminHome() {
     supabase.from("products").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id,order_number,status,total_amount,placed_at,shipping_address").order("placed_at", { ascending: false }).limit(8),
-    supabase.from("orders").select("status,total_amount,placed_at").gte("placed_at", since.toISOString()).limit(5000),
+    supabase.from("orders").select("status,payment_status,total_amount,placed_at").gte("placed_at", since.toISOString()).order("placed_at", { ascending: true }).limit(1000),
     supabase.from("products").select("id,stock_quantity,is_active"),
   ]);
 
   const loadError = productsError || ordersError || recentError || monthError || stockError;
-  const monthRows = (monthOrders ?? []) as unknown as Array<{ status: string; total_amount: number | null; placed_at: string }>;
-  const monthOrderValue = monthRows
-    .filter((order) => order.status !== "cancelled")
-    .reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
+  type DashboardOrder = { status: string; payment_status: string; total_amount: number | null; placed_at: string };
+  let monthRows = (monthOrders ?? []) as unknown as DashboardOrder[];
+  // Fetch in pages so stores with more than 1,000 recent orders are not silently truncated.
+  if (!monthError && monthRows.length === 1000) {
+    for (let offset = 1000; ; offset += 1000) {
+      const { data: page, error: pageError } = await supabase
+        .from("orders")
+        .select("status,payment_status,total_amount,placed_at")
+        .gte("placed_at", since.toISOString())
+        .order("placed_at", { ascending: true })
+        .range(offset, offset + 999);
+      if (pageError) break;
+      const rows = (page ?? []) as unknown as DashboardOrder[];
+      monthRows = monthRows.concat(rows);
+      if (rows.length < 1000) break;
+    }
+  }
+  const paidRows = monthRows.filter((order) => order.payment_status === "paid" && order.status !== "cancelled");
+  const monthOrderValue = paidRows.reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
   const pendingOrders = monthRows.filter((order) =>
     ["pending", "confirmed", "processing"].includes(order.status)
   ).length;
@@ -36,11 +51,11 @@ export default async function AdminHome() {
   const trend = Array.from({ length: 7 }, (_, index) => {
     const day = new Date(); day.setHours(0, 0, 0, 0); day.setDate(day.getDate() - (6 - index));
     const next = new Date(day); next.setDate(next.getDate() + 1);
-    const value = monthRows.filter((order) => order.status !== "cancelled" && new Date(order.placed_at) >= day && new Date(order.placed_at) < next).reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
+    const value = paidRows.filter((order) => new Date(order.placed_at) >= day && new Date(order.placed_at) < next).reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
     return { label: day.toLocaleDateString("en-BD", { weekday: "short" }), value };
   });
   const maxTrend = Math.max(...trend.map((day) => day.value), 1);
-  const averageOrderValue = monthRows.filter((order) => order.status !== "cancelled").length ? monthOrderValue / monthRows.filter((order) => order.status !== "cancelled").length : 0;
+  const averageOrderValue = paidRows.length ? monthOrderValue / paidRows.length : 0;
 
   return (
     <div className={styles.dashboardPage}>
@@ -62,16 +77,16 @@ export default async function AdminHome() {
           <div className="stats-grid admin-overview-grid">
             <div className="stat-card"><span>Total products</span><b>{products ?? 0}</b><small><Link href="/admin/products">Manage catalogue ↗</Link></small></div>
             <div className="stat-card"><span>All-time orders</span><b>{orders ?? 0}</b><small><Link href="/admin/orders">View orders ↗</Link></small></div>
-            <div className="stat-card"><span>30-day order value</span><b>{money(monthOrderValue)}</b><small>Excludes cancelled orders</small></div>
+            <div className="stat-card"><span>30-day paid revenue</span><b>{money(monthOrderValue)}</b><small>Paid orders only · Excludes cancelled orders</small></div>
             <div className="stat-card"><span>Pending fulfilment</span><b>{pendingOrders}</b><small><Link href="/admin/orders">Review queue ↗</Link></small></div>
             <div className="stat-card"><span>Low stock</span><b>{lowStock}</b><small><Link href="/admin/inventory">Stock at 1–5 units ↗</Link></small></div>
             <div className="stat-card"><span>Out of stock</span><b>{outOfStock}</b><small><Link href="/admin/inventory">Review inventory ↗</Link></small></div>
           </div>
 
           <section className={"admin-panel "+styles.performancePanel}>
-            <div className="panel-head"><div><p className="eyebrow">LAST 7 DAYS</p><h2>Revenue performance</h2></div><span className={styles.performanceTotal}>{money(trend.reduce((sum, day) => sum + day.value, 0))}</span></div>
+            <div className="panel-head"><div><p className="eyebrow">LAST 7 DAYS</p><h2>Paid revenue performance</h2></div><span className={styles.performanceTotal}>{money(trend.reduce((sum, day) => sum + day.value, 0))}</span></div>
             <div className={styles.revenueChart} role="img" aria-label="Daily order value for the last seven days">{trend.map((day) => <div className={styles.chartColumn} key={day.label}><b>{day.value ? money(day.value) : "—"}</b><div className={styles.chartTrack}><span style={{height:`${Math.max(day.value ? 8 : 2, day.value/maxTrend*100)}%`}}/></div><small>{day.label}</small></div>)}</div>
-            <div className={styles.performanceFoot}><span>Average order value (30 days)</span><b>{money(averageOrderValue)}</b></div>
+            <div className={styles.performanceFoot}><span>Average paid order value (30 days)</span><b>{money(averageOrderValue)}</b></div>
           </section>
 
           <section className="admin-panel admin-quick-actions">
