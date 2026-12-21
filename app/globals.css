@@ -3413,3 +3413,17 @@ body{background:#f2ede5;color:#382b25}
 .product-card .product-info h3 { color: #382b25 !important; }
 .product-card .price-row { color: #8e5838 !important; }
 .product-card .price-row del { color: #958477 !important; }
+
+
+/* JUST ARRIVED collection panel: match the warm beige and brown storefront palette. */
+.latest-section > .container {
+  background: #ebe2d8 !important;
+  border: 1px solid #e1d3c5 !important;
+}
+.latest-section .section-head h2 {
+  color: #382b25 !important;
+}
+.latest-section .latest-more {
+  color: #895b3d !important;
+  border-color: #d9c7b7 !important;
+}
