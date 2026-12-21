@@ -25,3 +25,57 @@
 .reportsPage :global(.sales-status-grid b){color:#f0a477;font:800 16px Manrope,sans-serif}
 @media(max-width:1000px){.reportsPage :global(.stats-grid){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.reportsPage :global(.stats-grid){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.reportsPage :global(.stat-card){min-height:98px;padding:13px}.reportsPage :global(.stat-card>b){font-size:17px;margin-top:9px}.reportsPage :global(.sales-chart-panel),.reportsPage :global(.sales-status-panel){padding:14px}.reportsPage :global(.sales-bars){gap:5px;min-height:175px}.reportsPage :global(.sales-bar-track){height:112px;padding:0 16%}.reportsPage :global(.sales-bar-column>b){font-size:7px}.reportsPage :global(.sales-bar-column>small){font-size:7px}.reportsPage :global(.sales-status-grid){grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.reportsPage :global(.sales-status-grid>div){padding:10px}}
+
+
+/* Analytics refinement: clearer hierarchy, resilient values and touch layouts. */
+.reportsPage :global(.stat-card){
+  position:relative;
+  overflow:hidden;
+  transition:border-color .18s ease,transform .18s ease,background .18s ease;
+}
+.reportsPage :global(.stat-card)::after{
+  position:absolute;inset:auto 0 0;height:2px;content:"";
+  background:linear-gradient(90deg,#b8794a,transparent 78%);opacity:.72;
+}
+.reportsPage :global(.stat-card:hover){
+  border-color:#665044;transform:translateY(-2px);
+}
+.reportsPage :global(.sales-chart-panel),
+.reportsPage :global(.sales-status-panel){min-width:0;overflow:hidden}
+.reportsPage :global(.panel-head h2){margin:0;letter-spacing:-.02em}
+.reportsPage :global(.panel-head a){
+  display:inline-flex;align-items:center;min-height:34px;padding:0 10px;
+  border:1px solid #574235;border-radius:7px;text-decoration:none;
+  transition:background .18s ease,border-color .18s ease;
+}
+.reportsPage :global(.panel-head a:hover){
+  background:#30231d;border-color:#b8794a;
+}
+.reportsPage :global(.panel-head a:focus-visible){
+  outline:2px solid #d99a70;outline-offset:3px;
+}
+.reportsPage :global(.sales-bar-column){justify-content:flex-end}
+.reportsPage :global(.sales-bar-track){border-radius:5px 5px 0 0;overflow:hidden}
+.reportsPage :global(.sales-bar-fill){transition:filter .18s ease}
+.reportsPage :global(.sales-bar-column:hover .sales-bar-fill){filter:brightness(1.18)}
+.reportsPage :global(.sales-status-grid>div){
+  min-height:52px;transition:border-color .18s ease,background .18s ease;
+}
+.reportsPage :global(.sales-status-grid>div:hover){
+  border-color:#655044;background:#1d1a18;
+}
+@media(max-width:600px){
+  .reportsPage :global(.admin-heading){margin-bottom:16px}
+  .reportsPage :global(.sales-chart-panel),
+  .reportsPage :global(.sales-status-panel){margin:12px 0;border-radius:10px}
+  .reportsPage :global(.sales-bars){gap:3px}
+  .reportsPage :global(.sales-bar-track){padding:0 12%}
+  .reportsPage :global(.sales-bar-column>span){font-size:8px}
+  .reportsPage :global(.sales-status-grid span){font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  .reportsPage :global(.stat-card),
+  .reportsPage :global(.panel-head a),
+  .reportsPage :global(.sales-bar-fill),
+  .reportsPage :global(.sales-status-grid>div){transition:none}
+}
