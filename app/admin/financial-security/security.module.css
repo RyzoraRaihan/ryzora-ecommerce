@@ -22,3 +22,12 @@
 .eventList b,.eventList small{display:block}.eventList b{font-size:11px;text-transform:capitalize}.eventList small,.eventList time{margin-top:4px;color:#929299;font-size:9px}.eventList time{flex:0 0 auto}
 @media(max-width:760px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.findings{grid-template-columns:1fr}}
 @media(max-width:420px){.metrics{gap:8px}.metrics>div{padding:12px}.metrics b{font-size:20px}.findings article{padding:12px}.findings article>a{flex-direction:column;gap:4px}.findings article>a small{text-align:left}}
+
+.dateFilter{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:16px 0;padding:13px;border:1px solid #303035;border-radius:10px;background:#171719}
+.dateFilter label{display:grid;gap:5px;color:#aaa;font-size:10px}.dateFilter input,.reviewForm input,.reviewForm select{min-width:0;padding:9px 10px;border:1px solid #393940;border-radius:6px;background:#101012;color:#eee;font:inherit;font-size:11px}
+.dateFilter button,.reviewForm button{padding:10px 13px;border:0;border-radius:6px;background:#e49a65;color:#181411;font-weight:700;font-size:10px;cursor:pointer}.dateFilter>a{color:#c8a58b;font-size:10px;text-decoration:none;padding:10px 0}
+.reviewList{display:grid;gap:10px}.reviewList article{padding:14px;border:1px solid #34343a;border-radius:9px;background:#171719}
+.reviewHeading,.reviewMeta{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.reviewHeading b,.reviewHeading small{display:block;text-transform:capitalize}.reviewHeading b{font-size:12px;color:#eee}.reviewHeading small,.reviewNote small{margin-top:5px;color:#929299;font-size:9px;display:block}
+.highSeverity,.mediumSeverity,.reviewed,.ignored,.unreviewed{padding:4px 7px;border-radius:5px;font-size:8px;font-weight:800;letter-spacing:.4px;white-space:nowrap}.highSeverity{background:#42251f;color:#ffb08d}.mediumSeverity{background:#3a3020;color:#e8c17c}.reviewed{background:#202a25;color:#a8c5b5}.ignored{background:#29272d;color:#c2b3ce}.unreviewed{background:#35241c;color:#f0a477}
+.reviewMeta{align-items:center;margin-top:12px}.reviewMeta a{color:#e4a06d;font-size:10px;text-decoration:none}.reviewNote{margin:10px 0;padding:9px 10px;border-left:2px solid #777;background:#202024;color:#d2d2d2;font-size:10px}.reviewForm{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px;margin-top:12px}
+@media(max-width:600px){.reviewForm{grid-template-columns:1fr}.dateFilter{align-items:stretch}.dateFilter label,.dateFilter input{width:100%}.reviewHeading{align-items:flex-start}}
