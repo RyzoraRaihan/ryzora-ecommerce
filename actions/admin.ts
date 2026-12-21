@@ -11,6 +11,22 @@ async function requireAdmin() {
  if(role?.role!=="admin") redirect("/");
  return supabase;
 }
+async function recordFinancialSecurityFailure(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  eventType: "payment_verification_failed" | "refund_processing_failed" | "refund_outcome_update_failed",
+  orderId: string,
+  refundId: string | null,
+  errorCode?: string
+) {
+  // Best-effort secondary write: preserve the original operation error if logging is unavailable.
+  await supabase.rpc("record_financial_security_event", {
+    p_event_type: eventType,
+    p_order_id: orderId,
+    p_refund_id: refundId,
+    p_error_code: errorCode || null
+  });
+}
+
 export async function saveProduct(formData:FormData) {
  const supabase=await requireAdmin();
  const image=formData.get("image");
@@ -304,7 +320,10 @@ export async function updatePaymentStatus(formData: FormData) {
     const { error: verificationError } = await supabase.rpc("verify_admin_order_payment", {
       p_order_id: id
     });
-    if (verificationError) throw new Error(verificationError.message);
+    if (verificationError) {
+      await recordFinancialSecurityFailure(supabase, "payment_verification_failed", id, null, verificationError.code);
+      throw new Error(verificationError.message);
+    }
     revalidatePath("/admin");
     revalidatePath("/admin/orders");
     revalidatePath(`/admin/orders/${id}`);
@@ -386,7 +405,10 @@ export async function processRefund(formData: FormData) {
     p_refund_id: refundId,
     p_provider_reference: reference
   });
-  if (error) throw new Error(error.message);
+  if (error) {
+    await recordFinancialSecurityFailure(supabase, "refund_processing_failed", orderId, refundId, error.code);
+    throw new Error(error.message);
+  }
 
   revalidatePath("/admin");
   revalidatePath("/admin/refunds");
@@ -409,7 +431,10 @@ export async function setRefundOutcome(formData: FormData) {
     p_outcome: outcome,
     p_reason: outcome === "failed" ? reason : null
   });
-  if (error) throw new Error(error.message);
+  if (error) {
+    await recordFinancialSecurityFailure(supabase, "refund_outcome_update_failed", orderId, refundId, error.code);
+    throw new Error(error.message);
+  }
   revalidatePath("/admin");
   revalidatePath("/admin/refunds");
   revalidatePath("/admin/orders");
