@@ -57,3 +57,37 @@
 .productForm :global(.form-actions)>small{color:#898991;font-size:9px}
 .productForm :global(.form-actions button){min-width:170px}
 @media(max-width:640px){.productForm :global(.product-section){padding:13px}.productForm :global(.visibility-options){grid-template-columns:1fr}.productForm :global(.form-actions){align-items:stretch;flex-direction:column}.productForm :global(.form-actions button){width:100%}}
+
+
+/* Product catalogue refinement: faster scanning and clearer stock/visibility states. */
+.productsPage :global(.admin-heading .button){min-height:42px}
+.toolbar{position:relative}
+.toolbar :global(form>label:first-child){min-width:min(280px,100%)}
+.toolbar :global(form>label:first-child input){width:100%;box-sizing:border-box}
+.toolbar :global(form>button){min-height:40px;padding:0 18px}
+.toolbar :global(form>a){display:inline-flex;align-items:center;min-height:40px;padding:0 8px}
+.tablePanel table{border-spacing:0}
+.tablePanel th{position:sticky;top:0;z-index:1}
+.tablePanel td:first-child{min-width:190px;color:#f0eeeb;font-size:11px;font-weight:700}
+.tablePanel td:nth-child(3),.tablePanel td:nth-child(4){font-variant-numeric:tabular-nums}
+.tablePanel :global(.product-stock){display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid #315640;border-radius:20px;background:#15231b;font-size:9px;font-weight:700}
+.tablePanel :global(.product-stock.is-low){border-color:#70522d;background:#292116}
+.tablePanel :global(.product-stock.is-out){border-color:#693b3b;background:#2a191a}
+.tablePanel :global(.actions-cell){min-width:105px}
+.tablePanel :global(.actions-cell form){display:inline}
+.tablePanel :global(.actions-cell a),.tablePanel :global(.link-button){display:inline-block;padding:5px 0;font-weight:700}
+.tablePanel :global(.link-button:hover){color:#ffc09a;text-decoration:underline}
+.productForm :global(.product-section){scroll-margin-top:18px}
+.productForm input:focus-visible,.productForm select:focus-visible,.productForm textarea:focus-visible,.toolbar input:focus-visible,.toolbar select:focus-visible{outline:2px solid #d58a5c;outline-offset:2px}
+.productForm :global(.visibility-options .check-label){transition:border-color .16s ease,background .16s ease}
+.productForm :global(.visibility-options .check-label:has(input:checked)){border-color:#76513c;background:#211b18}
+@media(max-width:640px){
+  .toolbar{padding:13px!important}
+  .toolbar :global(form>button),.toolbar :global(form>a){justify-content:center}
+  .tablePanel{border-radius:9px!important}
+  .tablePanel th,.tablePanel td{padding:12px}
+  .productForm :global(.section-heading){align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+  .productForm :global(.visibility-options .check-label){transition:none}
+}
