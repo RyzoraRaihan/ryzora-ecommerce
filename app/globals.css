@@ -2479,3 +2479,14 @@ body{background:#fff;color:var(--ryzora-charcoal);font-family:'DM Sans',Arial,sa
 .admin-notification-bell:hover{border-color:#895637;background:#211a16}
 .admin-notification-bell b{position:absolute;top:-6px;right:-7px;min-width:16px;height:16px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:1px solid #171719;border-radius:999px;background:#d87948;color:#17110e;font-size:8px;font-weight:900;line-height:1}
 @media(max-width:600px){.admin-topbar-actions{gap:9px}.admin-notification-bell{width:31px;height:31px;flex-basis:31px}}
+
+
+/* Live financial security notification controls */
+.admin-notification-tools{display:inline-flex;align-items:center;gap:7px}
+.admin-alert-sound{min-height:31px;padding:0 8px;border:1px solid #39393f;border-radius:7px;background:#171719;color:#a6a6ac;font-size:8px;font-weight:750;cursor:pointer;white-space:nowrap}
+.admin-alert-sound:hover{border-color:#895637;color:#f0a477}
+.admin-alert-sound.is-enabled{border-color:#69452f;background:#2a1e17;color:#f0a477}
+.admin-realtime-status{display:inline-flex;align-items:center;justify-content:center;width:8px;height:8px}
+.admin-realtime-status i{width:6px;height:6px;border-radius:50%;background:#77777e}
+.admin-realtime-status i.is-connected{background:#78b889;box-shadow:0 0 0 3px #78b88920}
+@media(max-width:600px){.admin-notification-tools{gap:5px}.admin-alert-sound{padding:0 6px;font-size:7px}.admin-realtime-status{display:none}}
