@@ -2539,3 +2539,139 @@ body > main .benefit-grid b{color:#a65d35}
   .store-category-inner>a{display:inline-flex;flex:0 0 auto;padding:12px 2px;color:#d2d2d5;font-size:12px;font-weight:750}
   .store-category-label,.store-category-note{display:none}
 }
+
+
+/* RYZORA Warm Beige + Brown premium storefront theme */
+:root{
+  --ink:#382b25;
+  --muted:#78695f;
+  --green:#382b25;
+  --lime:#b8794a;
+  --paper:#f2ede5;
+  --line:#e3d8cc;
+  color-scheme:light;
+}
+html{background:#f2ede5}
+body{background:#f2ede5;color:#382b25}
+.header{background:#fffdfa;border-color:#e3d8cc}
+.store-topbar{background:#382b25;color:#f8f3ed}
+.store-topbar .topbar-item{color:#f8f3ed}
+.brand-logo-link{background:#fff;padding:6px 10px}
+.nav nav a{color:#66564c}
+.nav nav a:hover,.nav-actions a:hover{color:#a7653b}
+.nav-pill{border-color:#dfd2c5;color:#382b25;background:#fffdfa}
+.cart-link{color:#382b25}
+.cart-link span{color:#b8794a}
+.store-search{background:#f7f2eb;border-color:#e3d8cc}
+.store-search input{color:#382b25}
+.store-search input::placeholder{color:#97877b}
+.store-search button{color:#382b25}
+.store-category-bar{background:#f7f2eb;border-color:#e3d8cc}
+.store-category-inner>a{color:#5a463a}
+.store-category-inner>a:hover{color:#a7653b}
+.store-category-label,.store-category-note{color:#8b796b}
+.hero{background:#382b25;color:#fffaf5;border-color:#4c3a30}
+.hero h1 em{color:#e2b28d}
+.eyebrow,.eyebrow.light{color:#b8794a}
+.hero-copy>p:not(.eyebrow),.hero-note{color:#e4d8ce}
+.button-light{background:#b8794a;color:#fff}
+.button-dark{background:#382b25;color:#fff}
+.button-light:hover,.button-dark:hover{background:#925b39;color:#fff}
+.dot{background:#d69a6d}
+.hero-art{background:radial-gradient(circle at 50% 50%,#76533e 0,#493529 48%,#382b25 75%)}
+.art-orbit{border-color:#ffffff35}
+.orbit-two{border-color:#e2b28d70}
+.device-card{background:#211914;border-color:#b99c87;box-shadow:0 35px 80px #160e0a80}
+.device-screen{background:linear-gradient(145deg,#f2dfcd,#c28a61 55%,#654331);color:#382b25}
+.floating-chip{background:#f8f2eb;color:#382b25}
+.benefits{background:#fffdfa;border-color:#e3d8cc}
+.benefit-grid div{color:#6e5c50}
+.benefit-grid b{color:#b8794a}
+.section{background:#f2ede5}
+.section-tint,.flash-sale-section{background:#ebe2d8}
+.section-head h2{color:#382b25}
+.section-aside,.section-subtitle{color:#78695f}
+.category-card{background:#fffaf5;border:1px solid #e3d8cc;color:#382b25}
+.category-card:hover{background:#f1e4d8;border-color:#c99a77}
+.category-mark{color:#b8794a}
+.category-card small{color:#78695f}
+.product-card{background:#fffdfa;border-color:#e3d8cc;color:#382b25}
+.product-card:hover{box-shadow:0 18px 40px #49352918;border-color:#c9ad98}
+.product-image{background:#f7f2eb}
+.product-image img{mix-blend-mode:multiply}
+.image-placeholder{background:#eee3d8;color:#b8794a}
+.tag{background:#b8794a;color:#fff}
+.sale-tag{background:#382b25;color:#fff}
+.product-info h3,.price-row{color:#382b25}
+.price-row del{color:#958477}
+.stock{color:#54765b}
+.out-stock{color:#ad554b}
+.empty-state{background:#fffdfa;border-color:#d8c9bb;color:#78695f}
+.closing-cta{background:#382b25;border:1px solid #4c3a30;color:#fffaf5}
+.closing-cta .eyebrow{color:#e2b28d}
+.footer{background:#2c211c;color:#eee4db;border-top:1px solid #4b382e}
+.footer-links a{color:#cbbcaf}
+.footer-links a:hover{color:#fff}
+.footer-column h2{color:#fff4eb}
+.footer-bottom{border-color:#594438}
+.detail-image{background:#f7f2eb}
+.detail-copy h1,.detail-price{color:#382b25}
+.detail-copy>p:not(.eyebrow),.detail-description{color:#78695f}
+.auth-wrap{background:#f2ede5}
+.auth-card{background:#fffdfa;border-color:#e3d8cc;color:#382b25}
+.auth-card label,.admin-form label,.checkout-form label{color:#5b493e}
+.auth-card input,.admin-form input,.admin-form textarea,.checkout-form input,.checkout-form textarea{background:#fff;border-color:#ddcfc2;color:#382b25}
+.auth-card input:focus,.admin-form input:focus,.checkout-form input:focus{border-color:#b8794a}
+.muted{color:#78695f}
+.muted a,.panel-head a{color:#a7653b}
+.admin-shell{background:#f2ede5}
+.admin-sidebar{background:#382b25;border-right:1px solid #4c3a30}
+.admin-sidebar .eyebrow{color:#e2b28d}
+.admin-sidebar>a:not(.brand){color:#eaded4}
+.admin-sidebar>a:not(.brand):hover{color:#fff}
+.admin-main{background:#f2ede5}
+.admin-heading h1{color:#382b25}
+.admin-heading p:not(.eyebrow){color:#78695f}
+.stat-card,.admin-panel{background:#fffdfa;border-color:#e3d8cc;color:#382b25}
+.stat-card span{color:#78695f}
+.stat-card b,.panel-head h2{color:#382b25}
+.table-wrap th{color:#8b796b}
+.table-wrap td,.table-wrap th{border-color:#eee5dc}
+.table-wrap td{color:#514137}
+.table-wrap td small{color:#8b796b}
+.status{background:#e8eee5;color:#4e6b4c}
+.actions-cell a,.link-button{color:#a7653b}
+.form-panel{background:#fffdfa}
+.status-form select{background:#fff;color:#382b25;border-color:#ddcfc2}
+.mini-button{background:#b8794a;color:#fff}
+.checkout-page{color:#382b25}
+.cod-note{background:#f1e4d8;color:#654331}
+.order-summary{background:#fffdfa;border:1px solid #e3d8cc}
+.summary-row,.summary-total{border-color:#e8ded4;color:#514137}
+.cart-item{background:#fffdfa;border-color:#e3d8cc}
+.cart-item-mark{background:#f1e4d8;color:#8d5c3d}
+.cart-item-copy b,.cart-line-total{color:#382b25}
+.cart-item-copy span,.remove-item{color:#78695f}
+.quantity-control{border-color:#ddcfc2}
+.quantity-control button,.quantity-control span{color:#382b25}
+.category-card-active{border-color:#b8794a;background:#f1e4d8}
+.category-filter-note{color:#78695f}
+.category-filter-note a,.auth-helper a{color:#a7653b}
+.policy-page{background:#f2ede5;color:#382b25}
+.policy-container>.eyebrow{color:#a7653b}
+.policy-container h1,.policy-container section h2{color:#382b25}
+.policy-intro,.policy-container section p,.policy-contact p{color:#78695f}
+.policy-container a{color:#a7653b}
+.policy-container section{border-color:#e3d8cc}
+.policy-contact{background:#fffdfa;border-color:#e3d8cc}
+.footer-trust-strip{background:#3b2d26;border-color:#594438}
+.footer-trust-grid strong{color:#fff4eb}
+.footer-trust-grid small{color:#d8c8bb}
+.mobile-bottom-nav{background:#fffdfa;border-color:#e3d8cc}
+.mobile-bottom-nav-item{color:#78695f}
+.mobile-bottom-nav-item[aria-current="page"],.mobile-bottom-nav-item:hover{color:#a7653b}
+@media(max-width:850px){
+  .store-category-bar{background:#f7f2eb}
+  .store-category-inner>a{color:#5a463a}
+  .mobile-bottom-nav{box-shadow:0 -8px 28px #382b2512}
+}
