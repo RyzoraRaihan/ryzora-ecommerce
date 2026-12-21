@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     "mobile accessories Bangladesh", "smart gadgets Bangladesh", "online shopping Bangladesh",
     "mobile charger", "wireless earbuds", "headphones", "power bank", "WiFi router"
   ],
-  icons: { icon: "https://imrs.cartup.com/api/v1/image-resize?imageUrl=https://sl-dev-s3.s3.amazonaws.com/seller/home/bdae1ee1-9243-4237-aec7-7d72893bee59.png&width=168" },
+  icons: { icon: "/ryzora-logo.png", shortcut: "/ryzora-logo.png", apple: "/ryzora-logo.png" },
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
