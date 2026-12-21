@@ -57,6 +57,9 @@ class AdminViewModel : ViewModel() {
     var salesReport by mutableStateOf<SalesReport?>(null); private set
     var salesReportLoading by mutableStateOf(false); private set
     var salesReportError by mutableStateOf<String?>(null); private set
+    var financialSecurity by mutableStateOf<FinancialSecurityData?>(null); private set
+    var financialSecurityLoading by mutableStateOf(false); private set
+    var financialSecurityError by mutableStateOf<String?>(null); private set
     var ordersLoading by mutableStateOf(false); private set
     var ordersError by mutableStateOf<String?>(null); private set
     var products by mutableStateOf<List<AdminProduct>>(emptyList()); private set
@@ -92,6 +95,35 @@ class AdminViewModel : ViewModel() {
         }
     }
 
+    fun loadFinancialSecurity() {
+        val active = session ?: return
+        viewModelScope.launch {
+            financialSecurityLoading = true; financialSecurityError = null
+            try { financialSecurity = repository.loadFinancialSecurity(active) }
+            catch (e: Exception) { financialSecurityError = e.message ?: "Could not load financial security." }
+            finally { financialSecurityLoading = false }
+        }
+    }
+
+    fun acknowledgeSecurityEvent(id: String) {
+        val active = session ?: return
+        viewModelScope.launch {
+            financialSecurityLoading = true; financialSecurityError = null
+            try { repository.acknowledgeSecurityEvent(active, id); financialSecurity = repository.loadFinancialSecurity(active) }
+            catch (e: Exception) { financialSecurityError = e.message ?: "Could not acknowledge alert." }
+            finally { financialSecurityLoading = false }
+        }
+    }
+
+    fun reviewSecurityEvent(id: String, status: String, note: String) {
+        val active = session ?: return
+        viewModelScope.launch {
+            financialSecurityLoading = true; financialSecurityError = null
+            try { repository.reviewSecurityEvent(active, id, status, note); financialSecurity = repository.loadFinancialSecurity(active) }
+            catch (e: Exception) { financialSecurityError = e.message ?: "Could not save event review." }
+            finally { financialSecurityLoading = false }
+        }
+    }
     fun loadSalesReport() {
         val active = session ?: return
         viewModelScope.launch {
@@ -393,6 +425,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
         if (selected == "Coupons" && vm.coupons.isEmpty()) vm.loadCoupons()
         if (selected == "Customers" && vm.customers.isEmpty()) vm.loadCustomers()
         if (selected == "Analytics" && vm.salesReport == null) vm.loadSalesReport()
+        if (selected == "Financial security" && vm.financialSecurity == null) vm.loadFinancialSecurity()
     }
     val destinations = listOf("Overview", "Orders", "Refunds", "Products", "Inventory", "Categories", "Hero banners", "Coupons", "Customers", "Analytics", "Financial security", "Settings")
     Scaffold(
@@ -429,6 +462,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
         else if (selected == "Coupons") CouponsScreen(vm.coupons, vm.productsLoading, vm.productsError, { vm.loadCoupons() }, { vm.createCoupon(it) }, { id, active -> vm.setCouponActive(id, active) }, { vm.deleteCoupon(it) }, Modifier.padding(padding))
         else if (selected == "Customers") CustomersScreen(vm.customers, vm.productsLoading, vm.productsError, { vm.loadCustomers() }, { customer, tag, enabled -> vm.setCustomerTag(customer, tag, enabled) }, vm.notesCustomer, vm.customerNotes, { vm.openCustomerNotes(it) }, { customer, note -> vm.addCustomerNote(customer, note) }, { customer, noteId -> vm.deleteCustomerNote(customer, noteId) }, { vm.closeCustomerNotes() }, vm.profileCustomer, { vm.openCustomerProfile(it) }, { vm.closeCustomerProfile() }, Modifier.padding(padding))
         else if (selected == "Analytics") AnalyticsScreen(vm.salesReport, vm.salesReportLoading, vm.salesReportError, { vm.loadSalesReport() }, Modifier.padding(padding))
+        else if (selected == "Financial security") FinancialSecurityScreen(vm.financialSecurity, vm.financialSecurityLoading, vm.financialSecurityError, { vm.loadFinancialSecurity() }, { vm.acknowledgeSecurityEvent(it) }, { id, status, note -> vm.reviewSecurityEvent(id, status, note) }, Modifier.padding(padding))
         else FeaturePlaceholder(selected, Modifier.padding(padding))
     }
 }
