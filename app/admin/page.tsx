@@ -21,7 +21,7 @@ export default async function AdminHome() {
     supabase.from("orders").select("id,order_number,status,total_amount,placed_at,shipping_address").order("placed_at", { ascending: false }).limit(8),
     supabase.from("orders").select("id,status,payment_status,total_amount,subtotal,discount_amount,placed_at").gte("placed_at", since.toISOString()).order("placed_at", { ascending: true }).limit(1000),
     supabase.from("products").select("id,stock_quantity,is_active"),
-    supabase.from("refunds").select("id,amount,status,created_at").order("created_at", { ascending: false }).limit(1000),
+    supabase.from("refunds").select("id,order_id,amount,status,created_at").order("created_at", { ascending: false }).limit(1000),
   ]);
 
   let loadError = productsError || ordersError || recentError || monthError || stockError || refundError;
@@ -44,7 +44,7 @@ export default async function AdminHome() {
     }
   }
   if (paginationError) loadError = new Error("Could not load all recent orders.");
-  type DashboardRefund = { id: string; amount: number | string; status: string; created_at: string };
+  type DashboardRefund = { id: string; order_id: string; amount: number | string; status: string; created_at: string };
   let refundRows = (refundData ?? []) as unknown as DashboardRefund[];
   let refundPaginationError = false;
   if (!refundError && refundRows.length === 1000) {
@@ -59,6 +59,13 @@ export default async function AdminHome() {
     }
   }
   if (refundPaginationError) loadError = new Error("Could not load all refund records.");
+  const latestRefunds = refundRows.slice(0, 6);
+  const latestRefundOrderIds = [...new Set(latestRefunds.map((refund) => refund.order_id))];
+  const { data: refundOrders, error: refundOrdersError } = latestRefundOrderIds.length
+    ? await supabase.from("orders").select("id,order_number").in("id", latestRefundOrderIds)
+    : { data: [], error: null };
+  if (refundOrdersError) loadError = refundOrdersError;
+  const refundOrderNumbers = new Map((refundOrders ?? []).map((order) => [order.id, order.order_number]));
   const paidRows = monthRows.filter((order) => order.payment_status === "paid" && !["cancelled", "refunded"].includes(order.status));
   const paidOrderIds = paidRows.map((order) => order.id);
   const idBatches = Array.from({ length: Math.ceil(paidOrderIds.length / 100) }, (_, index) => paidOrderIds.slice(index * 100, (index + 1) * 100));
@@ -152,6 +159,30 @@ export default async function AdminHome() {
               <Link href="/admin/coupons"><b>Create promotion ↗</b><small>Set up a discount code</small></Link>
             </div>
           </section>
+
+          <div className="admin-panel">
+            <div className="panel-head">
+              <div><p className="eyebrow">REFUND ACTIVITY</p><h2>Latest refunds</h2></div>
+              <Link href="/admin/orders">Manage orders ↗</Link>
+            </div>
+            <div className="table-wrap">
+              <table>
+                <thead><tr><th>Order</th><th>Refund amount</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
+                <tbody>
+                  {latestRefunds.map((refund) => (
+                    <tr key={refund.id}>
+                      <td><Link href={`/admin/orders/${refund.order_id}`}><b>{refundOrderNumbers.get(refund.order_id) || "View order"}</b></Link></td>
+                      <td>{money(Number(refund.amount || 0))}</td>
+                      <td><span className="status">{refund.status}</span></td>
+                      <td>{new Date(refund.created_at).toLocaleDateString("en-BD")}</td>
+                      <td><Link href={`/admin/orders/${refund.order_id}`}>Open refund ↗</Link></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {!latestRefunds.length && <p className="empty-state">No refund activity yet.</p>}
+            </div>
+          </div>
 
           <div className="admin-panel">
             <div className="panel-head">
