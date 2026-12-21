@@ -60,6 +60,11 @@ class AdminViewModel : ViewModel() {
     var financialSecurity by mutableStateOf<FinancialSecurityData?>(null); private set
     var financialSecurityLoading by mutableStateOf(false); private set
     var financialSecurityError by mutableStateOf<String?>(null); private set
+    var storeSettings by mutableStateOf<AdminStoreSettings?>(null); private set
+    var storeSettingsLoading by mutableStateOf(false); private set
+    var storeSettingsSaving by mutableStateOf(false); private set
+    var storeSettingsError by mutableStateOf<String?>(null); private set
+    var storeSettingsMessage by mutableStateOf<String?>(null); private set
     var ordersLoading by mutableStateOf(false); private set
     var ordersError by mutableStateOf<String?>(null); private set
     var products by mutableStateOf<List<AdminProduct>>(emptyList()); private set
@@ -95,6 +100,25 @@ class AdminViewModel : ViewModel() {
         }
     }
 
+    fun loadStoreSettings() {
+        val active = session ?: return
+        viewModelScope.launch {
+            storeSettingsLoading = true; storeSettingsError = null; storeSettingsMessage = null
+            try { storeSettings = repository.loadStoreSettings(active) }
+            catch (e: Exception) { storeSettingsError = e.message ?: "Could not load store settings." }
+            finally { storeSettingsLoading = false }
+        }
+    }
+
+    fun saveStoreSettings(settings: AdminStoreSettings) {
+        val active = session ?: return
+        viewModelScope.launch {
+            storeSettingsSaving = true; storeSettingsError = null; storeSettingsMessage = null
+            try { repository.saveStoreSettings(active, settings); storeSettings = repository.loadStoreSettings(active); storeSettingsMessage = "Store settings saved successfully." }
+            catch (e: Exception) { storeSettingsError = e.message ?: "Could not save store settings." }
+            finally { storeSettingsSaving = false }
+        }
+    }
     fun loadFinancialSecurity() {
         val active = session ?: return
         viewModelScope.launch {
@@ -426,6 +450,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
         if (selected == "Customers" && vm.customers.isEmpty()) vm.loadCustomers()
         if (selected == "Analytics" && vm.salesReport == null) vm.loadSalesReport()
         if (selected == "Financial security" && vm.financialSecurity == null) vm.loadFinancialSecurity()
+        if (selected == "Settings" && vm.storeSettings == null) vm.loadStoreSettings()
     }
     val destinations = listOf("Overview", "Orders", "Refunds", "Products", "Inventory", "Categories", "Hero banners", "Coupons", "Customers", "Analytics", "Financial security", "Settings")
     Scaffold(
@@ -463,6 +488,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
         else if (selected == "Customers") CustomersScreen(vm.customers, vm.productsLoading, vm.productsError, { vm.loadCustomers() }, { customer, tag, enabled -> vm.setCustomerTag(customer, tag, enabled) }, vm.notesCustomer, vm.customerNotes, { vm.openCustomerNotes(it) }, { customer, note -> vm.addCustomerNote(customer, note) }, { customer, noteId -> vm.deleteCustomerNote(customer, noteId) }, { vm.closeCustomerNotes() }, vm.profileCustomer, { vm.openCustomerProfile(it) }, { vm.closeCustomerProfile() }, Modifier.padding(padding))
         else if (selected == "Analytics") AnalyticsScreen(vm.salesReport, vm.salesReportLoading, vm.salesReportError, { vm.loadSalesReport() }, Modifier.padding(padding))
         else if (selected == "Financial security") FinancialSecurityScreen(vm.financialSecurity, vm.financialSecurityLoading, vm.financialSecurityError, { vm.loadFinancialSecurity() }, { vm.acknowledgeSecurityEvent(it) }, { id, status, note -> vm.reviewSecurityEvent(id, status, note) }, Modifier.padding(padding))
+        else if (selected == "Settings") StoreSettingsScreen(vm.storeSettings, vm.storeSettingsLoading, vm.storeSettingsSaving, vm.storeSettingsError, vm.storeSettingsMessage, { vm.loadStoreSettings() }, { vm.saveStoreSettings(it) }, Modifier.padding(padding))
         else FeaturePlaceholder(selected, Modifier.padding(padding))
     }
 }
