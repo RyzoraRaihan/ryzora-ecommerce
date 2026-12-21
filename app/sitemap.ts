@@ -6,10 +6,7 @@ const siteUrl = "https://ryzorabd.com";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createClient();
-  const [{ data: products }, { data: categories }] = await Promise.all([
-    supabase.from("products").select("slug,updated_at").eq("is_active", true),
-    supabase.from("categories").select("slug").eq("is_active", true)
-  ]);
+  const { data: products } = await supabase.from("products").select("slug,updated_at").eq("is_active", true);
   const staticRoutes = [
     "", "/policies", "/track-order"
   ];
@@ -25,10 +22,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.8
     })),
-    ...(categories ?? []).map((category) => ({
-      url: `${siteUrl}/?category=${encodeURIComponent(category.slug)}`,
-      changeFrequency: "weekly" as const,
-      priority: 0.6
-    }))
   ];
 }
