@@ -65,15 +65,35 @@ export async function updateOrderStatus(formData: FormData) {
     throw new Error("Invalid order or status.");
   }
 
+  const { data: currentOrder, error: currentError } = await supabase
+    .from("orders")
+    .select("id,status")
+    .eq("id", id)
+    .maybeSingle();
+  if (currentError) throw new Error(currentError.message);
+  if (!currentOrder) throw new Error("Order was not found.");
+
+  const transitions: Record<string, string[]> = {
+    pending: ["confirmed", "cancelled"],
+    confirmed: ["processing", "cancelled"],
+    processing: ["shipped", "cancelled"],
+    shipped: ["delivered"],
+    delivered: [],
+    cancelled: [],
+  };
+  if (currentOrder.status !== status && !transitions[currentOrder.status]?.includes(status)) {
+    throw new Error(`Order cannot move from ${currentOrder.status} to ${status}.`);
+  }
   const { data, error } = await supabase
     .from("orders")
     .update({ status })
     .eq("id", id)
+    .eq("status", currentOrder.status)
     .select("id")
     .maybeSingle();
 
   if (error) throw new Error(error.message);
-  if (!data) throw new Error("Order was not updated. Please check admin access and try again.");
+  if (!data) throw new Error("Order changed before it could be updated. Refresh and try again.");
 
   // Refresh the order list/detail in place. Avoid a full navigation after a status change.
   revalidatePath("/admin/orders");
@@ -258,6 +278,26 @@ export async function bulkUpdateOrderStatus(formData: FormData) {
   const allowed = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
   if (!ids.length || ids.length > 500 || !allowed.includes(status)) {
     throw new Error("Select between 1 and 500 orders and choose a valid status.");
+  }
+  const { data: currentOrders, error: currentError } = await supabase
+    .from("orders").select("id,status").in("id", ids);
+  if (currentError) throw new Error(currentError.message);
+  if (!currentOrders || currentOrders.length !== ids.length) {
+    throw new Error("Some selected orders were not found. Refresh the list and try again.");
+  }
+  const transitions: Record<string, string[]> = {
+    pending: ["confirmed", "cancelled"],
+    confirmed: ["processing", "cancelled"],
+    processing: ["shipped", "cancelled"],
+    shipped: ["delivered"],
+    delivered: [],
+    cancelled: [],
+  };
+  const blocked = currentOrders.filter((order) =>
+    order.status !== status && !transitions[order.status]?.includes(status)
+  );
+  if (blocked.length) {
+    throw new Error(`Cannot move ${blocked.length} selected order(s) to ${status}. Review their current statuses first.`);
   }
   const { data, error } = await supabase.from("orders").update({ status }).in("id", ids).select("id");
   if (error) throw new Error(error.message);
