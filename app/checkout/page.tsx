@@ -191,13 +191,6 @@ export default function Checkout() {
           </button>
           {message && <p className="muted" role="status">{message}</p>}
           {emailMessage && <p className="muted" role="status">{emailMessage}</p>}
-          {placedOrder && <div className="cod-note">
-            <p>Subtotal: {money(placedOrder.subtotal)}</p>
-            <p>Coupon discount: −{money(placedOrder.discount_amount)}</p>
-            <p>Delivery charge: {money(placedOrder.delivery_fee)}</p>
-            <p><strong>Final total: {money(placedOrder.total_amount)}</strong></p>
-            {placedOrder.coupon_code && <p>Coupon applied: {placedOrder.coupon_code}</p>}
-          </div>}
         </div>
       </div>
       <aside className="order-summary">
