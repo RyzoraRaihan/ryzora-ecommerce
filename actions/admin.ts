@@ -28,24 +28,54 @@ export async function saveProduct(formData:FormData) {
  const categoryId=String(formData.get("category_id")||"")||null;
  const payload={name,slug,category_id:categoryId,price,compare_at_price:compareAtPrice,stock_quantity:stock,sku:String(formData.get("sku")||"")||null,short_description:String(formData.get("short_description")||"")||null,description:String(formData.get("description")||"")||null,is_active:formData.get("is_active")==="on",is_featured:formData.get("is_featured")==="on"};
  let productId=id;
- if(id) {
-   const result=await supabase.from("products").update(payload).eq("id",id).select("id").single();
-   if(result.error) throw new Error(result.error.message);
-   productId=result.data.id;
+ if (id) {
+   // Stage the private cost first, then update the product. If the product write fails,
+   // restore the exact previous cost record so the two edits do not drift apart.
+   const { data: previousCost, error: previousCostError } = await supabase
+     .from("product_costs").select("cost_price,updated_at").eq("product_id", id).maybeSingle();
+   if (previousCostError) throw new Error(`Could not verify the current product cost: ${previousCostError.message}`);
+
+   const costResult = costPrice === null
+     ? await supabase.from("product_costs").delete().eq("product_id", id)
+     : await supabase.from("product_costs").upsert(
+         { product_id: id, cost_price: costPrice, updated_at: new Date().toISOString() },
+         { onConflict: "product_id" }
+       );
+   if (costResult.error) throw new Error(`Product cost was not saved: ${costResult.error.message}`);
+
+   const result = await supabase.from("products").update(payload).eq("id", id).select("id").single();
+   if (result.error) {
+     const rollback = previousCost
+       ? await supabase.from("product_costs").upsert(
+           { product_id: id, cost_price: previousCost.cost_price, updated_at: previousCost.updated_at },
+           { onConflict: "product_id" }
+         )
+       : await supabase.from("product_costs").delete().eq("product_id", id);
+     if (rollback.error) {
+       throw new Error(`Product update failed (${result.error.message}) and the previous cost could not be restored (${rollback.error.message}). Please inspect this product before retrying.`);
+     }
+     throw new Error(`Product update failed; the previous cost was restored. ${result.error.message}`);
+   }
+   productId = result.data.id;
  } else {
-   const result=await supabase.from("products").insert(payload).select("id").single();
-   if(result.error) throw new Error(result.error.message);
-   productId=result.data.id;
- }
- if (costPrice === null) {
-   const { error: costDeleteError } = await supabase.from("product_costs").delete().eq("product_id", productId);
-   if (costDeleteError) throw new Error(costDeleteError.message);
- } else {
-   const { error: costSaveError } = await supabase.from("product_costs").upsert(
-     { product_id: productId, cost_price: costPrice, updated_at: new Date().toISOString() },
-     { onConflict: "product_id" }
-   );
-   if (costSaveError) throw new Error(costSaveError.message);
+   const result = await supabase.from("products").insert(payload).select("id").single();
+   if (result.error) throw new Error(result.error.message);
+   productId = result.data.id;
+
+   if (costPrice !== null) {
+     const { error: costSaveError } = await supabase.from("product_costs").insert({
+       product_id: productId,
+       cost_price: costPrice,
+       updated_at: new Date().toISOString()
+     });
+     if (costSaveError) {
+       const rollback = await supabase.from("products").delete().eq("id", productId);
+       if (rollback.error) {
+         throw new Error(`Product cost could not be saved (${costSaveError.message}) and the new product could not be rolled back (${rollback.error.message}). Please inspect the product before retrying.`);
+       }
+       throw new Error(`Product creation was cancelled because its cost could not be saved. ${costSaveError.message}`);
+     }
+   }
  }
  if(image instanceof File && image.size>0) {
    const extByType:Record<string,string>={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"};
