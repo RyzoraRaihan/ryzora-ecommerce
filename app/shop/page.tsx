@@ -15,8 +15,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const q = (params.q ?? "").trim().slice(0, 80);
   const categorySlug = (params.category ?? "").trim();
   const sort = params.sort ?? "newest";
-  const minPrice = params.min && /^\\d+(?:\\.\\d{1,2})?$/.test(params.min) ? Number(params.min) : null;
-  const maxPrice = params.max && /^\\d+(?:\\.\\d{1,2})?$/.test(params.max) ? Number(params.max) : null;
+  const minPrice = params.min && /^\d+(?:\.\d{1,2})?$/.test(params.min) ? Number(params.min) : null;
+  const maxPrice = params.max && /^\d+(?:\.\d{1,2})?$/.test(params.max) ? Number(params.max) : null;
   const supabase = await createClient();
   const [{ data: categories }, { data: selectedCategory }] = await Promise.all([
     supabase.from("categories").select("id,name,slug").eq("is_active", true).order("sort_order"),
