@@ -366,8 +366,6 @@ export async function bulkAddCustomerTag(formData: FormData) {
 
   const userIds = rows.flatMap((row) => row.customer_user_id ? [row.customer_user_id] : []);
   const phones = rows.flatMap((row) => row.customer_phone ? [row.customer_phone] : []);
-  let existingQuery = supabase.from("customer_tags").select("customer_user_id,customer_phone").eq("tag", tag);
-  if (userIds.length) existingQuery = existingQuery.in("customer_user_id", userIds);
   const { data: existingUsers, error: userLookupError } = userIds.length
     ? await supabase.from("customer_tags").select("customer_user_id").eq("tag", tag).in("customer_user_id", userIds)
     : { data: [], error: null };
