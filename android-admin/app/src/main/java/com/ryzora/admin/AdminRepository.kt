@@ -40,6 +40,12 @@ data class AdminCustomerProfile(val customer: AdminCustomer, val email: String, 
 data class AdminCustomerNote(val id: String, val customerUserId: String?, val customerPhone: String?, val note: String, val createdAt: String, val updatedAt: String)
 data class AdminCustomer(val id: String, val name: String, val phone: String, val kind: String, val joinedAt: String, val orderCount: Int, val totalSpent: Double, val lastOrderNumber: String, val tags: List<String>)
 
+data class AdminRefund(
+    val id: String, val orderId: String, val orderNumber: String, val customerName: String, val customerPhone: String,
+    val amount: Double, val currency: String, val method: String, val reference: String, val reason: String,
+    val status: String, val createdAt: String, val processedAt: String, val failureReason: String
+)
+
 class AdminRepository {
     private val baseUrl = BuildConfig.SUPABASE_URL.trimEnd('/')
     private val apiKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
@@ -359,6 +365,38 @@ class AdminRepository {
             .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
             .header("Prefer", "return=minimal").delete().build()
         execute(req)
+    }
+
+    suspend fun loadRefunds(session: AdminSession): List<AdminRefund> = withContext(Dispatchers.IO) {
+        val rows = JSONArray(execute(request(
+            "/rest/v1/refunds?select=id,order_id,amount,currency,refund_method,provider_reference,reason,status,created_at,processed_at,failure_reason&order=created_at.desc&limit=500",
+            session.accessToken
+        )))
+        val raw = (0 until rows.length()).map { i -> rows.getJSONObject(i) }
+        val orderIds = raw.map { it.optString("order_id") }.filter { it.isNotBlank() }.distinct()
+        val orderMap = mutableMapOf<String, JSONObject>()
+        if (orderIds.isNotEmpty()) {
+            val encoded = orderIds.joinToString(",")
+            val orders = JSONArray(execute(request(
+                "/rest/v1/orders?select=id,order_number,shipping_address&id=in.($encoded)",
+                session.accessToken
+            )))
+            for (i in 0 until orders.length()) {
+                val order = orders.getJSONObject(i)
+                orderMap[order.optString("id")] = order
+            }
+        }
+        raw.map { row ->
+            val order = orderMap[row.optString("order_id")] ?: JSONObject()
+            val address = order.optJSONObject("shipping_address") ?: JSONObject()
+            AdminRefund(
+                row.optString("id"), row.optString("order_id"), order.optString("order_number", "Order"),
+                address.optString("recipient_name", "Customer"), address.optString("phone"),
+                row.optDouble("amount"), row.optString("currency", "BDT"), row.optString("refund_method"),
+                row.optString("provider_reference"), row.optString("reason"), row.optString("status"),
+                row.optString("created_at"), row.optString("processed_at"), row.optString("failure_reason")
+            )
+        }
     }
 
     suspend fun loadOrders(session: AdminSession): List<AdminOrder> = withContext(Dispatchers.IO) {
