@@ -2,14 +2,16 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/types";
 import { updateOrderStatus } from "@/actions/admin";
+import styles from "./orders.module.css";
 
 const statuses = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
-type Search = { q?: string; status?: string };
+type Search = { q?: string; status?: string; payment?: string };
 
 export default async function OrdersAdmin({ searchParams }: { searchParams: Promise<Search> }) {
   const params = await searchParams;
   const q = (params.q ?? "").trim().replace(/[,%()]/g, " ");
   const status = params.status ?? "all";
+  const payment = params.payment ?? "all";
   const supabase = await createClient();
   let query = supabase
     .from("orders")
@@ -18,26 +20,34 @@ export default async function OrdersAdmin({ searchParams }: { searchParams: Prom
     .limit(500);
   if (q) query = query.or(`order_number.ilike.%${q}%,shipping_address->>phone.ilike.%${q}%,shipping_address->>recipient_name.ilike.%${q}%`);
   if (statuses.includes(status)) query = query.eq("status", status);
+  if (["paid", "unpaid", "pending", "refunded"].includes(payment)) query = query.eq("payment_status", payment);
   const { data, error } = await query;
+  const orderRows = data ?? [];
+  const totalValue = orderRows.reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
+  const pendingCount = orderRows.filter((order) => ["pending", "confirmed", "processing"].includes(order.status)).length;
+  const paidCount = orderRows.filter((order) => order.payment_status === "paid").length;
+  const unpaidCount = orderRows.filter((order) => ["unpaid", "pending"].includes(order.payment_status ?? "")).length;
 
   return (
     <>
       <div className="admin-heading">
         <div><p className="eyebrow">FULFILMENT</p><h1>Orders</h1><p>Search customers and order numbers, filter by fulfilment status, and update orders.</p></div>
       </div>
-      <div className="admin-panel" style={{ padding: 16, marginBottom: 16 }}>
-        <form method="get" className="form-row" style={{ alignItems: "end" }}>
-          <label style={{ flex: 2 }}>Search orders<input name="q" defaultValue={params.q ?? ""} placeholder="Order number, customer or phone" /></label>
-          <label style={{ flex: 1 }}>Status<select name="status" defaultValue={status}><option value="all">All statuses</option>{statuses.map(s => <option key={s} value={s}>{s}</option>)}</select></label>
-          <button className="button button-dark" type="submit">Search</button>
-          <Link href="/admin/orders">Reset</Link>
+      <div className={styles.orderStats}><div><span>Orders in results</span><b>{orderRows.length}</b></div><div><span>Pending fulfilment</span><b>{pendingCount}</b></div><div><span>Paid orders</span><b>{paidCount}</b></div><div><span>Unpaid / pending</span><b>{unpaidCount}</b></div><div><span>Order value in results</span><b>{money(totalValue)}</b></div></div>
+      <div className={"admin-panel "+styles.orderFilters}>
+        <form method="get" className={styles.filterForm}>
+          <label>Search orders<input name="q" defaultValue={params.q ?? ""} placeholder="Order number, customer or phone" /></label>
+          <label>Fulfilment status<select name="status" defaultValue={status}><option value="all">All statuses</option>{statuses.map(s => <option key={s} value={s}>{s}</option>)}</select></label>
+          <label>Payment status<select name="payment" defaultValue={payment}><option value="all">All payments</option><option value="paid">Paid</option><option value="unpaid">Unpaid</option><option value="pending">Pending</option><option value="refunded">Refunded</option></select></label>
+          <button className="button button-dark" type="submit">Apply filters</button>
+          <Link className={styles.resetLink} href="/admin/orders">Reset</Link>
         </form>
       </div>
-      <div className="admin-panel table-wrap">
+      <div className={"admin-panel table-wrap "+styles.orderTable}>
         {error ? <p className="empty-state" role="alert">Could not load orders: {error.message}</p> : <>
-          <div className="panel-head"><h2>Orders ({data?.length ?? 0}{(data?.length ?? 0) === 500 ? "+" : ""})</h2></div>
+          <div className={"panel-head "+styles.resultsHead}><h2>Order list ({orderRows.length}{orderRows.length === 500 ? "+" : ""})</h2><span>Newest orders first · Maximum 500 results</span></div>
           <table><thead><tr><th>Order</th><th>Customer</th><th>Payment</th><th>Total</th><th>Status</th><th>Update</th></tr></thead>
-            <tbody>{(data ?? []).map(o => {
+            <tbody>{orderRows.map(o => {
               const address = o.shipping_address as {recipient_name?: string; phone?: string; email?: string} | null;
               return <tr key={o.id}>
                 <td><Link href={`/admin/orders/${o.id}`}><b>{o.order_number}</b></Link><small>{new Date(o.placed_at).toLocaleString("en-BD")}</small></td>
