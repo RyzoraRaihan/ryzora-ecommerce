@@ -18,12 +18,12 @@ export default async function AdminHome() {
     supabase.from("products").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id,order_number,status,total_amount,placed_at,shipping_address").order("placed_at", { ascending: false }).limit(8),
-    supabase.from("orders").select("status,payment_status,total_amount,placed_at").gte("placed_at", since.toISOString()).order("placed_at", { ascending: true }).limit(1000),
+    supabase.from("orders").select("id,status,payment_status,total_amount,subtotal,discount_amount,placed_at").gte("placed_at", since.toISOString()).order("placed_at", { ascending: true }).limit(1000),
     supabase.from("products").select("id,stock_quantity,is_active"),
   ]);
 
   let loadError = productsError || ordersError || recentError || monthError || stockError;
-  type DashboardOrder = { status: string; payment_status: string; total_amount: number | null; placed_at: string };
+  type DashboardOrder = { id: string; status: string; payment_status: string; total_amount: number | null; subtotal: number | null; discount_amount: number | null; placed_at: string };
   let monthRows = (monthOrders ?? []) as unknown as DashboardOrder[];
   let paginationError = false;
   // Fetch in pages so stores with more than 1,000 recent orders are not silently truncated.
@@ -43,6 +43,33 @@ export default async function AdminHome() {
   }
   if (paginationError) loadError = new Error("Could not load all recent orders.");
   const paidRows = monthRows.filter((order) => order.payment_status === "paid" && order.status !== "cancelled");
+  const paidOrderIds = paidRows.map((order) => order.id);
+  const idBatches = Array.from({ length: Math.ceil(paidOrderIds.length / 100) }, (_, index) => paidOrderIds.slice(index * 100, (index + 1) * 100));
+  const [itemBatches, costBatches] = await Promise.all([
+    Promise.all(idBatches.map((ids) => supabase.from("order_items").select("id,order_id,quantity").in("order_id", ids))),
+    Promise.all(idBatches.map((ids) => supabase.from("order_item_costs").select("order_item_id,order_id,unit_cost").in("order_id", ids))),
+  ]);
+  const itemQueryError = itemBatches.find((batch) => batch.error)?.error;
+  const costQueryError = costBatches.find((batch) => batch.error)?.error;
+  if (itemQueryError || costQueryError) loadError = itemQueryError || costQueryError;
+  const orderItems = itemBatches.flatMap((batch) => batch.data ?? []);
+  const itemCosts = costBatches.flatMap((batch) => batch.data ?? []);
+  const costByItem = new Map(itemCosts.map((cost) => [cost.order_item_id, Number(cost.unit_cost)]));
+  const itemsByOrder = new Map<string, typeof orderItems>();
+  for (const item of orderItems) {
+    const existing = itemsByOrder.get(item.order_id) ?? [];
+    existing.push(item);
+    itemsByOrder.set(item.order_id, existing);
+  }
+  const fullyCostedPaidRows = paidRows.filter((order) => {
+    const items = itemsByOrder.get(order.id) ?? [];
+    return items.length > 0 && items.every((item) => costByItem.has(item.id));
+  });
+  const grossProfit = fullyCostedPaidRows.reduce((sum, order) => {
+    const items = itemsByOrder.get(order.id) ?? [];
+    const cost = items.reduce((itemSum, item) => itemSum + (costByItem.get(item.id) ?? 0) * Number(item.quantity || 0), 0);
+    return sum + (Number(order.subtotal || 0) - Number(order.discount_amount || 0) - cost);
+  }, 0);
   const monthOrderValue = paidRows.reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
   const pendingOrders = monthRows.filter((order) =>
     ["pending", "confirmed", "processing"].includes(order.status)
@@ -80,6 +107,7 @@ export default async function AdminHome() {
             <div className="stat-card"><span>Total products</span><b>{products ?? 0}</b><small><Link href="/admin/products">Manage catalogue ↗</Link></small></div>
             <div className="stat-card"><span>All-time orders</span><b>{orders ?? 0}</b><small><Link href="/admin/orders">View orders ↗</Link></small></div>
             <div className="stat-card"><span>30-day paid revenue</span><b>{money(monthOrderValue)}</b><small>Paid orders only · Excludes cancelled orders</small></div>
+            <div className="stat-card"><span>30-day gross profit</span><b>{fullyCostedPaidRows.length ? money(grossProfit) : "Not enough data"}</b><small>Cost coverage: {fullyCostedPaidRows.length} / {paidRows.length} paid orders</small></div>
             <div className="stat-card"><span>Pending fulfilment</span><b>{pendingOrders}</b><small><Link href="/admin/orders">Review queue ↗</Link></small></div>
             <div className="stat-card"><span>Low stock</span><b>{lowStock}</b><small><Link href="/admin/inventory">Stock at 1–5 units ↗</Link></small></div>
             <div className="stat-card"><span>Out of stock</span><b>{outOfStock}</b><small><Link href="/admin/inventory">Review inventory ↗</Link></small></div>
