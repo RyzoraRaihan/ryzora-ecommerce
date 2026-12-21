@@ -46,3 +46,18 @@
 .customer-contact-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:5px 10px;border:1px solid #494044;border-radius:6px;background:#211d1d;color:#f0a477;font-size:9px;font-weight:800;text-decoration:none;transition:background .18s ease,border-color .18s ease}
 .customer-contact-actions a:hover{border-color:#d98b5d;background:#30231e}
 @media print{.customer-contact-actions{display:none}}
+
+.profitSummary{margin-top:14px;padding:15px;border:1px solid #49372d;border-radius:10px;background:linear-gradient(145deg,#211b18,#171719)}
+.profitSummaryHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.profitSummaryHead>div>span{color:#d99a72;font-size:8px;font-weight:800;letter-spacing:1px}
+.profitSummaryHead h3{margin:5px 0 0;color:#f2efec;font:750 13px Manrope,sans-serif}
+.profitSummaryHead>small{padding:5px 8px;border:1px solid #594334;border-radius:20px;color:#e8b28f;font-size:8px;font-weight:750}
+.profitMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.profitMetrics>div{display:grid;align-content:start;gap:8px;min-width:0;padding:12px;border:1px solid #373238;border-radius:8px;background:#19181a}
+.profitMetrics span{color:#a7a2a0;font-size:9px}
+.profitMetrics b{overflow-wrap:anywhere;color:#eeeae7;font:750 clamp(12px,1.4vw,16px) Manrope,sans-serif}
+.profitMetrics .profitPrimary{border-color:#68462f;background:#2a201a}
+.profitMetrics .profitPrimary b{color:#f0a477;font-size:clamp(15px,1.8vw,20px)}
+.profitSummary>p{margin:12px 0 0;padding-top:10px;border-top:1px solid #393034;color:#99939a;font-size:9px;line-height:1.6}
+@media(max-width:600px){.profitSummary{padding:12px}.profitMetrics{grid-template-columns:1fr 1fr}.profitMetrics .profitPrimary{grid-column:1/-1;grid-row:1}.profitMetrics>div{padding:10px}}
+@media print{.profitSummary{background:#fff!important;border:1px solid #ccc!important;break-inside:avoid}.profitSummaryHead h3,.profitMetrics b,.profitSummary>p{color:#222!important}.profitSummaryHead>div>span,.profitMetrics span{color:#555!important}.profitMetrics>div{background:#fff!important;border:1px solid #ddd!important}.profitMetrics .profitPrimary{background:#f5f5f5!important}.profitMetrics .profitPrimary b{color:#111!important}.profitSummaryHead>small{color:#333!important;border-color:#aaa!important}.profitSummary>p{border-color:#ddd!important}}
