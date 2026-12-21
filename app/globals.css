@@ -2474,3 +2474,8 @@ body{background:#fff;color:var(--ryzora-charcoal);font-family:'DM Sans',Arial,sa
  .admin-content .admin-heading{margin-bottom:18px}
  .admin-content .admin-heading h1{font-size:26px}
 }
+
+.admin-notification-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 34px;border:1px solid #39393f;border-radius:8px;color:#e9e9e7;text-decoration:none;font-size:15px;transition:border-color .18s,background .18s}
+.admin-notification-bell:hover{border-color:#895637;background:#211a16}
+.admin-notification-bell b{position:absolute;top:-6px;right:-7px;min-width:16px;height:16px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:1px solid #171719;border-radius:999px;background:#d87948;color:#17110e;font-size:8px;font-weight:900;line-height:1}
+@media(max-width:600px){.admin-topbar-actions{gap:9px}.admin-notification-bell{width:31px;height:31px;flex-basis:31px}}
