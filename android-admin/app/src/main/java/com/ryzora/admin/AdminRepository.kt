@@ -32,6 +32,8 @@ data class AdminOrder(
 
 data class AdminBanner(val id: String, val title: String, val subtitle: String, val imageUrl: String, val linkUrl: String, val sortOrder: Int, val active: Boolean)
 
+data class AdminCoupon(val id: String, val code: String, val description: String, val discountType: String, val discountValue: Double, val minimumOrderAmount: Double, val maximumDiscount: Double?, val usageLimit: Int?, val usedCount: Int, val startsAt: String, val expiresAt: String, val active: Boolean)
+
 class AdminRepository {
     private val baseUrl = BuildConfig.SUPABASE_URL.trimEnd('/')
     private val apiKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
@@ -117,6 +119,57 @@ class AdminRepository {
             .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
             .header("Prefer", "return=representation").delete().build()
         if (JSONArray(execute(req)).length() == 0) throw IOException("Category was not deleted. It may still be assigned to products.")
+    }
+
+    suspend fun loadCoupons(session: AdminSession): List<AdminCoupon> = withContext(Dispatchers.IO) {
+        val rows = JSONArray(execute(request("/rest/v1/coupons?select=id,code,description,discount_type,discount_value,minimum_order_amount,maximum_discount,usage_limit,used_count,starts_at,expires_at,is_active&order=created_at.desc", session.accessToken)))
+        (0 until rows.length()).map { i -> rows.getJSONObject(i).let { row ->
+            AdminCoupon(row.optString("id"), row.optString("code"), row.optString("description"), row.optString("discount_type"),
+                row.optDouble("discount_value"), row.optDouble("minimum_order_amount"),
+                if (row.isNull("maximum_discount")) null else row.optDouble("maximum_discount"),
+                if (row.isNull("usage_limit")) null else row.optInt("usage_limit"), row.optInt("used_count"),
+                row.optString("starts_at"), row.optString("expires_at"), row.optBoolean("is_active", true))
+        } }
+    }
+
+    suspend fun createCoupon(session: AdminSession, coupon: AdminCoupon) = withContext(Dispatchers.IO) {
+        val code = coupon.code.trim().uppercase()
+        require(code.matches(Regex("[A-Z0-9_-]{3,40}"))) { "Coupon code must be 3-40 characters: letters, numbers, _ or -." }
+        require(coupon.discountType == "fixed" || coupon.discountType == "percentage") { "Choose a valid discount type." }
+        require(coupon.discountValue > 0 && (coupon.discountType != "percentage" || coupon.discountValue <= 100)) { "Discount value is invalid." }
+        require(coupon.minimumOrderAmount >= 0 && (coupon.maximumDiscount == null || coupon.maximumDiscount >= 0)) { "Order limits cannot be negative." }
+        require(coupon.usageLimit == null || coupon.usageLimit > 0) { "Usage limit must be at least 1." }
+        val starts = coupon.startsAt.trim().ifBlank { null }
+        val expires = coupon.expiresAt.trim().ifBlank { null }
+        require(starts == null || runCatching { java.time.Instant.parse(starts) }.isSuccess) { "Start date must be ISO-8601 UTC format." }
+        require(expires == null || runCatching { java.time.Instant.parse(expires) }.isSuccess) { "Expiry date must be ISO-8601 UTC format." }
+        if (starts != null && expires != null) require(java.time.Instant.parse(expires).isAfter(java.time.Instant.parse(starts))) { "Expiry must be after start date." }
+        val payload = JSONObject().put("code", code)
+            .put("description", if (coupon.description.isBlank()) JSONObject.NULL else coupon.description.trim())
+            .put("discount_type", coupon.discountType).put("discount_value", coupon.discountValue)
+            .put("minimum_order_amount", coupon.minimumOrderAmount)
+            .put("maximum_discount", coupon.maximumDiscount ?: JSONObject.NULL)
+            .put("usage_limit", coupon.usageLimit ?: JSONObject.NULL)
+            .put("starts_at", starts ?: JSONObject.NULL).put("expires_at", expires ?: JSONObject.NULL)
+            .put("is_active", coupon.active)
+        val req = Request.Builder().url("$baseUrl/rest/v1/coupons").header("apikey", apiKey)
+            .header("Authorization", "Bearer ${session.accessToken}").header("Content-Type", "application/json")
+            .header("Prefer", "return=representation").post(payload.toString().toRequestBody(jsonType)).build()
+        if (JSONArray(execute(req)).length() == 0) throw IOException("Coupon was not created. Check admin permissions.")
+    }
+
+    suspend fun setCouponActive(session: AdminSession, id: String, active: Boolean) = withContext(Dispatchers.IO) {
+        val payload = JSONObject().put("is_active", active)
+        val req = Request.Builder().url("$baseUrl/rest/v1/coupons?id=eq.$id").header("apikey", apiKey)
+            .header("Authorization", "Bearer ${session.accessToken}").header("Content-Type", "application/json")
+            .header("Prefer", "return=representation").patch(payload.toString().toRequestBody(jsonType)).build()
+        if (JSONArray(execute(req)).length() == 0) throw IOException("Coupon status was not updated.")
+    }
+
+    suspend fun deleteCoupon(session: AdminSession, id: String) = withContext(Dispatchers.IO) {
+        val req = Request.Builder().url("$baseUrl/rest/v1/coupons?id=eq.$id").header("apikey", apiKey)
+            .header("Authorization", "Bearer ${session.accessToken}").header("Prefer", "return=representation").delete().build()
+        if (JSONArray(execute(req)).length() == 0) throw IOException("Coupon was not deleted.")
     }
 
     suspend fun loadBanners(session: AdminSession): List<AdminBanner> = withContext(Dispatchers.IO) {
