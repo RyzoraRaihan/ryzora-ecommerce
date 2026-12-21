@@ -1,0 +1,22 @@
+.settingsPage{max-width:1040px;min-width:0}
+.settingsPage :global(.admin-heading){margin-bottom:22px}
+.settingsPage :global(.admin-heading h1){color:#f5f4f1;letter-spacing:-.04em}
+.settingsPage :global(.admin-heading>div>p:last-child){color:#96969d;font-size:11px}
+.settingsPanel{max-width:100%!important;margin:0 0 16px!important;padding:22px!important;border:1px solid #303035!important;border-radius:12px!important;background:linear-gradient(145deg,#1a1a1d,#121214)!important}
+.settingsPanel :global(.panel-head){display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.settingsPanel :global(.panel-head h2){color:#f1f1ef;font:800 15px Manrope,sans-serif}
+.settingsPanel :global(.status){padding:6px 9px;border:1px solid #493528;background:#241b16;color:#e8a477;font-size:8px}
+.settingsPanel form{max-width:100%!important}
+.settingsPanel form>label{color:#dedee1!important;font-size:11px}
+.settingsPanel input:not([type=checkbox]),.settingsPanel textarea{box-sizing:border-box;width:100%!important;padding:12px 13px!important;border:1px solid #39393f!important;border-radius:8px!important;background:#171719!important;color:#f0f0f0!important;font:500 12px inherit;outline:none}
+.settingsPanel input:focus,.settingsPanel textarea:focus{border-color:#b66d43!important;box-shadow:0 0 0 3px #d9793a18}
+.settingsPanel input::placeholder,.settingsPanel textarea::placeholder{color:#777780}
+.settingsPanel form>label small{color:#888891!important;font-size:9px;line-height:1.5}
+.settingsPanel form>div{gap:12px!important}
+.settingsPanel form>div>span{color:#96969d!important;font-size:9px!important}
+.settingsPanel form>p{font-size:10px!important;line-height:1.5}
+.settingsPanel form>p[role=status]{padding:10px 12px;border:1px solid #3b3b40;border-radius:7px;background:#19191c}
+.settingsPanel form>p[role=status][style*="38, 115, 77"]{border-color:#315640;background:#15231b}
+.settingsPanel form>p[role=status][style*="180, 35, 24"]{border-color:#613535;background:#261818}
+.settingsPanel button{min-height:40px;padding:0 16px}
+@media(max-width:600px){.settingsPanel{padding:15px!important}.settingsPanel :global(.panel-head){align-items:flex-start;flex-direction:column}.settingsPanel form>div{align-items:flex-start!important;flex-direction:column}.settingsPanel form>div>span{line-height:1.5}}
