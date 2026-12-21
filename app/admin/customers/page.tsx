@@ -98,6 +98,11 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
   const averageCustomerValue = activeCount ? lifetimeValue / activeCount : 0;
   const repeatRate = activeCount ? (repeatCount / activeCount) * 100 : 0;
   const topCustomers = customerRows.filter((customer) => customer.orderCount > 0).slice(0, 5);
+  const exportParams = new URLSearchParams();
+  if (params.q?.trim()) exportParams.set("q", params.q.trim());
+  if (type !== "all") exportParams.set("type", type);
+  if (segment !== "all") exportParams.set("segment", segment);
+  if (tag !== "all") exportParams.set("tag", tag);
   const filteredCustomers = customerRows.filter((customer) => {
     if (type !== "all" && customer.kind !== type) return false;
     if (tag !== "all" && !taggedCustomerKeys.has(`${customer.kind === "Registered" ? `user:${customer.id}` : `phone:${customer.phone}`}:${tag}`)) return false;
@@ -140,7 +145,7 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
               <button className="button button-dark" type="submit">Apply filters</button>
               <Link className={styles.customerReset} href="/admin/customers">Reset</Link>
             </form>
-            <p className={styles.filterResultCount}>Showing <b>{filteredCustomers.length}</b> of {customerRows.length} customers</p>
+            <div className={styles.filterResultCount}><span>Showing <b>{filteredCustomers.length}</b> of {customerRows.length} customers</span><a className="button button-outline" href={`/admin/customers/export?${exportParams.toString()}`}>Export filtered CSV ↓</a></div>
           </section>
           <form id="bulk-customer-tags" action={bulkAddCustomerTag} className={"admin-panel "+styles.bulkTagPanel}>
             <div><p className="eyebrow">BULK CUSTOMER ACTION</p><h2>Assign a tag to selected customers</h2><p>Select customers from the list below, then apply one tag. Maximum 100 per action.</p></div>
