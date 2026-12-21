@@ -23,7 +23,7 @@ export default async function AdminHome() {
   ]);
 
   const loadError = productsError || ordersError || recentError || monthError || stockError;
-  const monthRows = monthOrders ?? [];
+  const monthRows = (monthOrders ?? []) as Array<{ status: string; total_amount: number | null; placed_at: string }>;
   const monthOrderValue = monthRows
     .filter((order) => order.status !== "cancelled")
     .reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
