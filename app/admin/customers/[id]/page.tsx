@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/types";
 import styles from "./customer-detail.module.css";
+import CustomerNotes from "./customer-notes";
 
 type SearchParams = { phone?: string; orderId?: string };
 type Address = { recipient_name?: string; phone?: string; email?: string; street_address?: string; district?: string; upazila?: string; thana?: string; division?: string };
@@ -78,6 +79,19 @@ export default async function AdminCustomerDetail({ params, searchParams }: { pa
   const digits = customerPhone.replace(/\D/g, "");
   const whatsappNumber = digits.startsWith("880") ? digits : digits.startsWith("0") ? `88${digits}` : digits;
   const customerInitial = (customerName.trim()[0] || "R").toUpperCase();
+  const customerUserId = kind === "Registered" ? id : null;
+  const noteIdentityPhone = kind === "Guest" ? customerPhone : null;
+  const returnPath = kind === "Guest"
+    ? `/admin/customers/guest?${customerPhone ? `phone=${encodeURIComponent(customerPhone)}` : `orderId=${encodeURIComponent(customerOrders[0]?.id || query.orderId || "")}`}`
+    : `/admin/customers/${encodeURIComponent(id)}`;
+  let customerNotes: { id: string; note: string; created_at: string; updated_at: string }[] = [];
+  if (customerUserId) {
+    const { data } = await supabase.from("customer_notes").select("id,note,created_at,updated_at").eq("customer_user_id", customerUserId).order("created_at", { ascending: false }).limit(100);
+    customerNotes = data ?? [];
+  } else if (noteIdentityPhone) {
+    const { data } = await supabase.from("customer_notes").select("id,note,created_at,updated_at").eq("customer_phone", noteIdentityPhone).order("created_at", { ascending: false }).limit(100);
+    customerNotes = data ?? [];
+  }
 
   return (
     <div className={styles.customerDetail}>
@@ -112,6 +126,8 @@ export default async function AdminCustomerDetail({ params, searchParams }: { pa
           <article><span>Customer segment</span><b>{isVipCustomer ? "VIP" : validOrders.length > 1 ? "Repeat buyer" : validOrders.length === 1 ? "First-time buyer" : "No purchase"}</b><small>{isVipCustomer ? "5+ orders or lifetime value ৳10,000+" : "VIP rule: 5+ orders or ৳10,000+ lifetime value"}</small></article>
         </div>
       </section>
+
+      <CustomerNotes notes={customerNotes} customerUserId={customerUserId} customerPhone={noteIdentityPhone} returnPath={returnPath} />
 
       <section className={styles.historyPanel}>
         <div className={styles.sectionHeading}><div><p className="eyebrow">PURCHASE RECORD</p><h2>Purchase history</h2><small>Latest orders first · Maximum 100 records</small></div><span>{customerOrders.length} orders</span></div>
