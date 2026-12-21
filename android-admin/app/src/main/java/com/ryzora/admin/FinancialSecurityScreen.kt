@@ -64,7 +64,7 @@ fun FinancialSecurityScreen(data: FinancialSecurityData?, loading: Boolean, erro
                                 Text(event.eventType.replace('_', ' ').replaceFirstChar { it.uppercase() }, fontWeight = FontWeight.Bold, color = SecurityBrown)
                                 Text("Order: " + event.orderId.take(8) + (event.refundId?.let { " · Refund: " + it.take(8) } ?: ""), style = MaterialTheme.typography.bodySmall, color = Color.Gray)
                             }
-                            AssistChip(onClick = {}, label = { Text(event.severity) }, colors = AssistChipDefaults.assistChipColors(labelColor = if (event.severity == "CRITICAL") Color(0xFFB3261E) else SecurityBrown))
+                            Text(event.severity, modifier = Modifier.background(if (event.severity == "CRITICAL") Color(0xFFFCE8E6) else Color(0xFFF2EDE5), RoundedCornerShape(50)).padding(horizontal = 9.dp, vertical = 5.dp), color = if (event.severity == "CRITICAL") Color(0xFFB3261E) else SecurityBrown, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         }
                         Text("Actor: " + event.actorId + (event.errorCode?.let { " · Code: $it" } ?: ""), style = MaterialTheme.typography.bodySmall, color = Color.Gray)
                         Text(securityDisplayTime(event.createdAt), style = MaterialTheme.typography.labelSmall, color = Color.Gray)
