@@ -1,6 +1,12 @@
 package com.ryzora.admin
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,16 +25,35 @@ fun CustomersScreen(customers: List<AdminCustomer>, loading: Boolean, error: Str
     var type by remember { mutableStateOf("All") }
     var segment by remember { mutableStateOf("All") }
     var tagCustomer by remember { mutableStateOf<AdminCustomer?>(null) }
+    var tagFilter by remember { mutableStateOf("Any tag") }
+    var sortBy by remember { mutableStateOf("Spend") }
+    val context = LocalContext.current
     val tagOptions = listOf("VIP", "PRIORITY", "FOLLOW_UP", "WHOLESALE")
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri: Uri? ->
+        if (uri != null) {
+            try {
+                val header = "Name,Type,Phone,Orders,Total Spent,Latest Order,Tags"
+                val lines = filtered.map { customer ->
+                    listOf(customer.name, customer.kind, customer.phone, customer.orderCount.toString(), customer.totalSpent.toString(), customer.lastOrderNumber, customer.tags.joinToString(";")).joinToString(",") { it.replace(",", " ").replace("\n", " ") }
+                }
+                context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write(header + "\n" + lines.joinToString("\n")) }
+            } catch (e: Exception) { android.widget.Toast.makeText(context, e.message ?: "Export failed", android.widget.Toast.LENGTH_LONG).show() }
+        }
+    }
     val filtered = customers.filter { c ->
         (type == "All" || c.kind == type) &&
         (segment == "All" || (segment == "Repeat" && c.orderCount > 1) || (segment == "No orders" && c.orderCount == 0) || (segment == "Active" && c.orderCount > 0)) &&
+        (tagFilter == "Any tag" || tagFilter in c.tags) &&
         (search.isBlank() || listOf(c.name, c.phone, c.lastOrderNumber).any { it.contains(search, true) })
-    }
+    }.let { list -> when (sortBy) {
+        "Orders" -> list.sortedByDescending { it.orderCount }
+        "Name" -> list.sortedBy { it.name.lowercase() }
+        else -> list.sortedByDescending { it.totalSpent }
+    } }
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Column { Text("Customers", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold); Text(customers.size.toString() + " customer profiles", color = Color.Gray) }
-            TextButton(onClick = onRefresh, enabled = !loading) { Text("Refresh") }
+            Row { TextButton(onClick = { exportLauncher.launch("ryzora-customers.csv") }, enabled = filtered.isNotEmpty() && !loading) { Text("Export CSV") }; TextButton(onClick = onRefresh, enabled = !loading) { Text("Refresh") } }
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CustomerMetric("Registered", customers.count { it.kind == "Registered" }.toString(), Modifier.weight(1f))
@@ -42,6 +67,13 @@ fun CustomersScreen(customers: List<AdminCustomer>, loading: Boolean, error: Str
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 8.dp)) {
             listOf("All", "Active", "Repeat", "No orders").forEach { FilterChip(segment == it, { segment = it }, label = { Text(it) }) }
         }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Any tag", "VIP", "PRIORITY", "FOLLOW_UP", "WHOLESALE").forEach { tag -> FilterChip(tagFilter == tag, { tagFilter = tag }, label = { Text(tag.replace("_", " ")) }) }
+        }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Spend", "Orders", "Name").forEach { option -> FilterChip(sortBy == option, { sortBy = option }, label = { Text("Sort: $option") }) }
+        }
+        Text(filtered.size.toString() + " matching customers", style = MaterialTheme.typography.labelSmall, color = Color.Gray, modifier = Modifier.padding(bottom = 6.dp))
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 8.dp)) }
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
