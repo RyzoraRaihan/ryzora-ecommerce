@@ -367,6 +367,22 @@ class AdminRepository {
         execute(req)
     }
 
+    suspend fun processRefund(session: AdminSession, refundId: String, providerReference: String) = withContext(Dispatchers.IO) {
+        val reference = providerReference.trim()
+        require(reference.length in 4..128) { "Refund transaction reference must be 4 to 128 characters." }
+        val body = JSONObject().put("p_refund_id", refundId).put("p_provider_reference", reference).toString()
+        execute(request("/rest/v1/rpc/process_admin_refund", session.accessToken, body))
+    }
+
+    suspend fun setRefundOutcome(session: AdminSession, refundId: String, outcome: String, reason: String = "") = withContext(Dispatchers.IO) {
+        require(outcome == "failed" || outcome == "cancelled") { "Unsupported refund outcome." }
+        val cleanReason = reason.trim()
+        if (outcome == "failed") require(cleanReason.length in 3..1000) { "Failure reason must be 3 to 1,000 characters." }
+        val body = JSONObject().put("p_refund_id", refundId).put("p_outcome", outcome)
+            .put("p_reason", if (outcome == "failed") cleanReason else JSONObject.NULL).toString()
+        execute(request("/rest/v1/rpc/set_admin_refund_outcome", session.accessToken, body))
+    }
+
     suspend fun loadRefunds(session: AdminSession): List<AdminRefund> = withContext(Dispatchers.IO) {
         val rows = JSONArray(execute(request(
             "/rest/v1/refunds?select=id,order_id,amount,currency,refund_method,provider_reference,reason,status,created_at,processed_at,failure_reason&order=created_at.desc&limit=500",
