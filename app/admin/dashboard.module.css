@@ -26,3 +26,41 @@
 .dashboardPage :global(.admin-quick-actions .admin-shortcut-grid b){color:#f0a477}
 @media(max-width:900px){.dashboardPage :global(.admin-overview-grid){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.dashboardPage :global(.admin-overview-grid){gap:9px}.dashboardPage :global(.admin-overview-grid .stat-card){min-height:102px;padding:13px}.performancePanel{padding:14px!important}.revenueChart{gap:6px;min-height:145px}.chartTrack{height:88px;padding:0 18%}.chartColumn>b{font-size:7px}.performanceTotal{font-size:14px}.performanceFoot{font-size:9px}}
+
+
+/* Dashboard refinement: clearer hierarchy while keeping existing metrics and workflows intact. */
+.dashboardPage :global(.admin-heading){align-items:flex-end;margin-bottom:22px}
+.dashboardPage :global(.admin-heading h1){letter-spacing:-.035em}
+.dashboardPage :global(.admin-heading>div>p:last-child){color:#99999f}
+.dashboardPage :global(.admin-overview-grid .stat-card){position:relative;overflow:hidden;transition:border-color .18s ease,transform .18s ease,background .18s ease}
+.dashboardPage :global(.admin-overview-grid .stat-card:hover){transform:translateY(-2px);border-color:#76513c;background:linear-gradient(145deg,#201b19,#151416)}
+.dashboardPage :global(.admin-overview-grid .stat-card span){display:block;max-width:100%;font-weight:700;letter-spacing:.025em}
+.dashboardPage :global(.admin-overview-grid .stat-card small){display:block;line-height:1.55}
+.dashboardPage :global(.admin-overview-grid .stat-card small a){text-decoration:none}
+.dashboardPage :global(.admin-overview-grid .stat-card small a:hover){text-decoration:underline}
+.dashboardPage :global(.admin-panel:not(.performancePanel)){border:1px solid #303035;border-radius:12px;background:#171719}
+.dashboardPage :global(.admin-panel .panel-head){gap:12px;flex-wrap:wrap}
+.dashboardPage :global(.admin-panel .panel-head h2){letter-spacing:-.02em}
+.dashboardPage :global(.admin-panel .panel-head>a){color:#f0a477;font-size:11px;font-weight:700;text-decoration:none}
+.dashboardPage :global(.admin-panel .panel-head>a:hover){text-decoration:underline}
+.dashboardPage :global(.admin-panel table th){color:#a8a8ae;font-size:9px;letter-spacing:.06em;text-transform:uppercase}
+.dashboardPage :global(.admin-panel table td){vertical-align:middle}
+.dashboardPage :global(.admin-panel table td small){display:block;margin-top:3px;color:#85858d}
+.dashboardPage :global(.admin-panel table td a){text-decoration:none}
+.dashboardPage :global(.admin-panel table td a:hover){color:#f0a477}
+.chartColumn{justify-content:flex-end}
+.chartTrack{border-radius:5px 5px 0 0;overflow:hidden}
+.chartTrack>span{transition:height .25s ease,filter .18s ease}
+.chartColumn:hover .chartTrack>span{filter:brightness(1.18)}
+.performanceTotal{font-variant-numeric:tabular-nums}
+.performanceFoot>b{font-variant-numeric:tabular-nums}
+@media(max-width:560px){
+  .dashboardPage :global(.admin-heading){align-items:flex-start;gap:14px}
+  .dashboardPage :global(.admin-heading .button){white-space:nowrap}
+  .dashboardPage :global(.admin-panel){padding:14px}
+  .dashboardPage :global(.admin-panel .table-wrap){max-width:100%;overflow-x:auto}
+  .dashboardPage :global(.admin-panel table){min-width:560px}
+}
+@media(prefers-reduced-motion:reduce){
+  .dashboardPage :global(.admin-overview-grid .stat-card),.chartTrack>span{transition:none}
+}
