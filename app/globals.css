@@ -3300,3 +3300,53 @@ body{background:#f2ede5;color:#382b25}
  .track-result-meta{grid-template-columns:1fr 1fr}
 }
 @media(max-width:390px){.customer-order-bottom{grid-template-columns:1fr}.track-result-meta{grid-template-columns:1fr}.customer-order-top h2{font-size:15px}}
+
+
+/* Admin category and hero-banner management: align legacy panels with the dark premium admin UI. */
+.category-admin-grid{gap:18px}
+.category-admin-grid>.form-panel,.category-admin-card,.banner-admin-panel,.banner-list-panel{
+  border:1px solid #303035!important;
+  border-radius:12px!important;
+  background:linear-gradient(145deg,#1b1b1e,#131315)!important;
+  color:#efeeec;
+}
+.category-admin-grid h2,.category-admin-list>h2,.banner-admin-panel h2,.banner-list-panel h2{color:#f1efed}
+.category-admin-grid .admin-form label,.category-admin-card .admin-form label,.banner-admin-panel .admin-form label,.banner-edit-form label{color:#d8d6d3}
+.category-admin-grid .admin-form input:not([type=checkbox]),.category-admin-grid .admin-form textarea,.category-admin-grid .admin-form select,
+.banner-admin-panel .admin-form input:not([type=checkbox]),.banner-edit-form input:not([type=checkbox]),.banner-edit-form select,.banner-edit-form textarea{
+  box-sizing:border-box;width:100%;min-height:40px;padding:10px 12px;border:1px solid #39393f;border-radius:8px;background:#171719;color:#f2f1ef;outline:none;
+}
+.category-admin-grid .admin-form textarea,.banner-edit-form textarea{min-height:76px;resize:vertical}
+.category-admin-grid .admin-form input:focus-visible,.category-admin-grid .admin-form textarea:focus-visible,
+.banner-admin-panel .admin-form input:focus-visible,.banner-edit-form input:focus-visible{
+  outline:2px solid #d58a5c;outline-offset:2px;border-color:#b66d43;
+}
+.category-admin-card{padding:16px;gap:13px}
+.category-admin-card img{max-width:100%;border:1px solid #39393f;background:#fff}
+.category-admin-card .link-button,.banner-delete{color:#e39a70}
+.category-admin-card .link-button:hover,.banner-delete:hover{color:#ffc09a;text-decoration:underline}
+.category-actions .mini-button{min-height:36px;padding:0 14px;border:1px solid #76513c;border-radius:7px;background:#302117;color:#f0b18a;font-weight:700;cursor:pointer}
+.category-admin-grid .check-label,.banner-admin-panel .check-label,.banner-edit-form .check-label{display:flex;align-items:center;gap:9px}
+.category-admin-grid input[type=checkbox],.banner-admin-panel input[type=checkbox],.banner-edit-form input[type=checkbox]{width:16px;height:16px;accent-color:#d9824d}
+.banner-admin-panel,.banner-list-panel{max-width:960px;padding:22px;margin-bottom:18px}
+.banner-admin-list{gap:14px}
+.banner-admin-card{grid-template-columns:minmax(170px,240px) minmax(0,1fr);gap:18px;padding:15px;border:1px solid #34343a;border-radius:10px;background:#171719}
+.banner-admin-card>img{aspect-ratio:16/9;object-fit:cover;background:#fff}
+.banner-admin-details>small,.banner-admin-details>p,.banner-list-panel .muted{color:#9999a1}
+.banner-admin-details>b{color:#f0eeeb;font-size:13px}
+.banner-edit-form{gap:11px}
+.banner-edit-form input{border-radius:8px}
+.banner-edit-form small{color:#9999a1;line-height:1.55}
+.banner-admin-panel .admin-form>label small{color:#9999a1}
+.banner-admin-details .button{min-height:39px}
+@media(max-width:850px){
+  .category-admin-grid{grid-template-columns:1fr}
+  .banner-admin-card{grid-template-columns:minmax(0,1fr)}
+  .banner-admin-card>img{max-height:230px}
+}
+@media(max-width:520px){
+  .banner-admin-panel,.banner-list-panel{padding:14px}
+  .banner-admin-card{padding:11px;gap:12px}
+  .category-admin-card{padding:13px}
+  .category-admin-grid h2,.category-admin-list>h2{font-size:16px}
+}
