@@ -1,5 +1,8 @@
 package com.ryzora.admin
 
+import android.app.Application
+import android.net.Uri
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -28,7 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
@@ -48,7 +51,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-class AdminViewModel : ViewModel() {
+class AdminViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = AdminRepository()
     var session by mutableStateOf<AdminSession?>(null); private set
     var dashboard by mutableStateOf<DashboardData?>(null); private set
@@ -382,11 +385,11 @@ class AdminViewModel : ViewModel() {
         }
     }
 
-    fun saveProduct(product: AdminProduct) {
+    fun saveProduct(product: AdminProduct, imageUri: Uri? = null) {
         val active = session ?: return
         viewModelScope.launch {
             productsLoading = true; productsError = null
-            try { repository.saveProduct(active, product); products = repository.loadProducts(active) }
+            try { repository.saveProduct(active, product, imageUri, getApplication<Application>().contentResolver); products = repository.loadProducts(active) }
             catch (e: Exception) { productsError = e.message ?: "Could not save product." }
             finally { productsLoading = false }
         }
@@ -480,7 +483,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
         if (selected == "Overview") DashboardContent(vm, session, Modifier.padding(padding))
         else if (selected == "Orders") OrdersScreen(vm.orders, vm.ordersLoading, vm.ordersError, { vm.loadOrders() }, { id, status -> vm.updateOrderStatus(id, status) }, Modifier.padding(padding))
         else if (selected == "Refunds") RefundsScreen(vm.refunds, vm.productsLoading, vm.productsError, { vm.loadRefunds() }, { id, reference -> vm.processRefund(id, reference) }, { id, outcome, reason -> vm.setRefundOutcome(id, outcome, reason) }, Modifier.padding(padding))
-        else if (selected == "Products") ProductsScreen(vm.products, vm.categories, vm.productsLoading, vm.productsError, { vm.loadProducts() }, { vm.saveProduct(it) }, { id, active -> vm.setProductVisibility(id, active) }, Modifier.padding(padding))
+        else if (selected == "Products") ProductsScreen(vm.products, vm.categories, vm.productsLoading, vm.productsError, { vm.loadProducts() }, { product, image -> vm.saveProduct(product, image) }, { id, active -> vm.setProductVisibility(id, active) }, Modifier.padding(padding))
         else if (selected == "Inventory") InventoryScreen(vm.products, vm.productsLoading, vm.productsError, { vm.loadProducts() }, { selected = "Products" }, Modifier.padding(padding))
         else if (selected == "Categories") CategoriesScreen(vm.categories, vm.productsLoading, vm.productsError, { vm.loadCategories() }, { vm.saveCategory(it) }, { vm.deleteCategory(it) }, Modifier.padding(padding))
         else if (selected == "Hero banners") BannersScreen(vm.banners, vm.productsLoading, vm.productsError, { vm.loadBanners() }, { vm.saveBanner(it) }, { vm.deleteBanner(it) }, Modifier.padding(padding))
