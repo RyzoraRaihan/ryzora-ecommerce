@@ -4,6 +4,7 @@ import { money } from "@/lib/types";
 import { updateOrderStatus } from "@/actions/admin";
 import styles from "./orders.module.css";
 import ExportOrdersButton from "./export-orders-button";
+import BulkOrderActions from "./bulk-order-actions";
 
 const statuses = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
 type Search = { q?: string; status?: string; payment?: string };
@@ -45,6 +46,7 @@ export default async function OrdersAdmin({ searchParams }: { searchParams: Prom
           <Link className={styles.resetLink} href="/admin/orders">Reset</Link>
         </form>
       </div>
+      <BulkOrderActions orders={orderRows.map(o=>{const a=o.shipping_address as {recipient_name?:string}|null;return {id:o.id,order_number:o.order_number,recipient:a?.recipient_name||"Customer",status:o.status};})}/>
       <div className={"admin-panel table-wrap "+styles.orderTable}>
         {error ? <p className="empty-state" role="alert">Could not load orders: {error.message}</p> : <>
           <div className={"panel-head "+styles.resultsHead}><h2>Order list ({orderRows.length}{orderRows.length === 500 ? "+" : ""})</h2><span>Newest orders first · Maximum 500 results</span></div>
