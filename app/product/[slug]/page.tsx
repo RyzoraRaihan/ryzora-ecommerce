@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { money, type Product } from "@/lib/types";
 import { AddToCart } from "./purchase";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ryzorabd.com";
+const siteUrl = "https://ryzorabd.com";
 
 async function getProduct(slug: string) {
   const supabase = await createClient();
