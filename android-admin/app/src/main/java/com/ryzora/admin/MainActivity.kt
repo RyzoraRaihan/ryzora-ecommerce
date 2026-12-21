@@ -60,6 +60,8 @@ class AdminViewModel : ViewModel() {
     var banners by mutableStateOf<List<AdminBanner>>(emptyList()); private set
     var coupons by mutableStateOf<List<AdminCoupon>>(emptyList()); private set
     var customers by mutableStateOf<List<AdminCustomer>>(emptyList()); private set
+    var customerNotes by mutableStateOf<List<AdminCustomerNote>>(emptyList()); private set
+    var notesCustomer by mutableStateOf<AdminCustomer?>(null); private set
     var productsLoading by mutableStateOf(false); private set
     var productsError by mutableStateOf<String?>(null); private set
     var busy by mutableStateOf(false); private set
@@ -136,6 +138,36 @@ class AdminViewModel : ViewModel() {
             finally { productsLoading = false }
         }
     }
+
+    fun openCustomerNotes(customer: AdminCustomer) {
+        val active = session ?: return
+        notesCustomer = customer
+        viewModelScope.launch {
+            productsLoading = true; productsError = null
+            try { customerNotes = repository.loadCustomerNotes(active, customer) }
+            catch (e: Exception) { productsError = e.message ?: "Could not load customer notes." }
+            finally { productsLoading = false }
+        }
+    }
+    fun addCustomerNote(customer: AdminCustomer, note: String) {
+        val active = session ?: return
+        viewModelScope.launch {
+            productsLoading = true; productsError = null
+            try { repository.addCustomerNote(active, customer, note); customerNotes = repository.loadCustomerNotes(active, customer) }
+            catch (e: Exception) { productsError = e.message ?: "Could not save note." }
+            finally { productsLoading = false }
+        }
+    }
+    fun deleteCustomerNote(customer: AdminCustomer, noteId: String) {
+        val active = session ?: return
+        viewModelScope.launch {
+            productsLoading = true; productsError = null
+            try { repository.deleteCustomerNote(active, noteId); customerNotes = repository.loadCustomerNotes(active, customer) }
+            catch (e: Exception) { productsError = e.message ?: "Could not delete note." }
+            finally { productsLoading = false }
+        }
+    }
+    fun closeCustomerNotes() { notesCustomer = null; customerNotes = emptyList() }
 
     fun setCustomerTag(customer: AdminCustomer, tag: String, enabled: Boolean) {
         val active = session ?: return
@@ -337,7 +369,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
         else if (selected == "Categories") CategoriesScreen(vm.categories, vm.productsLoading, vm.productsError, { vm.loadCategories() }, { vm.saveCategory(it) }, { vm.deleteCategory(it) }, Modifier.padding(padding))
         else if (selected == "Hero banners") BannersScreen(vm.banners, vm.productsLoading, vm.productsError, { vm.loadBanners() }, { vm.saveBanner(it) }, { vm.deleteBanner(it) }, Modifier.padding(padding))
         else if (selected == "Coupons") CouponsScreen(vm.coupons, vm.productsLoading, vm.productsError, { vm.loadCoupons() }, { vm.createCoupon(it) }, { id, active -> vm.setCouponActive(id, active) }, { vm.deleteCoupon(it) }, Modifier.padding(padding))
-        else if (selected == "Customers") CustomersScreen(vm.customers, vm.productsLoading, vm.productsError, { vm.loadCustomers() }, { customer, tag, enabled -> vm.setCustomerTag(customer, tag, enabled) }, Modifier.padding(padding))
+        else if (selected == "Customers") CustomersScreen(vm.customers, vm.productsLoading, vm.productsError, { vm.loadCustomers() }, { customer, tag, enabled -> vm.setCustomerTag(customer, tag, enabled) }, vm.notesCustomer, vm.customerNotes, { vm.openCustomerNotes(it) }, { customer, note -> vm.addCustomerNote(customer, note) }, { customer, noteId -> vm.deleteCustomerNote(customer, noteId) }, { vm.closeCustomerNotes() }, Modifier.padding(padding))
         else FeaturePlaceholder(selected, Modifier.padding(padding))
     }
 }
