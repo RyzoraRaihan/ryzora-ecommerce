@@ -2284,3 +2284,49 @@ body{background:#fff;color:var(--ryzora-charcoal);font-family:'DM Sans',Arial,sa
 .admin-form>button.button:hover{background:#df682d}
 @media(max-width:760px){.admin-products-toolbar{grid-template-columns:1fr 1fr}.admin-products-toolbar label:first-child{grid-column:1/-1}.admin-products-toolbar .button{width:100%}.admin-product-editor{padding:16px}}
 @media(max-width:560px){.admin-products-toolbar{grid-template-columns:1fr 1fr;gap:9px;padding:13px}.admin-products-toolbar label:first-child{grid-column:1/-1}.admin-products-toolbar label{font-size:9px}.admin-products-toolbar input,.admin-products-toolbar select{font-size:10px}.admin-products-toolbar .button{padding:0 10px}.admin-form{grid-template-columns:1fr;gap:14px}.admin-form>.form-row{grid-column:1}.admin-form .form-row{grid-template-columns:1fr;gap:14px}.admin-product-editor{padding:13px}.admin-products-table{overflow-x:auto}}
+
+
+/* Premium admin: categories, banners and coupons */
+.admin-main .admin-heading .eyebrow{color:#e9a16f}
+.admin-main .admin-panel{background:#151518;border:1px solid #303035;border-radius:14px;color:#f1f1ef;box-shadow:0 12px 35px #00000018}
+.admin-main .admin-panel h2{color:#f4f3f1;font-size:19px;letter-spacing:-.45px}
+.admin-main .admin-form label,.admin-main .coupon-form label{color:#d0d0d2}
+.admin-main .admin-form input,.admin-main .admin-form textarea,.admin-main .coupon-form input,.admin-main .coupon-form select,.admin-main .banner-edit-form input{width:100%;min-width:0;background:#101013;border:1px solid #39393f;color:#f4f4f2;border-radius:8px;padding:12px 13px}
+.admin-main .admin-form input[type="checkbox"],.admin-main .coupon-form input[type="checkbox"]{width:17px;height:17px;accent-color:#e58a50}
+.admin-main .admin-form input:focus,.admin-main .admin-form textarea:focus,.admin-main .coupon-form input:focus,.admin-main .coupon-form select:focus,.admin-main .banner-edit-form input:focus{outline:2px solid #e58a5040;border-color:#e58a50}
+.admin-main .admin-form input[type="file"]{padding:10px;color:#b8b8bb}
+.admin-main .admin-form small{color:#99999f;font-size:10px;line-height:1.6}
+.category-admin-grid{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr);gap:20px;align-items:start}
+.category-admin-grid>.form-panel{max-width:none;position:sticky;top:105px}
+.category-admin-list{display:grid;gap:14px;min-width:0}
+.category-admin-list>h2{font-size:19px;margin:0 0 2px}
+.category-admin-card{display:grid;gap:15px}
+.category-admin-card img{display:block;border:1px solid #39393f;background:#202024;padding:4px}
+.category-actions{display:flex;justify-content:flex-end}
+.category-admin-card .mini-button,.admin-main .button-dark{background:#e9854c;color:#171311;border:0;border-radius:8px;padding:12px 17px;font-weight:800}
+.admin-main .link-button{color:#f0a274}
+.banner-admin-panel,.banner-list-panel,.coupon-create,.coupon-list{margin-bottom:20px}
+.banner-admin-list{display:grid;gap:18px}
+.banner-admin-card{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(0,1.2fr);gap:20px;padding:16px;border:1px solid #303035;border-radius:12px;background:#101013}
+.banner-admin-card>img{width:100%;height:100%;min-height:190px;max-height:300px;object-fit:cover;border-radius:8px;background:#222}
+.banner-admin-details{display:grid;align-content:start;gap:10px;min-width:0}
+.banner-admin-details>b{font:800 16px Manrope;color:#f4f4f2}
+.banner-admin-details>small,.banner-admin-details p{color:#a7a7ab;font-size:11px;margin:0}
+.banner-edit-form{display:grid;gap:12px;margin-top:6px}
+.banner-edit-form label{display:grid;gap:7px;font-size:11px;font-weight:700;color:#d0d0d2}
+.banner-edit-form .form-row{grid-template-columns:1fr 1.4fr}
+.banner-delete{justify-self:start}
+.coupon-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:end}
+.coupon-form label{display:grid;gap:8px;font-size:11px;font-weight:700}
+.coupon-form .coupon-check{display:flex;align-items:center;gap:9px}
+.coupon-form .coupon-check input{width:17px;height:17px}
+.coupon-form>.button{min-height:43px}
+.coupon-list .table-wrap{margin-top:15px}
+.coupon-list .table-wrap th,.coupon-list .table-wrap td{border-color:#303035;color:#dedee0}
+.coupon-list .table-wrap th{color:#99999f}
+.coupon-list .table-wrap td small{color:#9d9da2}
+.coupon-list .status{background:#272a22;color:#c8e39b}
+.coupon-list .link-button{color:#f0a274}
+.admin-main .empty-state{background:#101013;border-color:#38383e;color:#a5a5aa;border-radius:10px}
+@media(max-width:900px){.category-admin-grid{grid-template-columns:1fr}.category-admin-grid>.form-panel{position:static}.coupon-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.banner-admin-card{grid-template-columns:1fr}.banner-admin-card>img{height:170px;min-height:0}.coupon-form{grid-template-columns:1fr}.admin-main .admin-panel{padding:16px}.banner-edit-form .form-row{grid-template-columns:1fr}.category-admin-card{padding:16px}}
