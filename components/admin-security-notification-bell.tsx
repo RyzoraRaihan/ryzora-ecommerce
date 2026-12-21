@@ -110,7 +110,7 @@ export default function AdminSecurityNotificationBell({
         title={realtimeConnected ? "Live financial security notifications" : "Financial security notifications"}
       >
         <span aria-hidden="true">🔔</span>
-        {countUnavailable ? <b>!</b> : count > 0 ? <b>{count > 99 ? "99+" : count}</b> : null}
+        {countUnavailable ? <b aria-live="polite" aria-atomic="true">!</b> : count > 0 ? <b aria-live="polite" aria-atomic="true">{count > 99 ? "99+" : count}</b> : null}
       </Link>
       <button
         type="button"
@@ -122,7 +122,7 @@ export default function AdminSecurityNotificationBell({
       >
         {soundEnabled ? "Sound on" : "Sound off"}
       </button>
-      <span className="admin-realtime-status" aria-label={realtimeConnected ? "Live updates connected" : "Live updates connecting"}>
+      <span className="admin-realtime-status" role="status" aria-live="polite" aria-label={realtimeConnected ? "Live updates connected" : "Live updates connecting"}>
         <i className={realtimeConnected ? "is-connected" : ""} />
       </span>
     </div>
