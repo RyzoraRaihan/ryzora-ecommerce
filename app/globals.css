@@ -2772,3 +2772,53 @@ body{background:#f2ede5;color:#382b25}
   .product-card .product-info h3{font-size:12px;min-height:35px}
   .product-card .product-image{padding:9px}
 }
+
+
+/* RYZORA warm premium hero showcase refinement */
+.home-showcase{gap:18px;padding-top:28px}
+.showcase-main,.showcase-promos{min-width:0}
+.showcase-slide{border:1px solid #d9c9bb;border-radius:16px;background:#e9ded3;box-shadow:0 12px 30px #382b2510}
+.showcase-slide>img{transition:transform .55s ease}
+.showcase-slide:hover>img{transform:scale(1.025)}
+.showcase-shade{background:linear-gradient(90deg,#21150fc9 0%,#38251c70 46%,#38251c08 100%)}
+.showcase-copy{max-width:58%;gap:12px}
+.showcase-copy small{color:#f1c7a7;letter-spacing:2.1px}
+.showcase-copy strong{color:#fffaf5;text-wrap:balance}
+.showcase-copy>span{color:#f4e8df;line-height:1.55}
+.showcase-copy>b{background:#b8794a;color:#fff;border:1px solid #d59a70;border-radius:7px;padding:11px 16px;letter-spacing:.7px;box-shadow:0 5px 16px #1d100b35}
+.showcase-copy>b:hover{background:#925b39}
+.showcase-dots{bottom:17px;left:7%;transform:none;z-index:2}
+.showcase-dots button{background:#fff9;border:1px solid #fff6}
+.showcase-dots button[aria-current=true]{background:#e8b58f;border-color:#e8b58f}
+.showcase-arrows{right:14px;bottom:13px;z-index:3}
+.showcase-arrows button{background:#fffaf5;color:#382b25;border:1px solid #e8d7c8;box-shadow:0 4px 12px #21150f30;transition:background .18s ease,transform .18s ease}
+.showcase-arrows button:hover{background:#e8b58f;transform:translateY(-1px)}
+.showcase-arrows button:focus-visible,.showcase-dots button:focus-visible{outline:2px solid #b8794a;outline-offset:3px}
+.showcase-promos{gap:14px}
+.showcase-promo{border:1px solid #ddcbbb;border-radius:14px;background:#eee4da;box-shadow:0 8px 24px #382b250d;transition:transform .2s ease,box-shadow .2s ease}
+.showcase-promo:hover{transform:translateY(-2px);box-shadow:0 13px 28px #382b2519}
+.showcase-promo img{transition:transform .45s ease}
+.showcase-promo:hover img{transform:scale(1.035)}
+.showcase-promo>span{right:12px;bottom:12px;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#382b25e8;color:#fffaf5;border:1px solid #ffffff35;border-radius:7px;padding:10px 13px;font-size:10px;letter-spacing:.2px}
+@media(max-width:850px){
+ .home-showcase{padding-top:18px;gap:12px}
+ .showcase-promos{grid-template-rows:clamp(105px,20vw,155px);gap:10px}
+ .showcase-promo{border-radius:11px}
+}
+@media(max-width:520px){
+ .home-showcase{padding-top:13px;gap:9px}
+ .showcase-slide{aspect-ratio:1.48/1;border-radius:11px}
+ .showcase-copy{max-width:76%;gap:6px}
+ .showcase-copy small{font-size:7px;letter-spacing:1.2px}
+ .showcase-copy strong{font-size:clamp(21px,6.7vw,29px);line-height:1.08}
+ .showcase-copy>span{font-size:9px;line-height:1.35}
+ .showcase-copy>b{padding:8px 10px;font-size:8px}
+ .showcase-dots{left:12px;bottom:11px;gap:5px}
+ .showcase-arrows{right:7px;bottom:6px;gap:4px}
+ .showcase-arrows button{width:25px;height:25px;font-size:14px}
+ .showcase-promos{grid-template-rows:clamp(88px,24vw,112px);gap:8px}
+ .showcase-promo>span{right:6px;bottom:6px;padding:6px 8px;font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ .showcase-slide>img,.showcase-promo img,.showcase-promo,.showcase-arrows button{transition:none}
+}
