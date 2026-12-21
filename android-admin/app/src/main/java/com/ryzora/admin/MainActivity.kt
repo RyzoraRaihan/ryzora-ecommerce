@@ -137,6 +137,16 @@ class AdminViewModel : ViewModel() {
         }
     }
 
+    fun setCustomerTag(customer: AdminCustomer, tag: String, enabled: Boolean) {
+        val active = session ?: return
+        viewModelScope.launch {
+            productsLoading = true; productsError = null
+            try { repository.setCustomerTag(active, customer, tag, enabled); customers = repository.loadCustomers(active) }
+            catch (e: Exception) { productsError = e.message ?: "Could not update customer tag." }
+            finally { productsLoading = false }
+        }
+    }
+
     fun loadCustomers() {
         val active = session ?: return
         viewModelScope.launch {
@@ -327,7 +337,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
         else if (selected == "Categories") CategoriesScreen(vm.categories, vm.productsLoading, vm.productsError, { vm.loadCategories() }, { vm.saveCategory(it) }, { vm.deleteCategory(it) }, Modifier.padding(padding))
         else if (selected == "Hero banners") BannersScreen(vm.banners, vm.productsLoading, vm.productsError, { vm.loadBanners() }, { vm.saveBanner(it) }, { vm.deleteBanner(it) }, Modifier.padding(padding))
         else if (selected == "Coupons") CouponsScreen(vm.coupons, vm.productsLoading, vm.productsError, { vm.loadCoupons() }, { vm.createCoupon(it) }, { id, active -> vm.setCouponActive(id, active) }, { vm.deleteCoupon(it) }, Modifier.padding(padding))
-        else if (selected == "Customers") CustomersScreen(vm.customers, vm.productsLoading, vm.productsError, { vm.loadCustomers() }, Modifier.padding(padding))
+        else if (selected == "Customers") CustomersScreen(vm.customers, vm.productsLoading, vm.productsError, { vm.loadCustomers() }, { customer, tag, enabled -> vm.setCustomerTag(customer, tag, enabled) }, Modifier.padding(padding))
         else FeaturePlaceholder(selected, Modifier.padding(padding))
     }
 }
