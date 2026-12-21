@@ -25,7 +25,7 @@ export function AddToCart({product,disabled,stockQuantity}:{product:Item;disable
    localStorage.setItem("ryzora-checkout-mode","buy-now");
    router.push("/checkout");
  }
- return <div className="product-purchase-wrap">
+ return <div className="product-purchase-wrap" aria-label="Purchase options">
    <div className="detail-quantity" aria-label="Select quantity">
      <span>Quantity</span>
      <div>
@@ -36,7 +36,7 @@ export function AddToCart({product,disabled,stockQuantity}:{product:Item;disable
      <small>{stockQuantity>0?`${stockQuantity} in stock`:"Out of stock"}</small>
    </div>
    <div className="product-purchase-actions">
-     <button className="button button-dark" onClick={add} disabled={disabled}>{added?"Added to cart ✓":"Add to cart ↗"}</button>
+     <button className="button button-dark" onClick={add} disabled={disabled}>{added?"Add more to cart ↗":"Add to cart ↗"}</button>
      <button className="button order-now-detail" onClick={orderNow} disabled={disabled}>BUY NOW →</button>
    </div>
  </div>;
