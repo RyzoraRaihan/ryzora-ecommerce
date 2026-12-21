@@ -20,3 +20,25 @@
 .settingsPanel form>p[role=status][style*="180, 35, 24"]{border-color:#613535;background:#261818}
 .settingsPanel button{min-height:40px;padding:0 16px}
 @media(max-width:600px){.settingsPanel{padding:15px!important}.settingsPanel :global(.panel-head){align-items:flex-start;flex-direction:column}.settingsPanel form>div{align-items:flex-start!important;flex-direction:column}.settingsPanel form>div>span{line-height:1.5}}
+
+
+/* Settings page refinement: preserve existing fields and save behaviour. */
+.settingsPage{padding-bottom:24px}
+.settingsPanel{position:relative;overflow:hidden;box-shadow:0 12px 30px #00000012}
+.settingsPanel:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#c58a5c,#754a34);opacity:.85}
+.settingsPanel :global(.panel-head){padding-bottom:14px;border-bottom:1px solid #ffffff0d}
+.settingsPanel :global(.panel-head h2){letter-spacing:-.02em}
+.settingsPanel :global(.status){white-space:nowrap;border-radius:6px;letter-spacing:.04em}
+.settingsPanel form{gap:20px!important}
+.settingsPanel form>label{line-height:1.55}
+.settingsPanel input:not([type=checkbox]),.settingsPanel textarea{min-height:43px;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+.settingsPanel textarea{min-height:92px;resize:vertical}
+.settingsPanel input:hover,.settingsPanel textarea:hover{border-color:#555057!important}
+.settingsPanel input:focus-visible,.settingsPanel textarea:focus-visible{border-color:#c58a5c!important;box-shadow:0 0 0 3px #c58a5c24!important}
+.settingsPanel button{border-radius:8px!important;font-weight:750;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.settingsPanel button:not(:disabled):hover{transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 7px 18px #0000002b}
+.settingsPanel button:focus-visible{outline:2px solid #d49a6c;outline-offset:3px}
+.settingsPanel button:disabled{cursor:not-allowed;opacity:.55}
+@media(min-width:760px){.settingsPage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;max-width:1120px}.settingsPage :global(.admin-heading){grid-column:1/-1;margin-bottom:2px}.settingsPanel{margin:0!important;align-self:start}.settingsPanel form{min-height:245px}}
+@media(max-width:600px){.settingsPage :global(.admin-heading){margin-bottom:16px}.settingsPanel{border-radius:10px!important}.settingsPanel form{gap:16px!important}.settingsPanel button{width:100%}}
+@media(prefers-reduced-motion:reduce){.settingsPanel input,.settingsPanel textarea,.settingsPanel button{transition:none!important}.settingsPanel button:not(:disabled):hover{transform:none}}
