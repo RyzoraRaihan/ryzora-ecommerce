@@ -25,3 +25,19 @@
 .activityNote{margin:13px 0 0;padding-top:10px;border-top:1px solid #303035;color:#888890;font-size:9px;line-height:1.6}
 @media(max-width:600px){.activityList{grid-template-columns:1fr;gap:13px}.activityPanel{padding:14px}}
 @media print{.activityPanel{background:#fff!important;border:1px solid #ddd!important;box-shadow:none!important;break-inside:avoid}.activityHeading h2,.activityList b,.activityList time,.activityNote{color:#222!important}.activityNote{border-color:#ddd!important}.activityDot,.activityDotCurrent{background:#777!important;box-shadow:none!important}}
+
+.fulfilmentProgress{margin:0 0 16px;padding:15px 17px;border:1px solid #303035;border-radius:10px;background:#171719}
+.progressHeading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+.progressHeading h2{margin:0;color:#f2f2f0;font:750 13px Manrope,sans-serif}
+.progressHeading>span{color:#f0a477;font-size:10px;font-weight:800;text-transform:capitalize}
+.progressSteps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.progressSteps li{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
+.progressSteps li:not(:last-child)::after{position:absolute;content:"";height:2px;top:10px;left:calc(50% + 14px);width:calc(100% - 20px);background:#39393e}
+.progressSteps li.progressDone:not(:last-child)::after{background:#d98b5d}
+.progressSteps li span{z-index:1;display:grid;place-items:center;width:21px;height:21px;border:1px solid #515158;border-radius:50%;background:#222226;color:#aaa;font-size:9px;font-weight:800}
+.progressSteps li.progressDone span{border-color:#d98b5d;background:#d98b5d;color:#171719}
+.progressSteps li b{color:#a5a5ab;font-size:9px;font-weight:700;text-transform:capitalize}
+.progressSteps li.progressDone b{color:#f1d0bc}
+.progressException{margin:0;color:#e5a17a;font-size:11px;line-height:1.6}
+@media(max-width:600px){.fulfilmentProgress{padding:13px 10px}.progressSteps{gap:3px}.progressSteps li b{font-size:8px}.progressSteps li:not(:last-child)::after{left:calc(50% + 12px);width:calc(100% - 17px)}}
+@media print{.fulfilmentProgress{background:#fff!important;border:1px solid #ddd!important}.progressHeading h2,.progressSteps li b{color:#222!important}.progressSteps li.progressDone b{color:#222!important}.progressSteps li span{background:#fff!important;color:#222!important;border-color:#777!important}.progressSteps li.progressDone span{background:#ddd!important}}
