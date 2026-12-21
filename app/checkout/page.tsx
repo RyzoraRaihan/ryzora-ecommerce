@@ -161,7 +161,7 @@ export default function Checkout() {
         <div className="checkout-form"><div className="checkout-section-heading"><span>01</span><div><h2>Delivery information</h2><p>আপনার যোগাযোগ ও ঠিকানা লিখুন</p></div></div>
           <label>Recipient name<input value={name} onChange={e => setName(e.target.value)} required autoComplete="name" /></label>
           <label>Mobile number<input value={phone} onChange={e => setPhone(e.target.value)} required inputMode="tel" autoComplete="tel" /></label>
-          <label>Email address (required for order confirmation & invoice)<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" autoComplete="email" required /></label>
+          <label>Email address (optional — for order confirmation & invoice)<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" autoComplete="email" /></label>
           <label>House, road, area & landmark<textarea value={address} onChange={e => setAddress(e.target.value)} required autoComplete="street-address" /></label>
           <label>Division / বিভাগ<select value={division} onChange={e => selectDivision(e.target.value)} required><option value="">Select division</option>{divisions.map(item => <option key={item.division} value={item.division}>{item.division} — {item.divisionbn}</option>)}</select></label>
           <label>District / জেলা<select value={district} onChange={e => { setDistrict(e.target.value); setUpazila(""); setThana(""); }} required disabled={!division || locationsLoading}><option value="">Select district</option>{districts.map(item => <option key={item.district} value={item.district}>{item.district}</option>)}{division.toLowerCase() === "chattogram" && !districts.some(item => item.district === "Chattogram Sadar") && <option value="Chattogram Sadar">Chattogram Sadar</option>}</select></label>
@@ -186,7 +186,7 @@ export default function Checkout() {
           <label>Coupon code (optional)<input value={couponCode} onChange={e => setCouponCode(e.target.value.toUpperCase())} placeholder="Enter coupon code" autoCapitalize="characters" /></label>
           <p className="muted">Coupon validity and discount are securely checked when you place the order.</p>
           <div className="checkout-payment-hint">{paymentMethod === "cod" ? "Cash on Delivery · অর্ডার হাতে পেয়ে পেমেন্ট করুন" : `${paymentMethod.toUpperCase()} · Manual verification required`}</div>
-          <button className="button button-dark" disabled={busy || !items.length || !name.trim() || !phone.trim() || !email.trim() || !address.trim() || !division.trim() || !district.trim() || !upazila.trim() || (upazila === "Chattogram Sadar" && !thana.trim()) || (paymentMethod !== "cod" && paymentReference.trim().length < 4)} onClick={placeOrder}>
+          <button className="button button-dark" disabled={busy || !items.length || !name.trim() || !phone.trim() || !address.trim() || !division.trim() || !district.trim() || !upazila.trim() || (upazila === "Chattogram Sadar" && !thana.trim()) || (paymentMethod !== "cod" && paymentReference.trim().length < 4)} onClick={placeOrder}>
             {busy ? "Placing order…" : "Place order"}
           </button>
           {message && <p className="muted" role="status">{message}</p>}
