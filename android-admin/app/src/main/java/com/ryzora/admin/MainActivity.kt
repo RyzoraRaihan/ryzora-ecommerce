@@ -6,6 +6,10 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -410,11 +414,27 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
 
 @Composable
 fun RyzoraAdminApp(vm: AdminViewModel = viewModel()) {
+    var showSplash by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { delay(1800); showSplash = false }
     MaterialTheme(colorScheme = lightColorScheme(primary = Brown, secondary = Terracotta, background = Cream, surface = CardWhite, onPrimary = Color.White, onBackground = Brown, onSurface = Brown)) {
         Surface(Modifier.fillMaxSize(), color = Cream) {
             val active = vm.session
-            if (active == null) LoginScreen(vm) else AdminHomeScreen(vm, active)
+            if (showSplash) RyzoraSplashScreen()
+            else if (active == null) LoginScreen(vm) else AdminHomeScreen(vm, active)
         }
+    }
+}
+
+@Composable
+private fun RyzoraSplashScreen() {
+    Box(Modifier.fillMaxSize()) {
+        Image(painter = painterResource(id = R.drawable.splash_office), contentDescription = "RYZORA e-commerce office", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        Box(Modifier.fillMaxSize().background(Color(0x55382B25)))
+        Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("RYZORA", color = Color.White, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black)
+            Text("Smart Choice. Better Life.", color = Color.White, style = MaterialTheme.typography.titleMedium)
+        }
+        CircularProgressIndicator(Modifier.align(Alignment.BottomCenter).padding(bottom = 54.dp).size(26.dp), color = Color.White, strokeWidth = 2.dp)
     }
 }
 
