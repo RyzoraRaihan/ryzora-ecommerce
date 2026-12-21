@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/types";
 import styles from "./customer-detail.module.css";
 import CustomerNotes from "./customer-notes";
+import CustomerTags from "./customer-tags";
 
 type SearchParams = { phone?: string; orderId?: string };
 type Address = { recipient_name?: string; phone?: string; email?: string; street_address?: string; district?: string; upazila?: string; thana?: string; division?: string };
@@ -84,6 +85,15 @@ export default async function AdminCustomerDetail({ params, searchParams }: { pa
   const returnPath = kind === "Guest"
     ? `/admin/customers/guest?${customerPhone ? `phone=${encodeURIComponent(customerPhone)}` : `orderId=${encodeURIComponent(customerOrders[0]?.id || query.orderId || "")}`}`
     : `/admin/customers/${encodeURIComponent(id)}`;
+  let customerTags: { id: string; tag: "VIP" | "PRIORITY" | "FOLLOW_UP" | "WHOLESALE"; created_at: string }[] = [];
+  if (customerUserId) {
+    const { data } = await supabase.from("customer_tags").select("id,tag,created_at").eq("customer_user_id", customerUserId).order("created_at", { ascending: false });
+    customerTags = data ?? [];
+  } else if (noteIdentityPhone) {
+    const { data } = await supabase.from("customer_tags").select("id,tag,created_at").eq("customer_phone", noteIdentityPhone).order("created_at", { ascending: false });
+    customerTags = data ?? [];
+  }
+
   let customerNotes: { id: string; note: string; created_at: string; updated_at: string }[] = [];
   if (customerUserId) {
     const { data } = await supabase.from("customer_notes").select("id,note,created_at,updated_at").eq("customer_user_id", customerUserId).order("created_at", { ascending: false }).limit(100);
@@ -127,6 +137,7 @@ export default async function AdminCustomerDetail({ params, searchParams }: { pa
         </div>
       </section>
 
+      <CustomerTags tags={customerTags} customerUserId={customerUserId} customerPhone={noteIdentityPhone} returnPath={returnPath} />
       <CustomerNotes notes={customerNotes} customerUserId={customerUserId} customerPhone={noteIdentityPhone} returnPath={returnPath} />
 
       <section className={styles.historyPanel}>
