@@ -38,7 +38,7 @@ function isAllowedOrigin(origin: string) {
   try {
     const url = new URL(origin);
     return url.protocol === "https:" &&
-      /^ryzora-ecommerce-[a-z0-9-]+-ryzoraraihan\\.vercel\\.app$/.test(url.hostname);
+      /^ryzora-ecommerce-[a-z0-9-]+-ryzoraraihan\.vercel\.app$/.test(url.hostname);
   } catch {
     return false;
   }
