@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/types";
 import { saveCoupon, deleteCoupon } from "@/actions/admin";
+import styles from "./coupons.module.css";
 
 export default async function CouponsAdmin(){
  const supabase=await createClient();
