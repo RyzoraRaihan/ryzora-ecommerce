@@ -2675,3 +2675,100 @@ body{background:#f2ede5;color:#382b25}
   .store-category-inner>a{color:#5a463a}
   .mobile-bottom-nav{box-shadow:0 -8px 28px #382b2512}
 }
+
+
+/* RYZORA warm collection cards - storefront polish */
+.home-categories .category-grid{gap:16px}
+.home-categories .category-card{
+  min-height:190px;
+  padding:13px;
+  gap:12px;
+  border:1px solid #e4d8cc;
+  border-radius:12px;
+  background:#fffdfa;
+  box-shadow:0 5px 18px #382b2508;
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.home-categories .category-card:hover{
+  background:#fffaf5;
+  border-color:#c99a77;
+  box-shadow:0 13px 28px #382b2514;
+  transform:translateY(-3px);
+}
+.home-categories .category-thumb{
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:128px;
+  overflow:hidden;
+  border-radius:8px;
+  background:#f5efe8;
+}
+.home-categories .category-thumb img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:transform .28s ease;
+}
+.home-categories .category-card:hover .category-thumb img{transform:scale(1.04)}
+.home-categories .category-card>b{padding:0 3px 3px;color:#382b25;font-size:13px}
+.product-grid{gap:17px}
+.product-card{
+  display:flex;
+  flex-direction:column;
+  border:1px solid #e5dacf;
+  border-radius:12px;
+  background:#fffdfa;
+  box-shadow:0 5px 18px #382b2508;
+  overflow:hidden;
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.product-card:hover{
+  transform:translateY(-4px);
+  border-color:#c99a77;
+  box-shadow:0 15px 32px #382b2518;
+}
+.product-card .product-image{
+  background:linear-gradient(145deg,#f8f3ed,#eee4d9);
+  padding:15px;
+}
+.product-card .product-info{display:flex;flex:1;flex-direction:column;padding:15px}
+.product-card .product-info .eyebrow{color:#a17a60}
+.product-card .product-info h3{color:#382b25;line-height:1.45}
+.product-card .price-row{color:#382b25}
+.product-card .price-row b{font-weight:800}
+.product-card .price-row del{color:#9a887b}
+.product-card .stock{color:#54765a}
+.product-card .out-stock{color:#a94e43}
+.product-card .tag{background:#b8794a;color:#fff;border-radius:5px}
+.product-card .sale-tag{background:#382b25;color:#fff}
+.product-card .product-save-actions .save-action{
+  background:#fffdfa;
+  color:#624b3d;
+  border:1px solid #dfd0c2;
+  box-shadow:0 3px 10px #382b2510;
+}
+.product-card .product-save-actions .save-action:hover,
+.product-card .product-save-actions .save-action.is-active{
+  background:#b8794a;color:#fff;border-color:#b8794a;
+}
+.product-card .product-info .order-now-button{
+  margin-top:auto!important;
+  background:#382b25;
+  color:#fff;
+  border:1px solid #382b25;
+  border-radius:7px;
+  transition:background .18s ease,border-color .18s ease;
+}
+.product-card .product-info .order-now-button:hover{background:#a7653b;border-color:#a7653b}
+.product-card .product-info .order-now-disabled{background:#e7ddd3;color:#8c7b6e;border-color:#e7ddd3}
+@media(max-width:640px){
+  .home-categories .category-grid{gap:10px}
+  .home-categories .category-card{min-height:150px;padding:9px;gap:8px}
+  .home-categories .category-thumb{height:100px}
+  .home-categories .category-card>b{font-size:11px}
+  .product-grid{gap:10px}
+  .product-card .product-info{padding:11px 10px 12px}
+  .product-card .product-info h3{font-size:12px;min-height:35px}
+  .product-card .product-image{padding:9px}
+}
