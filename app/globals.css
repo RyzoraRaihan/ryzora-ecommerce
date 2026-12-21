@@ -2490,3 +2490,18 @@ body{background:#fff;color:var(--ryzora-charcoal);font-family:'DM Sans',Arial,sa
 .admin-realtime-status i{width:6px;height:6px;border-radius:50%;background:#77777e}
 .admin-realtime-status i.is-connected{background:#78b889;box-shadow:0 0 0 3px #78b88920}
 @media(max-width:600px){.admin-notification-tools{gap:5px}.admin-alert-sound{padding:0 6px;font-size:7px}.admin-realtime-status{display:none}}
+
+
+/* Storefront content canvas: warm off-white, header and footer remain unchanged */
+body:has(> main){background:#f5f3ef;color:#171719}
+body > main{background:#f5f3ef;color:#171719}
+body > main > .benefits,
+body > main > .section,
+body > main > .section-tint,
+body > main > .flash-sale-section{background-color:#f5f3ef}
+body > main > .section-head h2{color:#171719}
+body > main .section-aside,
+body > main .section-subtitle{color:#68676a}
+body > main .eyebrow{color:#a65d35}
+body > main .benefit-grid div{color:#55545a}
+body > main .benefit-grid b{color:#a65d35}
