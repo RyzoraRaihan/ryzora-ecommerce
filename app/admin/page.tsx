@@ -31,7 +31,7 @@ export default async function AdminHome() {
     for (let offset = 1000; ; offset += 1000) {
       const { data: page, error: pageError } = await supabase
         .from("orders")
-        .select("status,payment_status,total_amount,placed_at")
+        .select("id,status,payment_status,total_amount,subtotal,discount_amount,placed_at")
         .gte("placed_at", since.toISOString())
         .order("placed_at", { ascending: true })
         .range(offset, offset + 999);
