@@ -192,7 +192,7 @@ export default async function FinancialSecurityPage({ searchParams }: { searchPa
           </article>
         </div>
       </section>
-      <section className="admin-panel">
+      <section id="security-notifications" className="admin-panel">
         <div className="panel-head"><div><p className="eyebrow">IN-APP NOTIFICATIONS</p><h2>Financial security alerts</h2></div><span>{notifications.length} · selected date range</span></div>
         {notifications.length ? <div className={styles.notificationList}>{notifications.map((notification) => {
           const ack = acknowledgementByEvent.get(notification.event_id);
