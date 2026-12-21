@@ -14,15 +14,17 @@ export default async function AdminHome() {
     { data: recent, error: recentError },
     { data: monthOrders, error: monthError },
     { data: stockRows, error: stockError },
+    { data: refundData, error: refundError },
   ] = await Promise.all([
     supabase.from("products").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id,order_number,status,total_amount,placed_at,shipping_address").order("placed_at", { ascending: false }).limit(8),
     supabase.from("orders").select("id,status,payment_status,total_amount,subtotal,discount_amount,placed_at").gte("placed_at", since.toISOString()).order("placed_at", { ascending: true }).limit(1000),
     supabase.from("products").select("id,stock_quantity,is_active"),
+    supabase.from("refunds").select("id,amount,status,created_at").order("created_at", { ascending: false }).limit(1000),
   ]);
 
-  let loadError = productsError || ordersError || recentError || monthError || stockError;
+  let loadError = productsError || ordersError || recentError || monthError || stockError || refundError;
   type DashboardOrder = { id: string; status: string; payment_status: string; total_amount: number | null; subtotal: number | null; discount_amount: number | null; placed_at: string };
   let monthRows = (monthOrders ?? []) as unknown as DashboardOrder[];
   let paginationError = false;
@@ -42,6 +44,21 @@ export default async function AdminHome() {
     }
   }
   if (paginationError) loadError = new Error("Could not load all recent orders.");
+  type DashboardRefund = { id: string; amount: number | string; status: string; created_at: string };
+  let refundRows = (refundData ?? []) as unknown as DashboardRefund[];
+  let refundPaginationError = false;
+  if (!refundError && refundRows.length === 1000) {
+    for (let offset = 1000; ; offset += 1000) {
+      const { data: page, error: pageError } = await supabase
+        .from("refunds").select("id,amount,status,created_at")
+        .order("created_at", { ascending: false }).range(offset, offset + 999);
+      if (pageError) { refundPaginationError = true; break; }
+      const rows = (page ?? []) as unknown as DashboardRefund[];
+      refundRows = refundRows.concat(rows);
+      if (rows.length < 1000) break;
+    }
+  }
+  if (refundPaginationError) loadError = new Error("Could not load all refund records.");
   const paidRows = monthRows.filter((order) => order.payment_status === "paid" && !["cancelled", "refunded"].includes(order.status));
   const paidOrderIds = paidRows.map((order) => order.id);
   const idBatches = Array.from({ length: Math.ceil(paidOrderIds.length / 100) }, (_, index) => paidOrderIds.slice(index * 100, (index + 1) * 100));
@@ -85,6 +102,10 @@ export default async function AdminHome() {
   });
   const maxTrend = Math.max(...trend.map((day) => day.value), 1);
   const averageOrderValue = paidRows.length ? monthOrderValue / paidRows.length : 0;
+  const pendingRefunds = refundRows.filter((refund) => refund.status === "pending");
+  const failedRefunds = refundRows.filter((refund) => refund.status === "failed");
+  const processedRefunds = refundRows.filter((refund) => refund.status === "processed");
+  const processedRefundTotal = processedRefunds.reduce((sum, refund) => sum + Number(refund.amount || 0), 0);
 
   return (
     <div className={styles.dashboardPage}>
@@ -111,6 +132,9 @@ export default async function AdminHome() {
             <div className="stat-card"><span>Pending fulfilment</span><b>{pendingOrders}</b><small><Link href="/admin/orders">Review queue ↗</Link></small></div>
             <div className="stat-card"><span>Low stock</span><b>{lowStock}</b><small><Link href="/admin/inventory">Stock at 1–5 units ↗</Link></small></div>
             <div className="stat-card"><span>Out of stock</span><b>{outOfStock}</b><small><Link href="/admin/inventory">Review inventory ↗</Link></small></div>
+            <div className="stat-card"><span>Pending refunds</span><b>{pendingRefunds.length}</b><small><Link href="/admin/orders">Review orders ↗</Link></small></div>
+            <div className="stat-card"><span>Failed refunds</span><b>{failedRefunds.length}</b><small>Requires admin follow-up</small></div>
+            <div className="stat-card"><span>Total refunded</span><b>{money(processedRefundTotal)}</b><small>{processedRefunds.length} successfully processed refunds · all time</small></div>
           </div>
 
           <section className={"admin-panel "+styles.performancePanel}>
