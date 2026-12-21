@@ -1692,6 +1692,11 @@ body{background:#fff;color:var(--ryzora-charcoal);font-family:'DM Sans',Arial,sa
 .checkout-order-number{display:grid;gap:8px;margin:27px 0 18px;padding:20px;background:#1d1d20;border:1px dashed #55555b;border-radius:7px}
 .checkout-order-number span{font-size:9px;letter-spacing:1.8px;color:#9c9ca2}
 .checkout-order-number strong{font:800 22px Manrope,sans-serif;letter-spacing:.7px;color:#f4f4f2;overflow-wrap:anywhere}
+.checkout-payment-confirmation{max-width:420px;margin:0 auto 20px;padding:15px 17px;text-align:left;background:#1b1b1e;border:1px solid #34343a;border-radius:7px}
+.checkout-payment-confirmation>div{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding:7px 0;color:#aaaab0;font-size:11px}
+.checkout-payment-confirmation>div+div{border-top:1px solid #303035}
+.checkout-payment-confirmation strong{color:#f0efec;text-align:right;overflow-wrap:anywhere}
+.checkout-payment-confirmation p{margin:10px 0 0;color:#c6c2ba;font-size:11px;line-height:1.7}
 .checkout-success-breakdown{max-width:420px;margin:0 auto;text-align:left}
 .checkout-success-breakdown>div{display:flex;justify-content:space-between;gap:15px;padding:11px 0;border-bottom:1px solid #303035;font-size:12px;color:#b7b7bd}
 .checkout-success-breakdown .checkout-success-total{border:0;padding-top:17px;color:#f4f4f2;font-size:15px}
