@@ -56,3 +56,25 @@
 .inventoryResults>b{color:#f0f0ee;font:800 13px Manrope,sans-serif}
 .inventoryResults>span{color:#a5a5ac;font-size:10px}
 @media(max-width:650px){.inventoryFilters{align-items:stretch;flex-direction:column;padding:13px}.inventoryFilters label{flex:auto}.inventoryFilters button,.resetFilters{width:100%}.inventoryResults{align-items:flex-start;flex-direction:column;gap:5px}}
+
+
+/* Inventory table usability refinement */
+.inventoryPage :global(.admin-panel.table-wrap){border:1px solid #303035;background:#141416;overflow:hidden}
+.inventoryPage :global(.admin-panel.table-wrap table){border-collapse:separate;border-spacing:0;width:100%}
+.inventoryPage :global(.admin-panel.table-wrap thead th){color:#aaaab1;font-size:9px;font-weight:800;letter-spacing:.55px;text-transform:uppercase;white-space:nowrap}
+.inventoryPage :global(.admin-panel.table-wrap tbody tr){transition:background .15s ease}
+.inventoryPage :global(.admin-panel.table-wrap tbody tr:hover){background:#1b1a19}
+.inventoryPage :global(.admin-panel.table-wrap tbody td){border-top:1px solid #29292e;color:#d5d3d0;font-size:11px}
+.inventoryPage :global(.admin-panel.table-wrap tbody td:nth-child(4)>b){display:inline-flex;min-width:34px;justify-content:center;padding:5px 8px;border:1px solid #393940;border-radius:6px;background:#1b1b1e;color:#f4f1ed;font-variant-numeric:tabular-nums}
+.inventoryPage :global(.inventoryResults){background:#171719}
+.inventoryPage :global(.inventoryFilters){box-shadow:0 8px 24px #00000012}
+.inventoryPage :global(.inventoryFilters input::placeholder){color:#77777f}
+.inventoryPage :global(.inventoryFilters input:focus-visible,.inventoryFilters select:focus-visible){outline:2px solid #d58a5c;outline-offset:2px}
+.inventoryPage :global(.inventory-status){letter-spacing:.1px}
+@media(max-width:650px){
+  .inventoryPage :global(.admin-panel.table-wrap table){min-width:720px}
+  .inventoryPage :global(.inventoryResults){position:sticky;left:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .inventoryPage :global(.inventory-health-bar span),.inventoryPage :global(.admin-panel.table-wrap tbody tr){transition:none}
+}
