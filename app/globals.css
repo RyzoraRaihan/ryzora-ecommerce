@@ -3153,3 +3153,42 @@ body{background:#f2ede5;color:#382b25}
  .shop-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 }
 @media(max-width:380px){.shop-filters{grid-template-columns:1fr}.shop-filters .shop-filter-search,.shop-filter-submit,.shop-clear{grid-column:auto}.shop-clear{justify-self:start}}
+
+
+/* RYZORA wishlist and comparison - warm premium finish */
+.product-card .product-save-actions{display:flex;gap:7px}
+.product-card .save-action{width:35px;height:35px;border:1px solid #e5dacf;background:#fffdfa;color:#5b4638;box-shadow:0 4px 12px #382b2518}
+.product-card .save-action:hover,.product-card .save-action.is-active{border-color:#b8794a;background:#382b25;color:#fffaf5}
+.save-feedback{position:absolute;right:0;top:calc(100% + 7px);z-index:5;padding:6px 9px;border-radius:5px;background:#382b25;color:#fffaf5;font-size:9px;white-space:nowrap;box-shadow:0 4px 12px #0002}
+.saved-page{padding-top:48px;padding-bottom:82px}
+.saved-heading{padding:26px 29px;border:1px solid #e5dacf;border-radius:12px;background:linear-gradient(120deg,#fffdfa,#f1e7dd)}
+.saved-heading .eyebrow{color:#a7653b;letter-spacing:1.5px}
+.saved-heading h1{margin:5px 0 8px;color:#382b25;font-size:clamp(29px,4vw,40px);letter-spacing:-1.2px}
+.saved-heading>p:last-child{margin:0;color:#78695f;font-size:12px;line-height:1.7}
+.saved-empty{margin-top:22px;padding:62px 20px;text-align:center;border:1px dashed #d8c9bb;border-radius:12px;background:#fffdfa}
+.saved-empty>span{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 14px;border-radius:50%;background:#f1e7dd;color:#8a593b;font-size:30px}
+.saved-empty h2{margin:0;color:#382b25;font-size:21px}
+.saved-empty p{margin:8px 0 19px;color:#78695f;font-size:12px}
+.saved-empty .button{display:inline-flex;padding:11px 17px;border-radius:6px;background:#382b25;color:#fffaf5;font-size:11px}
+.saved-grid{margin-top:20px;gap:14px}
+.saved-card{align-items:center;gap:16px;padding:14px;border:1px solid #e5dacf;border-radius:10px;background:#fffdfa;box-shadow:0 5px 16px #382b2508}
+.saved-card>a{overflow:hidden;border:1px solid #eee4da;background:#f7f2eb}
+.saved-card img{transition:transform .25s}
+.saved-card:hover img{transform:scale(1.04)}
+.saved-card h2{color:#382b25;line-height:1.45}
+.saved-card strong{color:#965d3b}
+.saved-card p{color:#76695e}
+.saved-actions{display:flex;align-items:center;gap:13px;margin-top:5px}
+.saved-actions .button,.compare-table td .button{display:inline-flex;align-items:center;padding:8px 11px;border:0;border-radius:5px;background:#382b25;color:#fffaf5;font-size:10px;text-decoration:none}
+.saved-actions button,.compare-table button{color:#a7653b}
+.compare-table-wrap{margin-top:20px;border-color:#e5dacf;border-radius:10px;background:#fffdfa}
+.compare-table{background:#fffdfa}
+.compare-table th,.compare-table td{padding:15px;border-color:#eee4da;color:#5e5148;font-size:11px}
+.compare-table th{background:#f4eee7;color:#72513b;font-size:10px;letter-spacing:.3px}
+.compare-table td img{border:1px solid #eee4da;background:#f7f2eb}
+.compare-table td a:not(.button){color:#382b25;line-height:1.5}
+.compare-table td strong{color:#965d3b}
+.compare-old-price{display:block;margin-top:4px;color:#958477;text-decoration:line-through}
+.compare-table td button{margin-top:9px}
+@media(max-width:760px){.saved-page{padding-top:27px;padding-bottom:55px}.saved-heading{padding:20px 17px}.saved-grid{grid-template-columns:1fr}.saved-card{align-items:flex-start}.compare-table-wrap{margin-left:-2px;margin-right:-2px}.compare-table{min-width:520px}}
+@media(prefers-reduced-motion:reduce){.saved-card img,.product-card .save-action{transition:none}}
