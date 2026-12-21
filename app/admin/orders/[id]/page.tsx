@@ -19,6 +19,12 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
     .select("id,amount,currency,refund_method,provider_reference,reason,notes,status,created_at,processed_at,failure_reason,failed_at")
     .eq("order_id", id)
     .order("created_at", { ascending: false });
+  const { data: paymentRows, error: paymentsError } = await supabase
+    .from("payments")
+    .select("id,provider,provider_transaction_id,amount,currency,status,paid_at,created_at")
+    .eq("order_id", id)
+    .order("created_at", { ascending: false });
+
   const { data: statusHistory, error: historyError } = await supabase
     .from("order_status_history")
     .select("id,from_status,to_status,changed_at,source")
@@ -37,6 +43,10 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
   const processedRefundTotal = (refunds ?? [])
     .filter((refund) => refund.status === "processed")
     .reduce((sum, refund) => sum + Number(refund.amount || 0), 0);
+  const successfulPaymentRows = (paymentRows ?? []).filter((payment) => payment.status === "successful");
+  const successfulPaymentTotal = successfulPaymentRows.reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+  const paymentCurrencyMismatch = (paymentRows ?? []).some((payment) => payment.currency !== order.currency);
+
   const pendingRefundReserved = (refunds ?? [])
     .filter((refund) => refund.status === "pending")
     .reduce((sum, refund) => sum + Number(refund.amount || 0), 0);
@@ -80,7 +90,26 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
       <section className={"admin-panel order-detail-panel "+styles.invoiceTable}><h2>Order items</h2><div className="table-wrap"><table><thead><tr><th>Product</th><th>SKU</th><th>Unit price</th><th>Qty</th><th>Total</th></tr></thead><tbody>{(order.order_items??[]).map(item=><tr key={item.id}><td>{item.product_name}</td><td>{item.sku||"—"}</td><td>{money(item.unit_price)}</td><td>{item.quantity}</td><td>{money(item.line_total)}</td></tr>)}</tbody></table></div>
       <div className="order-price-breakdown"><div><span>Subtotal</span><b>{money(order.subtotal)}</b></div><div><span>Discount</span><b>− {money(order.discount_amount)}</b></div><div><span>Delivery fee</span><b>{money(order.delivery_fee)}</b></div><div className="order-grand-total"><span>Grand total</span><b>{money(order.total_amount)}</b></div></div><section className={styles.profitSummary} aria-label="Order gross profit summary"><div className={styles.profitSummaryHead}><div><span>PRIVATE FINANCIAL SUMMARY</span><h3>Purchase cost & gross profit</h3></div><small>Admin only</small></div><div className={styles.profitMetrics}><div><span>Purchase cost</span><b>{isProfitEligible && purchaseCost !== null ? money(purchaseCost) : "Not available"}</b></div><div className={styles.profitPrimary}><span>Gross profit</span><b>{isProfitEligible && orderGrossProfit !== null ? money(orderGrossProfit) : "Not available"}</b></div><div><span>Profit margin</span><b>{isProfitEligible && profitMargin !== null ? `${profitMargin.toFixed(1)}%` : "—"}</b></div></div><p>{itemCostError ? "Private cost records could not be loaded." : !isProfitEligible ? "Profit is calculated only for paid, non-cancelled orders." : purchaseCost === null ? "Profit is unavailable because one or more order items do not have a saved purchase-cost snapshot." : "Based on discounted product sales less saved purchase cost. Delivery fee is excluded."}</p></section></section>
       <aside className={"admin-panel order-detail-panel "+styles.customerPanel}><h2>Customer & delivery</h2><dl className="order-detail-list"><dt>Recipient</dt><dd>{address?.recipient_name||"—"}</dd><dt>Phone</dt><dd>{address?.phone||"—"}{address?.phone ? <CustomerContactActions phone={address.phone}/> : null}</dd><dt>Address</dt><dd>{[address?.street_address,address?.thana,address?.upazila,address?.district,address?.division].filter(Boolean).join(", ")||"—"}</dd><dt>Payment</dt><dd>{order.payment_method==="COD"?"Cash on Delivery":order.payment_method||"—"}</dd><dt>Transaction ID</dt><dd>{order.payment_reference||"—"}</dd><dt>Payment status</dt><dd>{order.payment_status}</dd><dt>Customer note</dt><dd>{order.customer_note||"No note"}</dd></dl>
-      <h2 className="order-status-heading">Verify payment</h2><form action={updatePaymentStatus} className="order-detail-status-form"><input type="hidden" name="id" value={order.id}/><select name="payment_status" defaultValue={order.payment_status}><option value="unpaid">Unpaid</option><option value="pending">Pending verification</option><option value="paid">Paid / Verified</option><option value="failed">Failed</option><option value="partially_refunded" disabled>Partially refunded (managed by Refund Ledger)</option><option value="refunded" disabled>Refunded (managed by Refund Ledger)</option></select><button className="button button-dark">Save payment status</button></form><p className={styles.activityNote}>Use the Refund Ledger below to record and verify real refund transactions. Payment status updates automatically after verification.</p><section className={styles.refundPanel} aria-label="Refund ledger">
+      <h2 className="order-status-heading">Verify payment</h2><form action={updatePaymentStatus} className="order-detail-status-form"><input type="hidden" name="id" value={order.id}/><select name="payment_status" defaultValue={order.payment_status}><option value="unpaid">Unpaid</option><option value="pending">Pending verification</option><option value="paid">Paid / Verified</option><option value="failed">Failed</option><option value="partially_refunded" disabled>Partially refunded (managed by Refund Ledger)</option><option value="refunded" disabled>Refunded (managed by Refund Ledger)</option></select><button className="button button-dark">Save payment status</button></form><p className={styles.activityNote}>Use the Refund Ledger below to record and verify real refund transactions. Payment status updates automatically after verification.</p>
+      <section className={styles.refundPanel} aria-label="Payment transaction ledger">
+        <div className={styles.refundHeader}><div><span>CAPTURED PAYMENT RECONCILIATION</span><h2>Payment ledger</h2></div><small>{paymentRows?.length ?? 0} record(s)</small></div>
+        {paymentsError ? <p className={styles.activityNote}>Payment transaction records could not be loaded. Refresh or check Admin database permissions.</p> : paymentRows?.length ? <>
+          <div className={styles.refundTotals}>
+            <div><span>Successful payments</span><b>{money(successfulPaymentTotal)}</b></div>
+            <div><span>Order total</span><b>{money(Number(order.total_amount || 0))}</b></div>
+            <div><span>Difference</span><b>{money(Number(order.total_amount || 0) - successfulPaymentTotal)}</b></div>
+          </div>
+          {paymentCurrencyMismatch ? <p className={styles.activityNote}>Warning: one or more payment currencies do not match the order currency ({order.currency}).</p> : null}
+          <ol className={styles.refundList}>{paymentRows.map((payment) => <li key={payment.id}>
+            <div className={styles.refundRecordTop}><b>{money(Number(payment.amount || 0))} · {(payment.provider || "Unknown provider").replaceAll("_"," ")}</b><span className={payment.status === "successful" ? styles.refundProcessed : payment.status === "failed" ? styles.refundFailed : styles.refundPending}>{payment.status}</span></div>
+            {payment.provider_transaction_id ? <small>Payment transaction: {payment.provider_transaction_id}</small> : null}
+            <small>Currency: {payment.currency}</small>
+            {payment.paid_at ? <time>Paid {new Date(payment.paid_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</time> : null}
+          </li>)}</ol>
+          {successfulPaymentTotal < Number(order.total_amount || 0) ? <p className={styles.activityNote}>Recorded successful payments are below the order total. Refund eligibility currently remains order-level; reconcile the captured amount before processing any external refund.</p> : null}
+        </> : <p className={styles.activityNote}>No payment transaction rows are recorded for this order. The current paid status is order-level verification, not a captured-payment ledger entry.</p>}
+      </section>
+      <section className={styles.refundPanel} aria-label="Refund ledger">
         <div className={styles.refundHeader}><div><span>PAYMENT RECONCILIATION</span><h2>Refund ledger</h2></div><small>{refunds?.length ?? 0} record(s)</small></div>
         <div className={styles.refundTotals}>
           <div><span>Processed refunds</span><b>{money(processedRefundTotal)}</b></div>
