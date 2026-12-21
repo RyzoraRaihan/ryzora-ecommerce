@@ -52,6 +52,9 @@ class AdminViewModel : ViewModel() {
     private val repository = AdminRepository()
     var session by mutableStateOf<AdminSession?>(null); private set
     var dashboard by mutableStateOf<DashboardData?>(null); private set
+    var orders by mutableStateOf<List<AdminOrder>>(emptyList()); private set
+    var ordersLoading by mutableStateOf(false); private set
+    var ordersError by mutableStateOf<String?>(null); private set
     var busy by mutableStateOf(false); private set
     var error by mutableStateOf<String?>(null); private set
 
@@ -75,7 +78,29 @@ class AdminViewModel : ViewModel() {
         }
     }
 
-    fun signOut() { session = null; dashboard = null; error = null }
+    fun loadOrders() {
+        val active = session ?: return
+        viewModelScope.launch {
+            ordersLoading = true; ordersError = null
+            try { orders = repository.loadOrders(active) }
+            catch (e: Exception) { ordersError = e.message ?: "Could not load orders." }
+            finally { ordersLoading = false }
+        }
+    }
+
+    fun updateOrderStatus(orderId: String, status: String) {
+        val active = session ?: return
+        viewModelScope.launch {
+            ordersLoading = true; ordersError = null
+            try {
+                repository.updateOrderStatus(active, orderId, status)
+                orders = repository.loadOrders(active)
+            } catch (e: Exception) { ordersError = e.message ?: "Could not update order." }
+            finally { ordersLoading = false }
+        }
+    }
+
+    fun signOut() { session = null; dashboard = null; orders = emptyList(); error = null; ordersError = null }
 }
 
 @Composable
@@ -113,6 +138,7 @@ private fun LoginScreen(vm: AdminViewModel) {
 private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
     var selected by remember { mutableStateOf("Overview") }
     var showMenu by remember { mutableStateOf(false) }
+    LaunchedEffect(selected, session.userId) { if (selected == "Orders" && vm.orders.isEmpty()) vm.loadOrders() }
     val destinations = listOf("Overview", "Orders", "Refunds", "Products", "Inventory", "Categories", "Hero banners", "Coupons", "Customers", "Analytics", "Financial security", "Settings")
     Scaffold(
         containerColor = Cream,
@@ -139,6 +165,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
         }
     ) { padding ->
         if (selected == "Overview") DashboardContent(vm, session, Modifier.padding(padding))
+        else if (selected == "Orders") OrdersScreen(vm.orders, vm.ordersLoading, vm.ordersError, { vm.loadOrders() }, { id, status -> vm.updateOrderStatus(id, status) })
         else FeaturePlaceholder(selected, Modifier.padding(padding))
     }
 }
