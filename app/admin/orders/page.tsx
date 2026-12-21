@@ -7,13 +7,15 @@ import ExportOrdersButton from "./export-orders-button";
 import BulkOrderActions from "./bulk-order-actions";
 
 const statuses = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
-type Search = { q?: string; status?: string; payment?: string };
+type Search = { q?: string; status?: string; payment?: string; from?: string; to?: string };
 
 export default async function OrdersAdmin({ searchParams }: { searchParams: Promise<Search> }) {
   const params = await searchParams;
   const q = (params.q ?? "").trim().replace(/[,%()]/g, " ");
   const status = params.status ?? "all";
   const payment = params.payment ?? "all";
+  const from = /^\\d{4}-\\d{2}-\\d{2}$/.test(params.from ?? "") ? params.from! : "";
+  const to = /^\\d{4}-\\d{2}-\\d{2}$/.test(params.to ?? "") ? params.to! : "";
   const supabase = await createClient();
   let query = supabase
     .from("orders")
@@ -23,6 +25,13 @@ export default async function OrdersAdmin({ searchParams }: { searchParams: Prom
   if (q) query = query.or(`order_number.ilike.%${q}%,shipping_address->>phone.ilike.%${q}%,shipping_address->>recipient_name.ilike.%${q}%`);
   if (statuses.includes(status)) query = query.eq("status", status);
   if (["paid", "unpaid", "pending", "refunded"].includes(payment)) query = query.eq("payment_status", payment);
+  // Date inputs are interpreted in Bangladesh local time (UTC+6); use an exclusive next-day bound.
+  if (from) query = query.gte("placed_at", new Date(`${from}T00:00:00+06:00`).toISOString());
+  if (to) {
+    const end = new Date(`${to}T00:00:00+06:00`);
+    end.setUTCDate(end.getUTCDate() + 1);
+    query = query.lt("placed_at", end.toISOString());
+  }
   const { data, error } = await query;
   const orderRows = data ?? [];
   const totalValue = orderRows.reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
@@ -42,6 +51,8 @@ export default async function OrdersAdmin({ searchParams }: { searchParams: Prom
           <label>Search orders<input name="q" defaultValue={params.q ?? ""} placeholder="Order number, customer or phone" /></label>
           <label>Fulfilment status<select name="status" defaultValue={status}><option value="all">All statuses</option>{statuses.map(s => <option key={s} value={s}>{s}</option>)}</select></label>
           <label>Payment status<select name="payment" defaultValue={payment}><option value="all">All payments</option><option value="paid">Paid</option><option value="unpaid">Unpaid</option><option value="pending">Pending</option><option value="refunded">Refunded</option></select></label>
+          <label>From date<input type="date" name="from" defaultValue={from} /></label>
+          <label>To date<input type="date" name="to" defaultValue={to} min={from || undefined} /></label>
           <button className="button button-dark" type="submit">Apply filters</button>
           <Link className={styles.resetLink} href="/admin/orders">Reset</Link>
         </form>
