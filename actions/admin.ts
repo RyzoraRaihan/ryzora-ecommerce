@@ -221,14 +221,40 @@ export async function updatePaymentStatus(formData: FormData) {
   const supabase = await requireAdmin();
   const id = String(formData.get("id") || "");
   const paymentStatus = String(formData.get("payment_status") || "");
-  if (!id || !["pending", "paid", "failed", "refunded"].includes(paymentStatus)) {
+  const allowed = ["unpaid", "pending", "paid", "failed", "partially_refunded", "refunded"];
+  if (!id || !allowed.includes(paymentStatus)) {
     throw new Error("Invalid payment status.");
   }
+
+  const { data: currentOrder, error: currentError } = await supabase
+    .from("orders")
+    .select("id,payment_status")
+    .eq("id", id)
+    .maybeSingle();
+  if (currentError) throw new Error(currentError.message);
+  if (!currentOrder) throw new Error("Order was not found.");
+
+  const transitions: Record<string, string[]> = {
+    unpaid: ["pending", "paid", "failed"],
+    pending: ["paid", "failed"],
+    failed: ["pending", "paid"],
+    paid: ["partially_refunded", "refunded"],
+    partially_refunded: ["refunded"],
+    refunded: [],
+  };
+  if (currentOrder.payment_status !== paymentStatus &&
+      !transitions[currentOrder.payment_status]?.includes(paymentStatus)) {
+    throw new Error(`Payment cannot move from ${currentOrder.payment_status} to ${paymentStatus}.`);
+  }
+
   const { data, error } = await supabase.from("orders")
     .update({ payment_status: paymentStatus, updated_at: new Date().toISOString() })
-    .eq("id", id).select("id").maybeSingle();
+    .eq("id", id)
+    .eq("payment_status", currentOrder.payment_status)
+    .select("id")
+    .maybeSingle();
   if (error) throw new Error(error.message);
-  if (!data) throw new Error("Payment status was not updated.");
+  if (!data) throw new Error("Payment status changed before it could be updated. Refresh and verify the current status.");
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${id}`);
 }
