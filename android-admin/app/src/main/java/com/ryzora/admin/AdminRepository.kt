@@ -62,7 +62,7 @@ class AdminRepository {
         val roleRows = JSONArray(execute(request("/rest/v1/user_roles?select=role&user_id=eq.$userId&limit=1", accessToken)))
         val role = if (roleRows.length() > 0) roleRows.getJSONObject(0).optString("role") else ""
         if (role != "admin") throw IOException("This account does not have RYZORA admin access.")
-        AdminSession(accessToken, response.optString("refresh_token"), userId, user.optString("email", email))
+        return@withContext AdminSession(accessToken, response.optString("refresh_token"), userId, user.optString("email", email))
     }
 
     suspend fun loadDashboard(session: AdminSession): DashboardData = withContext(Dispatchers.IO) {
