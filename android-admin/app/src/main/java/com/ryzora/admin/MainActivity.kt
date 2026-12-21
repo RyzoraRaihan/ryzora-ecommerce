@@ -53,6 +53,7 @@ class AdminViewModel : ViewModel() {
     var session by mutableStateOf<AdminSession?>(null); private set
     var dashboard by mutableStateOf<DashboardData?>(null); private set
     var orders by mutableStateOf<List<AdminOrder>>(emptyList()); private set
+    var refunds by mutableStateOf<List<AdminRefund>>(emptyList()); private set
     var ordersLoading by mutableStateOf(false); private set
     var ordersError by mutableStateOf<String?>(null); private set
     var products by mutableStateOf<List<AdminProduct>>(emptyList()); private set
@@ -85,6 +86,16 @@ class AdminViewModel : ViewModel() {
             try { dashboard = repository.loadDashboard(active) }
             catch (e: Exception) { error = e.message ?: "Could not load dashboard." }
             finally { busy = false }
+        }
+    }
+
+    fun loadRefunds() {
+        val active = session ?: return
+        viewModelScope.launch {
+            productsLoading = true; productsError = null
+            try { refunds = repository.loadRefunds(active) }
+            catch (e: Exception) { productsError = e.message ?: "Could not load refunds." }
+            finally { productsLoading = false }
         }
     }
 
@@ -343,6 +354,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
     var showMenu by remember { mutableStateOf(false) }
     LaunchedEffect(selected, session.userId) {
         if (selected == "Orders" && vm.orders.isEmpty()) vm.loadOrders()
+        if (selected == "Refunds" && vm.refunds.isEmpty()) vm.loadRefunds()
         if ((selected == "Products" || selected == "Inventory") && vm.products.isEmpty()) vm.loadProducts()
         if (selected == "Categories" && vm.categories.isEmpty()) vm.loadCategories()
         if (selected == "Hero banners" && vm.banners.isEmpty()) vm.loadBanners()
@@ -376,6 +388,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
     ) { padding ->
         if (selected == "Overview") DashboardContent(vm, session, Modifier.padding(padding))
         else if (selected == "Orders") OrdersScreen(vm.orders, vm.ordersLoading, vm.ordersError, { vm.loadOrders() }, { id, status -> vm.updateOrderStatus(id, status) }, Modifier.padding(padding))
+        else if (selected == "Refunds") RefundsScreen(vm.refunds, vm.productsLoading, vm.productsError, { vm.loadRefunds() }, Modifier.padding(padding))
         else if (selected == "Products") ProductsScreen(vm.products, vm.categories, vm.productsLoading, vm.productsError, { vm.loadProducts() }, { vm.saveProduct(it) }, { id, active -> vm.setProductVisibility(id, active) }, Modifier.padding(padding))
         else if (selected == "Inventory") InventoryScreen(vm.products, vm.productsLoading, vm.productsError, { vm.loadProducts() }, { selected = "Products" }, Modifier.padding(padding))
         else if (selected == "Categories") CategoriesScreen(vm.categories, vm.productsLoading, vm.productsError, { vm.loadCategories() }, { vm.saveCategory(it) }, { vm.deleteCategory(it) }, Modifier.padding(padding))
