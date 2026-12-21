@@ -3370,3 +3370,30 @@ body{background:#f2ede5;color:#382b25}
  .admin-sidebar-bottom .admin-signout{min-height:32px;padding:0 9px}
 }
 @media(prefers-reduced-motion:reduce){.admin-nav-link,.admin-notification-bell{transition:none}}
+
+
+/* Keyboard accessibility: reveal the storefront skip link only when focused. */
+.skip-to-content {
+  position: fixed;
+  z-index: 10000;
+  top: 12px;
+  left: 12px;
+  transform: translateY(calc(-100% - 16px));
+  padding: 12px 18px;
+  border: 2px solid var(--color-brown, #382B25);
+  border-radius: 8px;
+  background: #fff;
+  color: #382B25;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
+}
+.skip-to-content:focus,
+.skip-to-content:focus-visible {
+  transform: translateY(0);
+  outline: 3px solid #B8794A;
+  outline-offset: 3px;
+}
+#main-content:focus {
+  outline: none;
+}
