@@ -37,7 +37,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="admin-topbar-actions">
             <span className="admin-secure-label"><i /> Secure admin session</span>
             <Link className="admin-notification-bell" href="/admin/financial-security#security-notifications" aria-label={notificationCountError ? "Security notifications count unavailable" : `${unreadNotificationCount || 0} unacknowledged security notifications`} title="Financial security notifications">
-              <span aria-hidden="true">♧</span>
+              <span aria-hidden="true">🔔</span>
               {notificationCountError ? <b>!</b> : unreadNotificationCount ? <b>{unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}</b> : null}
             </Link>
             <Link className="admin-topbar-store" href="/">View store <span>↗</span></Link>
