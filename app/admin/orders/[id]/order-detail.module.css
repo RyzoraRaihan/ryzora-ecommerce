@@ -92,3 +92,26 @@
 .refundProcessForm button,.refundCreateForm button{width:100%;margin-top:2px}
 @media(max-width:600px){.refundPanel{padding:12px}.refundTotals{grid-template-columns:1fr 1fr}.refundRecordTop{align-items:flex-start}}
 @media print{.refundPanel{display:none!important}}
+
+
+/* Warm premium refinement for order detail and fulfilment */
+.invoiceMeta>div{border-color:#59483d;background:linear-gradient(145deg,#29221e,#1b1918)}
+.invoiceMeta span{color:#c5a18a}
+.invoiceMeta b{color:#fffaf5}
+.invoiceNotice{border-color:#59483d;background:#211b18;color:#d5c7bd}
+.invoiceNotice b,.progressHeading>span{color:#e2a078}
+.activityPanel,.fulfilmentProgress{border-color:#59483d;background:linear-gradient(145deg,#29221e,#1b1918)}
+.activityHeading>span{color:#e2a078}
+.activityDotCurrent{background:#b8794a;box-shadow:0 0 0 3px #b8794a26}
+.progressSteps li.progressDone:not(:last-child)::after{background:#b8794a}
+.progressSteps li.progressDone span{border-color:#b8794a;background:#b8794a;color:#fff}
+.progressSteps li.progressDone b{color:#f0d5c2}
+.customer-contact-actions a{border-color:#6b5140;background:#29211d;color:#e2a078}
+.customer-contact-actions a:hover{border-color:#b8794a;background:#382b25}
+.profitSummary,.refundPanel{border-color:#59483d;background:linear-gradient(145deg,#29221e,#1b1918)}
+.profitSummaryHead>div>span,.refundHeader>div>span{color:#e2a078}
+.profitMetrics .profitPrimary{border-color:#75543f;background:#30251e}
+.profitMetrics .profitPrimary b,.refundTotals b{color:#e2a078}
+.refundPending{border-color:#75543f;color:#e8bd99;background:#30251e}
+.refundProcessed{border-color:#496b52;color:#a8d5b2;background:#1d2a21}
+@media(max-width:600px){.invoiceActions{gap:8px}.invoiceMeta>div{padding:11px}.progressSteps li b{overflow-wrap:anywhere}}
