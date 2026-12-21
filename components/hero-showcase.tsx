@@ -18,13 +18,13 @@ export function HeroShowcase({ banners }: { banners: Banner[] }) {
   return <section className="home-showcase container" aria-label="Featured promotions">
     <div className="showcase-main">
       <Link href={current.link_url || "#featured"} className="showcase-slide" key={current.id}>
-        <img src={current.image_url} alt={current.title} />
+        <img src={current.image_url} alt={current.title} loading="eager" fetchPriority="high" decoding="async" />
         <span className="showcase-shade" />
         <span className="showcase-copy"><small>RYZORA FEATURED</small><strong>{current.title}</strong>{current.subtitle && <span>{current.subtitle}</span>}<b>EXPLORE NOW ↗</b></span>
       </Link>
       {banners.length > 1 && <div className="showcase-dots">{banners.map((banner, index) => <button key={banner.id} aria-label={`Show banner ${index + 1}`} aria-current={active === index} onClick={() => setActive(index)} />)}</div>}
       {banners.length > 1 && <div className="showcase-arrows"><button aria-label="Previous banner" onClick={() => setActive((active - 1 + banners.length) % banners.length)}>‹</button><button aria-label="Next banner" onClick={() => setActive((active + 1) % banners.length)}>›</button></div>}
     </div>
-    <div className="showcase-promos">{promos.map((banner) => <Link href={banner.link_url || "#featured"} key={banner.id} className="showcase-promo"><img src={banner.image_url} alt={banner.title}/><span>{banner.title} ↗</span></Link>)}</div>
+    <div className="showcase-promos">{promos.map((banner) => <Link href={banner.link_url || "#featured"} key={banner.id} className="showcase-promo"><img src={banner.image_url} alt={banner.title} loading="lazy" decoding="async" /><span>{banner.title} ↗</span></Link>)}</div>
   </section>;
 }
