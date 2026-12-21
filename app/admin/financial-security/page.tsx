@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { reviewFinancialSecurityEvent } from "@/actions/admin";
 import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/types";
 import styles from "./security.module.css";
@@ -12,6 +13,7 @@ type RefundRow = { id: string; order_id: string; amount: number | string; curren
 type PaymentRow = { id: string; order_id: string; amount: number | string; currency: string; status: string; provider: string; created_at: string };
 type OrderRow = { id: string; order_number: string; currency: string; total_amount: number | string; status: string; payment_status: string };
 type SecurityEvent = { id: string; event_type: string; order_id: string; refund_id: string | null; actor_id: string; error_code: string | null; created_at: string };
+type EventReview = { event_id: string; status: "reviewed" | "ignored"; review_note: string; reviewed_by: string; reviewed_at: string };
 
 export default async function FinancialSecurityPage() {
   const supabase = await createClient();
@@ -27,17 +29,17 @@ export default async function FinancialSecurityPage() {
       .order("created_at", { ascending: false }).limit(500),
     supabase.from("payments")
       .select("id,order_id,amount,currency,status,provider,created_at")
-      .eq("status", "successful").order("created_at", { ascending: false }).limit(500),
+      .eq("status", "successful").gte("created_at", fromIso).lte("created_at", toIso).order("created_at", { ascending: false }).limit(500),
     supabase.from("financial_security_events")
       .select("id,event_type,order_id,refund_id,actor_id,error_code,created_at")
       .gte("created_at", new Date(now - 7 * 86400000).toISOString())
       .order("created_at", { ascending: false }).limit(500),
   ]);
-  const loadError = auditResult.error || refundsResult.error || paymentsResult.error || securityEventsResult.error;
+  const loadError = auditResult.error || refundsResult.error || paymentsResult.error || securityEventsResult.error || reviewsResult.error;
   const audit = (auditResult.data ?? []) as AuditEvent[];
   const refunds = (refundsResult.data ?? []) as RefundRow[];
   const payments = (paymentsResult.data ?? []) as PaymentRow[];\n  const securityEvents = (securityEventsResult.data ?? []) as SecurityEvent[];
-  const orderIds = [...new Set([...refunds.map((r) => r.order_id), ...payments.map((p) => p.order_id), ...audit.map((e) => e.order_id), ...securityEvents.map((e) => e.order_id)])];
+  const reviewsResult = securityEvents.length ? await supabase.from("financial_security_event_reviews").select("event_id,status,review_note,reviewed_by,reviewed_at").in("event_id", securityEvents.map((event) => event.id)) : { data: [], error: null };\n  const eventReviews = (reviewsResult.data ?? []) as EventReview[];\n  const reviewByEvent = new Map(eventReviews.map((review) => [review.event_id, review]));\n  const orderIds = [...new Set([...refunds.map((r) => r.order_id), ...payments.map((p) => p.order_id), ...audit.map((e) => e.order_id), ...securityEvents.map((e) => e.order_id)])];
   const orderBatches = await Promise.all(Array.from({ length: Math.ceil(orderIds.length / 100) }, (_, i) =>
     supabase.from("orders").select("id,order_number,currency,total_amount,status,payment_status")
       .in("id", orderIds.slice(i * 100, (i + 1) * 100))
@@ -47,7 +49,7 @@ export default async function FinancialSecurityPage() {
   const orderById = new Map(orders.map((order) => [order.id, order]));
   const pending = refunds.filter((r) => r.status === "pending");
   const agedPending = pending.filter((r) => now - new Date(r.created_at).getTime() > 24 * 3600000);
-  const failed = refunds.filter((r) => r.status === "failed" && now - new Date(r.created_at).getTime() <= 7 * 86400000);
+  const failed = refunds.filter((r) => r.status === "failed");
   const paymentMismatch = payments.filter((p) => {
     const order = orderById.get(p.order_id);
     return order && (p.currency.trim() !== order.currency.trim() || Number(p.amount) > Number(order.total_amount) + 0.009);
@@ -72,7 +74,7 @@ export default async function FinancialSecurityPage() {
     }
   }
   const frequentChanges = [...entityCounts.entries()].filter(([, count]) => count >= 4);
-  const recentSecurityEvents = securityEvents.filter((event) => now - new Date(event.created_at).getTime() <= 7 * 86400000);
+  const recentSecurityEvents = securityEvents;
   const actorFailureCounts = new Map<string, number>();
   for (const event of securityEvents) {
     if (now - new Date(event.created_at).getTime() <= 15 * 60000) actorFailureCounts.set(event.actor_id, (actorFailureCounts.get(event.actor_id) ?? 0) + 1);
@@ -80,12 +82,12 @@ export default async function FinancialSecurityPage() {
   const repeatedFailureActors = [...actorFailureCounts.entries()].filter(([, count]) => count >= 3);
   const findings = agedPending.length + failed.length + paymentMismatch.length + refundMismatch.length + highActivityActors.length + frequentChanges.length + repeatedFailureActors.length;
   const dataLimited = audit.length === 500 || refunds.length === 500 || payments.length === 500 || securityEvents.length === 500;
-  const displayTime = (value: string) => new Date(value).toLocaleString("en-BD", { dateStyle: "medium", timeStyle: "short" });
+  const displayTime = (value: string) => new Date(value).toLocaleString("en-BD", { dateStyle: "medium", timeStyle: "short" });\n  const severityFor = (event: SecurityEvent) => event.event_type === "payment_verification_failed" || event.event_type === "refund_processing_failed" ? "HIGH" : "MEDIUM";
 
   return <div className={styles.page}>
     <div className="admin-heading"><div><p className="eyebrow">RYZORA CONTROL CENTRE</p><h1>Financial security</h1><p>Read-only monitoring for payment and refund integrity.</p></div><Link className="button button-light" href="/admin">Back to dashboard</Link></div>
     {loadError || orderError ? <div className="admin-panel" role="alert"><p className="empty-state">Security monitoring data could not be fully loaded. No partial result is presented as complete. Check Admin database permissions and refresh.</p></div> : <>
-      <div className={styles.statusBanner}><span className={findings ? styles.warningDot : styles.okDot}/><div><b>{findings ? `${findings} monitoring signal(s) need review` : "No current monitoring signals"}</b><small>Rules inspect recorded ledger data only. They do not detect failed database requests that were never logged.</small></div></div>
+      <form className={styles.dateFilter} method="get"><label>From <input type="date" name="from" defaultValue={validFrom || fromDate.toISOString().slice(0,10)} /></label><label>To <input type="date" name="to" defaultValue={validTo || toDate.toISOString().slice(0,10)} /></label><button type="submit">Apply date range</button><Link href="/admin/financial-security">Reset · 7 days</Link></form>\n      <div className={styles.statusBanner}><span className={findings ? styles.warningDot : styles.okDot}/><div><b>{findings ? `${findings} monitoring signal(s) need review` : "No current monitoring signals"}</b><small>Rules inspect recorded ledger data only. They do not detect failed database requests that were never logged.</small></div></div>
       <div className={styles.metrics}>
         <div><span>Audit events · 7 days</span><b>{audit.length}</b></div>
         <div><span>Pending refunds · 24h+</span><b>{agedPending.length}</b></div>
@@ -118,12 +120,17 @@ export default async function FinancialSecurityPage() {
           </article>
         </div>
       </section>
-      <section className="admin-panel">
-        <div className="panel-head"><div><p className="eyebrow">FAILED ADMIN ATTEMPTS</p><h2>Rejected financial operations</h2></div><span>Last 7 days · latest 500</span></div>
+            <section className="admin-panel">
+        <div className="panel-head"><div><p className="eyebrow">FAILED ADMIN ATTEMPTS</p><h2>Rejected financial operations</h2></div><span>{securityEvents.length} events · selected date range</span></div>
         {repeatedFailureActors.length ? <p className={styles.note}>{repeatedFailureActors.length} admin actor(s) recorded 3 or more failed attempts in the last 15 minutes. Review the related orders.</p> : null}
-        {securityEvents.length ? <div className={styles.eventList}>{securityEvents.slice(0, 30).map((event) => <Link key={event.id} href={`/admin/orders/${event.order_id}`}><div><b>{event.event_type.replaceAll("_", " ")}</b><small>Actor {event.actor_id} · {event.error_code ? `Database code ${event.error_code}` : "Database rejected request"}</small></div><time>{displayTime(event.created_at)}</time></Link>)}</div> : <p className="empty-state">No failed financial admin RPC attempts have been recorded. Events are created when payment verification or refund outcome RPCs return a database error.</p>}
+        {securityEvents.length ? <div className={styles.reviewList}>{securityEvents.slice(0, 50).map((event) => { const review = reviewByEvent.get(event.id); return <article key={event.id}>
+          <div className={styles.reviewHeading}><div><b>{event.event_type.replaceAll("_", " ")}</b><small>Actor {event.actor_id} · {event.error_code ? `Database code ${event.error_code}` : "Database rejected request"} · {displayTime(event.created_at)}</small></div><span className={severityFor(event) === "HIGH" ? styles.highSeverity : styles.mediumSeverity}>{severityFor(event)}</span></div>
+          <div className={styles.reviewMeta}><Link href={`/admin/orders/${event.order_id}`}>Open related order</Link>{review ? <span className={review.status === "reviewed" ? styles.reviewed : styles.ignored}>{review.status.toUpperCase()} · {displayTime(review.reviewed_at)}</span> : <span className={styles.unreviewed}>UNREVIEWED</span>}</div>
+          {review ? <p className={styles.reviewNote}>{review.review_note}<small>Reviewed by {review.reviewed_by}</small></p> : null}
+          <form action={reviewFinancialSecurityEvent} className={styles.reviewForm}><input type="hidden" name="event_id" value={event.id}/><select name="status" defaultValue={review?.status || "reviewed"}><option value="reviewed">Mark reviewed</option><option value="ignored">Ignore with reason</option></select><input name="review_note" required minLength={3} maxLength={2000} defaultValue={review?.review_note || ""} placeholder="Admin review note (required)"/><button type="submit">Save review</button></form>
+        </article>; })}</div> : <p className="empty-state">No failed financial admin RPC attempts were recorded in this date range.</p>}
       </section>
-      <section className="admin-panel">
+<section className="admin-panel">
         <div className="panel-head"><div><p className="eyebrow">AUDIT LOG</p><h2>Latest financial events</h2></div><span>Last 7 days · latest 500</span></div>
         {audit.length ? <div className={styles.eventList}>{audit.slice(0, 30).map((event) => <Link key={event.id} href={`/admin/orders/${event.order_id}`}><div><b>{event.entity_type} · {event.action.toLowerCase()}</b><small>{event.actor_role || "system / service"} · {event.actor_id || "Actor unavailable"}</small></div><time>{displayTime(event.created_at)}</time></Link>)}</div> : <p className="empty-state">No payment or refund audit events have been recorded yet. New ledger writes are tracked automatically.</p>}
       </section>
