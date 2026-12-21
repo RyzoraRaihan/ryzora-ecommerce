@@ -13,7 +13,7 @@ type RefundRow = { id: string; order_id: string; amount: number | string; curren
 type PaymentRow = { id: string; order_id: string; amount: number | string; currency: string; status: string; provider: string; created_at: string };
 type OrderRow = { id: string; order_number: string; currency: string; total_amount: number | string; status: string; payment_status: string };
 type SecurityEvent = { id: string; event_type: string; order_id: string; refund_id: string | null; actor_id: string; error_code: string | null; created_at: string };
-type EventReview = { event_id: string; status: "reviewed" | "ignored"; review_note: string; reviewed_by: string; reviewed_at: string; acknowledged_by: string | null; acknowledged_at: string | null; last_updated_by: string | null; created_by: string };
+type EventReview = { event_id: string; status: "reviewed" | "ignored"; review_note: string; reviewed_by: string; reviewed_at: string; last_updated_by: string | null; created_by: string };\ntype EventAcknowledgement = { event_id: string; acknowledged_by: string; acknowledged_at: string };
 
 export default async function FinancialSecurityPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
   const params = await searchParams;
@@ -55,13 +55,13 @@ export default async function FinancialSecurityPage({ searchParams }: { searchPa
   const securityEvents = (securityEventsResult.data ?? []) as SecurityEvent[];
   const reviewsResult = securityEvents.length
     ? await supabase.from("financial_security_event_reviews")
-        .select("event_id,status,review_note,reviewed_by,reviewed_at,acknowledged_by,acknowledged_at,last_updated_by,created_by")
+        .select("event_id,status,review_note,reviewed_by,reviewed_at,last_updated_by,created_by")
         .in("event_id", securityEvents.map((event) => event.id))
     : { data: [], error: null };
   const eventReviews = (reviewsResult.data ?? []) as EventReview[];
   const reviewByEvent = new Map(eventReviews.map((review) => [review.event_id, review]));
   const unreviewedSecurityEvents = securityEvents.filter((event) => !reviewByEvent.has(event.id));
-  const loadError = auditResult.error || refundsResult.error || paymentsResult.error || securityEventsResult.error || reviewsResult.error;
+  const loadError = auditResult.error || refundsResult.error || paymentsResult.error || securityEventsResult.error || reviewsResult.error || acknowledgementResult.error;
   const orderIds = [...new Set([...refunds.map((r) => r.order_id), ...payments.map((p) => p.order_id), ...audit.map((e) => e.order_id), ...securityEvents.map((e) => e.order_id)])];
   const orderBatches = await Promise.all(Array.from({ length: Math.ceil(orderIds.length / 100) }, (_, i) =>
     supabase.from("orders").select("id,order_number,currency,total_amount,status,payment_status")
@@ -122,7 +122,7 @@ export default async function FinancialSecurityPage({ searchParams }: { searchPa
         <div><span>High-activity actors · 15 min</span><b>{highActivityActors.length}</b></div>
         <div><span>Failed admin attempts · selected range</span><b>{recentSecurityEvents.length}</b></div>
         <div><span>Unreviewed failed attempts</span><b>{unreviewedSecurityEvents.length}</b></div>
-        <div><span>Unacknowledged critical alerts</span><b>{securityEvents.filter((event) => !reviewByEvent.get(event.id)?.acknowledged_at && now - new Date(event.created_at).getTime() >= 15 * 60000).length}</b></div>
+        <div><span>Unacknowledged critical alerts</span><b>{securityEvents.filter((event) => !acknowledgementByEvent.has(event.id) && now - new Date(event.created_at).getTime() >= 15 * 60000).length}</b></div>
       </div>
       {dataLimited ? <p className={styles.note}>A query reached its 500-record display limit. Counts may be incomplete; review the underlying ledgers before treating this page as a full-period report.</p> : null}
       <section className="admin-panel">
@@ -154,9 +154,9 @@ export default async function FinancialSecurityPage({ searchParams }: { searchPa
         {securityEvents.length ? <div className={styles.reviewList}>{securityEvents.slice(0, 50).map((event) => { const review = reviewByEvent.get(event.id); return <article key={event.id}>
           <div className={styles.reviewHeading}><div><b>{event.event_type.replaceAll("_", " ")}</b><small>Actor {event.actor_id} · {event.error_code ? `Database code ${event.error_code}` : "Database rejected request"} · {displayTime(event.created_at)}</small></div><span className={severityFor(event) === "HIGH" ? styles.highSeverity : styles.mediumSeverity}>{severityFor(event)}</span></div>
           <div className={styles.reviewMeta}><Link href={`/admin/orders/${event.order_id}`}>Open related order</Link>{review ? <span className={review.status === "reviewed" ? styles.reviewed : styles.ignored}>{review.status.toUpperCase()} · {displayTime(review.reviewed_at)}</span> : <span className={styles.unreviewed}>UNREVIEWED</span>}</div>
-          {review ? <p className={styles.reviewNote}>{review.review_note}<small>First reviewed by {review.reviewed_by} · Last updated by {review.last_updated_by || review.reviewed_by} · {displayTime(review.reviewed_at)}</small></p> : null}
+          {review ? <p className={styles.reviewNote}>{review.review_note}<small>Created by {review.created_by} · Last updated by {review.last_updated_by || review.reviewed_by} · Initially reviewed by {review.reviewed_by} · {displayTime(review.reviewed_at)}</small></p> : null}
           {now - new Date(event.created_at).getTime() >= 15 * 60000 && !review?.acknowledged_at ? <p className={styles.escalation}>ESCALATED · Awaiting acknowledgement for 15+ minutes</p> : null}
-          <div className={styles.ackRow}>{review?.acknowledged_at ? <span className={styles.reviewed}>ACKNOWLEDGED · {displayTime(review.acknowledged_at)} · {review.acknowledged_by}</span> : <form action={acknowledgeFinancialSecurityEvent}><input type="hidden" name="event_id" value={event.id}/><button type="submit">Acknowledge alert</button></form>}</div>
+          <div className={styles.ackRow}>{acknowledgementByEvent.get(event.id) ? <span className={styles.reviewed}>ACKNOWLEDGED · {displayTime(acknowledgementByEvent.get(event.id)!.acknowledged_at)} · {acknowledgementByEvent.get(event.id)!.acknowledged_by}</span> : <form action={acknowledgeFinancialSecurityEvent}><input type="hidden" name="event_id" value={event.id}/><button type="submit">Acknowledge alert</button></form>}</div>
           <form action={reviewFinancialSecurityEvent} className={styles.reviewForm}><input type="hidden" name="event_id" value={event.id}/><select name="status" defaultValue={review?.status || "reviewed"}><option value="reviewed">Mark reviewed</option><option value="ignored">Ignore with reason</option></select><input name="review_note" required minLength={3} maxLength={2000} defaultValue={review?.review_note || ""} placeholder="Admin review note (required)"/><button type="submit">Save review</button></form>
         </article>; })}</div> : <p className="empty-state">No failed financial admin RPC attempts were recorded in this date range.</p>}
       </section>
