@@ -63,3 +63,16 @@
 .tagWHOLESALE{border-color:#4b5e49;background:#202a20;color:#b8d3a7}
 .noCustomerTag{color:#77777f;font-size:10px}
 .customerTable table{min-width:900px}
+
+.bulkTagPanel{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 12px;padding:17px!important;border:1px solid #38383e!important;border-radius:11px!important;background:linear-gradient(145deg,#1b1b1e,#131315)!important}
+.bulkTagPanel h2{margin:5px 0;color:#f0f0ee;font:800 13px Manrope,sans-serif}
+.bulkTagPanel p:not(.eyebrow){margin:0;color:#92929a;font-size:9px;line-height:1.6}
+.bulkTagPanel .eyebrow{margin:0;color:#ed925f;font-size:8px;letter-spacing:1.2px}
+.bulkTagControls{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.bulkTagControls label{display:grid;gap:5px;color:#b7b7bd;font-size:9px;font-weight:750}
+.bulkTagControls select{min-width:140px;min-height:38px;padding:0 10px;border:1px solid #3b3b42;border-radius:7px;background:#101012;color:#f2f2f0;font-size:10px}
+.bulkTagControls button{min-height:38px;white-space:nowrap}
+.customerSelect{width:15px;height:15px;accent-color:#e9854c;cursor:pointer}
+.customerSelect:disabled{cursor:not-allowed;opacity:.3}
+.customerTable th:first-child,.customerTable td:first-child{width:54px;text-align:center}
+@media(max-width:650px){.bulkTagPanel{align-items:stretch;flex-direction:column;gap:13px}.bulkTagControls{align-items:stretch;flex-direction:column}.bulkTagControls select,.bulkTagControls button{width:100%}}
