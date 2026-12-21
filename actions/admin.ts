@@ -300,6 +300,17 @@ export async function updatePaymentStatus(formData: FormData) {
     throw new Error(`Payment cannot move from ${currentOrder.payment_status} to ${paymentStatus}.`);
   }
 
+  if (paymentStatus === "paid") {
+    const { error: verificationError } = await supabase.rpc("verify_admin_order_payment", {
+      p_order_id: id
+    });
+    if (verificationError) throw new Error(verificationError.message);
+    revalidatePath("/admin");
+    revalidatePath("/admin/orders");
+    revalidatePath(`/admin/orders/${id}`);
+    return;
+  }
+
   const { data, error } = await supabase.from("orders")
     .update({ payment_status: paymentStatus, updated_at: new Date().toISOString() })
     .eq("id", id)
