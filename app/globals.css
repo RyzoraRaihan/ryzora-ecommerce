@@ -1912,3 +1912,14 @@ body{background:#fff;color:var(--ryzora-charcoal);font-family:'DM Sans',Arial,sa
 .footer-bottom-note{color:#b0b0b4}
 @media(max-width:900px){.footer-inner{grid-template-columns:1fr;gap:32px}.footer-brand-payment{grid-template-columns:1fr 1fr;align-items:start}.footer-columns{gap:18px}}
 @media(max-width:600px){.footer{margin-top:45px}.footer-trust-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 12px;padding-top:18px;padding-bottom:18px}.footer-trust-grid>div{gap:8px}.footer-trust-grid>div>span{width:29px;height:29px;flex-basis:29px;font-size:13px}.footer-trust-grid strong{font-size:10px}.footer-trust-grid small{font-size:8px}.footer-inner{padding-top:30px;padding-bottom:16px;gap:25px}.footer-brand-payment{grid-template-columns:1fr;gap:18px}.footer-logo{width:135px}.footer-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 16px}.footer-contact{grid-column:1/-1}.footer-bottom{flex-direction:column;gap:8px}.footer-bottom-note{display:none}}
+
+/* Navigation finishing touches: clear focus and mobile access */
+.header{z-index:50}
+.store-main-nav a:focus-visible,.mobile-store-nav a:focus-visible,.nav-actions a:focus-visible,.store-category-inner a:focus-visible{outline:2px solid #f07836;outline-offset:4px;border-radius:2px}
+.mobile-store-nav{overscroll-behavior-x:contain}
+.mobile-store-nav a{position:relative}
+.mobile-store-nav a:active{color:#f07836}
+.store-search:focus-within{border-color:#f07836;box-shadow:0 0 0 2px #f0783620}
+.store-search button:focus-visible{outline:2px solid #f07836;outline-offset:-3px}
+@media(max-width:850px){.mobile-store-nav{justify-content:flex-start;gap:2px}.mobile-store-nav a{padding-left:13px;padding-right:13px}.mobile-store-nav a:last-child{margin-right:8px}.mobile-store-nav a:focus-visible{outline-offset:-3px}}
+@media(max-width:520px){.mobile-store-nav a{padding:11px 11px;font-size:9px}}
