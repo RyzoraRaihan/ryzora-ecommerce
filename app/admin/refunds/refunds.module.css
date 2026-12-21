@@ -1,0 +1,12 @@
+.filterForm{display:grid;grid-template-columns:minmax(200px,2fr) repeat(3,minmax(130px,1fr)) auto auto;align-items:end;gap:11px}
+.filterForm label{display:grid;gap:7px;min-width:0;color:#b7b7bd;font-size:10px;font-weight:700}
+.filterForm input,.filterForm select{width:100%;min-height:40px;padding:0 11px;border:1px solid #3b3b42;border-radius:7px;background:#101012;color:#f2f2f0;font:inherit;font-size:11px;outline:none}
+.filterForm input:focus,.filterForm select:focus{border-color:#e9824b;box-shadow:0 0 0 2px #e9824b22}
+.filterForm button,.filterForm a{min-height:40px;white-space:nowrap}
+.refundTable{overflow:hidden;border-radius:11px}
+.refundTable table{min-width:950px}
+.refundTable th{white-space:nowrap}
+.refundTable td{vertical-align:middle}
+.refundTable td small{display:block;margin-top:5px;color:#929299;font-size:9px;line-height:1.5;max-width:220px;white-space:normal}
+@media(max-width:1100px){.filterForm{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.filterForm{grid-template-columns:1fr}.filterForm button,.filterForm a{width:100%}}
