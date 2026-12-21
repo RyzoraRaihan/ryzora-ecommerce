@@ -58,6 +58,22 @@ export default async function AdminCustomerDetail({ params, searchParams }: { pa
   const lifetimeValue = validOrders.reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
   const averageOrder = validOrders.length ? lifetimeValue / validOrders.length : 0;
   const lastOrder = orders[0];
+  const firstPurchaseAt = orders.reduce((earliest, order) => !earliest || new Date(order.placed_at) < new Date(earliest) ? order.placed_at : earliest, null as string | null);
+  const daysSinceLastPurchase = lastOrder ? Math.max(0, Math.floor((Date.now() - new Date(lastOrder.placed_at).getTime()) / 86400000)) : null;
+  const purchaseSpanDays = firstPurchaseAt && lastOrder ? Math.max(1, Math.ceil((new Date(lastOrder.placed_at).getTime() - new Date(firstPurchaseAt).getTime()) / 86400000)) : 0;
+  const averageDaysBetweenOrders = validOrders.length > 1 ? Math.round(purchaseSpanDays / (validOrders.length - 1)) : null;
+  const productTotals = new Map<string, { quantity: number; spend: number }>();
+  for (const order of validOrders) {
+    for (const item of order.order_items ?? []) {
+      const name = item.product_name || "Unnamed product";
+      const current = productTotals.get(name) ?? { quantity: 0, spend: 0 };
+      current.quantity += Number(item.quantity || 0);
+      current.spend += Number(item.line_total || 0);
+      productTotals.set(name, current);
+    }
+  }
+  const favoriteProduct = [...productTotals.entries()].sort((a, b) => b[1].quantity - a[1].quantity)[0] ?? null;
+  const isVipCustomer = validOrders.length >= 5 || lifetimeValue >= 10000;
   const digits = customerPhone.replace(/\D/g, "");
   const whatsappNumber = digits.startsWith("880") ? digits : digits.startsWith("0") ? `88${digits}` : digits;
   const customerInitial = (customerName.trim()[0] || "R").toUpperCase();
@@ -72,7 +88,7 @@ export default async function AdminCustomerDetail({ params, searchParams }: { pa
       <section className={styles.profileHero}>
         <div className={styles.profileIdentity}>
           <span className={styles.avatar}>{customerInitial}</span>
-          <div><div className={styles.nameLine}><h2>{customerName}</h2><span className={styles.customerType}>{kind}</span></div><p>{customerPhone || "No phone number"}{customerEmail ? ` · ${customerEmail}` : ""}</p><small>{kind === "Registered" ? "Customer since" : "First guest purchase"} {customerSince ? new Date(customerSince).toLocaleDateString("en-BD",{dateStyle:"medium"}) : "—"}</small></div>
+          <div><div className={styles.nameLine}><h2>{customerName}</h2><span className={styles.customerType}>{kind}</span>{isVipCustomer && <span className={styles.vipBadge}>VIP CUSTOMER</span>}</div><p>{customerPhone || "No phone number"}{customerEmail ? ` · ${customerEmail}` : ""}</p><small>{kind === "Registered" ? "Customer since" : "First guest purchase"} {customerSince ? new Date(customerSince).toLocaleDateString("en-BD",{dateStyle:"medium"}) : "—"}</small></div>
         </div>
         <div className={styles.contactActions}>
           {customerPhone && <><a href={`tel:${customerPhone}`}>Call customer</a><a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer">WhatsApp ↗</a></>}
@@ -85,6 +101,16 @@ export default async function AdminCustomerDetail({ params, searchParams }: { pa
         <article><span>Average order value</span><b>{money(averageOrder)}</b><small>Based on non-cancelled orders</small></article>
         <article><span>Latest purchase</span><b>{lastOrder ? new Date(lastOrder.placed_at).toLocaleDateString("en-BD") : "—"}</b><small>{lastOrder?.order_number || "No order reference"}</small></article>
       </div>
+
+      <section className={styles.insightsPanel}>
+        <div className={styles.sectionHeading}><div><p className="eyebrow">CUSTOMER INTELLIGENCE</p><h2>Purchase insights</h2><small>Calculated from available non-cancelled order records</small></div><span>{isVipCustomer ? "VIP segment" : "Standard segment"}</span></div>
+        <div className={styles.insightGrid}>
+          <article><span>Days since latest order</span><b>{daysSinceLastPurchase === null ? "—" : daysSinceLastPurchase === 0 ? "Today" : daysSinceLastPurchase + " days"}</b><small>{lastOrder ? "Based on latest order date" : "No purchase record"}</small></article>
+          <article><span>Average gap between orders</span><b>{averageDaysBetweenOrders === null ? "—" : averageDaysBetweenOrders + " days"}</b><small>{validOrders.length > 1 ? "Estimated from first and latest order" : "Need at least two orders"}</small></article>
+          <article><span>Most purchased product</span><b>{favoriteProduct ? favoriteProduct[0] : "—"}</b><small>{favoriteProduct ? favoriteProduct[1].quantity + " units · " + money(favoriteProduct[1].spend) : "No item history available"}</small></article>
+          <article><span>Customer segment</span><b>{isVipCustomer ? "VIP" : validOrders.length > 1 ? "Repeat buyer" : validOrders.length === 1 ? "First-time buyer" : "No purchase"}</b><small>{isVipCustomer ? "5+ orders or lifetime value ৳10,000+" : "VIP rule: 5+ orders or ৳10,000+ lifetime value"}</small></article>
+        </div>
+      </section>
 
       <section className={styles.historyPanel}>
         <div className={styles.sectionHeading}><div><p className="eyebrow">PURCHASE RECORD</p><h2>Purchase history</h2><small>Latest orders first · Maximum 100 records</small></div><span>{orders.length} orders</span></div>
@@ -109,7 +135,7 @@ export default async function AdminCustomerDetail({ params, searchParams }: { pa
           })}
         </div>
       </section>
-      <p className={styles.dataNote}>Purchase totals use existing order records and exclude cancelled orders from customer value metrics. This page does not modify customer or order data.</p>
+      <p className={styles.dataNote}>Purchase totals and insights use existing order records and exclude cancelled orders. VIP is an automatic segment (5+ non-cancelled orders or lifetime value of ৳10,000+); no customer or order data is modified.</p>
     </div>
   );
 }
