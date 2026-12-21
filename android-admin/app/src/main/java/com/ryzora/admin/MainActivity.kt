@@ -165,7 +165,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
         }
     ) { padding ->
         if (selected == "Overview") DashboardContent(vm, session, Modifier.padding(padding))
-        else if (selected == "Orders") OrdersScreen(vm.orders, vm.ordersLoading, vm.ordersError, { vm.loadOrders() }, { id, status -> vm.updateOrderStatus(id, status) })
+        else if (selected == "Orders") OrdersScreen(vm.orders, vm.ordersLoading, vm.ordersError, { vm.loadOrders() }, { id, status -> vm.updateOrderStatus(id, status) }, Modifier.padding(padding))
         else FeaturePlaceholder(selected, Modifier.padding(padding))
     }
 }
