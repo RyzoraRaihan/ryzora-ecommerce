@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/types";
-import { updateOrderStatus, updatePaymentStatus } from "@/actions/admin";
+import { updateOrderStatus, updatePaymentStatus, createRefund, processRefund } from "@/actions/admin";
 import PrintInvoiceButton from "./print-invoice-button";
 import CustomerContactActions from "./customer-contact-actions";
 import styles from "./order-detail.module.css";
@@ -14,6 +14,11 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
   const supabase=await createClient();
   const {data:order,error}=await supabase.from("orders").select("id,order_number,status,payment_status,payment_method,payment_reference,subtotal,discount_amount,delivery_fee,total_amount,currency,shipping_address,customer_note,placed_at,updated_at,order_items(id,product_name,sku,unit_price,quantity,line_total)").eq("id",id).maybeSingle();
   if(error||!order) notFound();
+  const { data: refunds, error: refundsError } = await supabase
+    .from("refunds")
+    .select("id,amount,currency,refund_method,provider_reference,reason,notes,status,created_at,processed_at")
+    .eq("order_id", id)
+    .order("created_at", { ascending: false });
   const { data: statusHistory, error: historyError } = await supabase
     .from("order_status_history")
     .select("id,from_status,to_status,changed_at,source")
@@ -29,6 +34,13 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
   const purchaseCost = hasCompleteCost
     ? orderItems.reduce((sum, item) => sum + (costByItem.get(item.id) ?? 0) * Number(item.quantity || 0), 0)
     : null;
+  const processedRefundTotal = (refunds ?? [])
+    .filter((refund) => refund.status === "processed")
+    .reduce((sum, refund) => sum + Number(refund.amount || 0), 0);
+  const remainingRefundable = Math.max(Number(order.total_amount || 0) - processedRefundTotal, 0);
+  const canCreateRefund = !refundsError &&
+    ["paid", "partially_refunded"].includes(order.payment_status) &&
+    remainingRefundable > 0;
   const netMerchandiseSales = Number(order.subtotal || 0) - Number(order.discount_amount || 0);
   const orderGrossProfit = purchaseCost === null ? null : netMerchandiseSales - purchaseCost;
   const profitMargin = orderGrossProfit === null || netMerchandiseSales <= 0
@@ -65,7 +77,37 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
       <section className={"admin-panel order-detail-panel "+styles.invoiceTable}><h2>Order items</h2><div className="table-wrap"><table><thead><tr><th>Product</th><th>SKU</th><th>Unit price</th><th>Qty</th><th>Total</th></tr></thead><tbody>{(order.order_items??[]).map(item=><tr key={item.id}><td>{item.product_name}</td><td>{item.sku||"—"}</td><td>{money(item.unit_price)}</td><td>{item.quantity}</td><td>{money(item.line_total)}</td></tr>)}</tbody></table></div>
       <div className="order-price-breakdown"><div><span>Subtotal</span><b>{money(order.subtotal)}</b></div><div><span>Discount</span><b>− {money(order.discount_amount)}</b></div><div><span>Delivery fee</span><b>{money(order.delivery_fee)}</b></div><div className="order-grand-total"><span>Grand total</span><b>{money(order.total_amount)}</b></div></div><section className={styles.profitSummary} aria-label="Order gross profit summary"><div className={styles.profitSummaryHead}><div><span>PRIVATE FINANCIAL SUMMARY</span><h3>Purchase cost & gross profit</h3></div><small>Admin only</small></div><div className={styles.profitMetrics}><div><span>Purchase cost</span><b>{isProfitEligible && purchaseCost !== null ? money(purchaseCost) : "Not available"}</b></div><div className={styles.profitPrimary}><span>Gross profit</span><b>{isProfitEligible && orderGrossProfit !== null ? money(orderGrossProfit) : "Not available"}</b></div><div><span>Profit margin</span><b>{isProfitEligible && profitMargin !== null ? `${profitMargin.toFixed(1)}%` : "—"}</b></div></div><p>{itemCostError ? "Private cost records could not be loaded." : !isProfitEligible ? "Profit is calculated only for paid, non-cancelled orders." : purchaseCost === null ? "Profit is unavailable because one or more order items do not have a saved purchase-cost snapshot." : "Based on discounted product sales less saved purchase cost. Delivery fee is excluded."}</p></section></section>
       <aside className={"admin-panel order-detail-panel "+styles.customerPanel}><h2>Customer & delivery</h2><dl className="order-detail-list"><dt>Recipient</dt><dd>{address?.recipient_name||"—"}</dd><dt>Phone</dt><dd>{address?.phone||"—"}{address?.phone ? <CustomerContactActions phone={address.phone}/> : null}</dd><dt>Address</dt><dd>{[address?.street_address,address?.thana,address?.upazila,address?.district,address?.division].filter(Boolean).join(", ")||"—"}</dd><dt>Payment</dt><dd>{order.payment_method==="COD"?"Cash on Delivery":order.payment_method||"—"}</dd><dt>Transaction ID</dt><dd>{order.payment_reference||"—"}</dd><dt>Payment status</dt><dd>{order.payment_status}</dd><dt>Customer note</dt><dd>{order.customer_note||"No note"}</dd></dl>
-      <h2 className="order-status-heading">Verify payment</h2><form action={updatePaymentStatus} className="order-detail-status-form"><input type="hidden" name="id" value={order.id}/><select name="payment_status" defaultValue={order.payment_status}><option value="unpaid">Unpaid</option><option value="pending">Pending verification</option><option value="paid">Paid / Verified</option><option value="failed">Failed</option><option value="partially_refunded" disabled>Partially refunded (refund workflow unavailable)</option><option value="refunded" disabled>Refunded (refund workflow unavailable)</option></select><button className="button button-dark">Save payment status</button></form><p className={styles.activityNote}>Refund status is locked until an actual refund amount and provider transaction can be recorded and reconciled. Do not mark an order refunded from this screen.</p><h2 className="order-status-heading">Fulfilment status</h2><form action={updateOrderStatus} className="order-detail-status-form"><input type="hidden" name="id" value={order.id}/><select name="status" defaultValue={order.status}>{statuses.map(s=><option key={s} value={s}>{s}</option>)}</select><button className="button button-dark">Update status</button></form>
+      <h2 className="order-status-heading">Verify payment</h2><form action={updatePaymentStatus} className="order-detail-status-form"><input type="hidden" name="id" value={order.id}/><select name="payment_status" defaultValue={order.payment_status}><option value="unpaid">Unpaid</option><option value="pending">Pending verification</option><option value="paid">Paid / Verified</option><option value="failed">Failed</option><option value="partially_refunded" disabled>Partially refunded (refund workflow unavailable)</option><option value="refunded" disabled>Refunded (refund workflow unavailable)</option></select><button className="button button-dark">Save payment status</button></form><section className={styles.refundPanel} aria-label="Refund ledger">
+        <div className={styles.refundHeader}><div><span>PAYMENT RECONCILIATION</span><h2>Refund ledger</h2></div><small>{refunds?.length ?? 0} record(s)</small></div>
+        <div className={styles.refundTotals}>
+          <div><span>Processed refunds</span><b>{money(processedRefundTotal)}</b></div>
+          <div><span>Remaining refundable</span><b>{money(remainingRefundable)}</b></div>
+        </div>
+        {refundsError ? <p className={styles.activityNote}>Refund records could not be loaded. Refresh or check the database migration.</p> : null}
+        {refunds?.length ? <ol className={styles.refundList}>{refunds.map((refund) => <li key={refund.id}>
+          <div className={styles.refundRecordTop}><b>{money(refund.amount)} · {refund.refund_method.replaceAll("_"," ")}</b><span className={refund.status === "processed" ? styles.refundProcessed : styles.refundPending}>{refund.status}</span></div>
+          <p>{refund.reason}</p>
+          <time>{new Date(refund.created_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</time>
+          {refund.provider_reference ? <small>Transaction: {refund.provider_reference}</small> : null}
+          {refund.processed_at ? <small>Verified: {new Date(refund.processed_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</small> : null}
+          {refund.notes ? <small>Note: {refund.notes}</small> : null}
+          {refund.status === "pending" ? <form action={processRefund} className={styles.refundProcessForm}>
+            <input type="hidden" name="refund_id" value={refund.id}/><input type="hidden" name="order_id" value={order.id}/>
+            <label>Actual refund transaction reference<input name="provider_reference" required minLength={4} maxLength={128} placeholder="Enter provider reference"/></label>
+            <button className="button button-dark">Verify & process refund</button>
+          </form> : null}
+        </li>)}</ol> : <p className={styles.activityNote}>No refund records have been created for this order.</p>}
+        {canCreateRefund ? <form action={createRefund} className={styles.refundCreateForm}>
+          <input type="hidden" name="order_id" value={order.id}/>
+          <h3>Record a refund request</h3>
+          <p>This creates a pending record only. It does not change payment status until the actual transaction reference is verified.</p>
+          <label>Refund amount (৳)<input name="amount" type="number" min="0.01" max={remainingRefundable.toFixed(2)} step="0.01" required/></label>
+          <label>Refund method<select name="refund_method" required defaultValue=""><option value="" disabled>Select method</option><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="rocket">Rocket</option><option value="bank_transfer">Bank transfer</option><option value="cash">Cash</option><option value="card">Card</option><option value="other">Other</option></select></label>
+          <label>Reason<input name="reason" required minLength={3} maxLength={500} placeholder="Reason for refund"/></label>
+          <label>Internal note (optional)<textarea name="notes" maxLength={2000} rows={2}/></label>
+          <button className="button button-dark">Create pending refund</button>
+        </form> : <p className={styles.activityNote}>New refunds can be recorded only while the order has a refundable paid balance.</p>}
+      </section><h2 className="order-status-heading">Fulfilment status</h2><form action={updateOrderStatus} className="order-detail-status-form"><input type="hidden" name="id" value={order.id}/><select name="status" defaultValue={order.status}>{statuses.map(s=><option key={s} value={s}>{s}</option>)}</select><button className="button button-dark">Update status</button></form>
       </aside>
     </div>
   </div>;
