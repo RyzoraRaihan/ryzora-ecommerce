@@ -11,7 +11,8 @@ export default async function CouponsAdmin(){
  const redemptions=coupons.reduce((sum,c)=>sum+Number(c.used_count||0),0);
  const limitedCoupons=coupons.filter(c=>Number(c.usage_limit||0)>0);
  const usageCapacity=limitedCoupons.reduce((sum,c)=>sum+Number(c.usage_limit||0),0);
- const usageRate=usageCapacity?Math.min(100,redemptions/usageCapacity*100):null;
+ const limitedRedemptions=limitedCoupons.reduce((sum,c)=>sum+Number(c.used_count||0),0);
+ const usageRate=usageCapacity?Math.min(100,limitedRedemptions/usageCapacity*100):null;
  const topCoupons=[...coupons].sort((a,b)=>Number(b.used_count||0)-Number(a.used_count||0)).slice(0,4);
  return <div className={styles.couponsPage}><div className="admin-heading"><div><p className="eyebrow">PROMOTIONS</p><h1>Coupons & discounts</h1><p>Create and manage promotional codes for your store.</p></div></div>
  { !error && <><section className={styles.campaignOverview}>
