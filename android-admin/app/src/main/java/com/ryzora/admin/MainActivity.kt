@@ -104,7 +104,7 @@ class AdminViewModel : ViewModel() {
         }
     }
 
-    fun loadProducts() {
+    fun loadCategories() {\n        val active = session ?: return\n        viewModelScope.launch {\n            productsLoading = true; productsError = null\n            try { categories = repository.loadCategories(active) }\n            catch (e: Exception) { productsError = e.message ?: "Could not load categories." }\n            finally { productsLoading = false }\n        }\n    }\n\n    fun saveCategory(category: AdminCategory) {\n        val active = session ?: return\n        viewModelScope.launch {\n            productsLoading = true; productsError = null\n            try { repository.saveCategory(active, category); categories = repository.loadCategories(active) }\n            catch (e: Exception) { productsError = e.message ?: "Could not save category." }\n            finally { productsLoading = false }\n        }\n    }\n\n    fun deleteCategory(id: String) {\n        val active = session ?: return\n        viewModelScope.launch {\n            productsLoading = true; productsError = null\n            try { repository.deleteCategory(active, id); categories = repository.loadCategories(active) }\n            catch (e: Exception) { productsError = e.message ?: "Could not delete category." }\n            finally { productsLoading = false }\n        }\n    }\n\n    fun loadProducts() {
         val active = session ?: return
         viewModelScope.launch {
             productsLoading = true; productsError = null
@@ -176,7 +176,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
     var showMenu by remember { mutableStateOf(false) }
     LaunchedEffect(selected, session.userId) {
         if (selected == "Orders" && vm.orders.isEmpty()) vm.loadOrders()
-        if ((selected == "Products" || selected == "Inventory") && vm.products.isEmpty()) vm.loadProducts()
+        if ((selected == "Products" || selected == "Inventory") && vm.products.isEmpty()) vm.loadProducts()\n        if (selected == "Categories" && vm.categories.isEmpty()) vm.loadCategories()
     }
     val destinations = listOf("Overview", "Orders", "Refunds", "Products", "Inventory", "Categories", "Hero banners", "Coupons", "Customers", "Analytics", "Financial security", "Settings")
     Scaffold(
@@ -205,7 +205,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
     ) { padding ->
         if (selected == "Overview") DashboardContent(vm, session, Modifier.padding(padding))
         else if (selected == "Orders") OrdersScreen(vm.orders, vm.ordersLoading, vm.ordersError, { vm.loadOrders() }, { id, status -> vm.updateOrderStatus(id, status) }, Modifier.padding(padding))
-        else if (selected == "Products") ProductsScreen(vm.products, vm.categories, vm.productsLoading, vm.productsError, { vm.loadProducts() }, { vm.saveProduct(it) }, { id, active -> vm.setProductVisibility(id, active) }, Modifier.padding(padding))\n        else if (selected == "Inventory") InventoryScreen(vm.products, vm.productsLoading, vm.productsError, { vm.loadProducts() }, { selected = "Products" }, Modifier.padding(padding))
+        else if (selected == "Products") ProductsScreen(vm.products, vm.categories, vm.productsLoading, vm.productsError, { vm.loadProducts() }, { vm.saveProduct(it) }, { id, active -> vm.setProductVisibility(id, active) }, Modifier.padding(padding))\n        else if (selected == "Inventory") InventoryScreen(vm.products, vm.productsLoading, vm.productsError, { vm.loadProducts() }, { selected = "Products" }, Modifier.padding(padding))\n        else if (selected == "Categories") CategoriesScreen(vm.categories, vm.productsLoading, vm.productsError, { vm.loadCategories() }, { vm.saveCategory(it) }, { vm.deleteCategory(it) }, Modifier.padding(padding))
         else FeaturePlaceholder(selected, Modifier.padding(padding))
     }
 }
