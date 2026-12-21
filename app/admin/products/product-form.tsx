@@ -7,6 +7,7 @@ type P = {
   slug?: string;
   sku?: string | null;
   price?: number;
+  cost_price?: number | null;
   compare_at_price?: number | null;
   stock_quantity?: number;
   category_id?: string | null;
@@ -36,6 +37,7 @@ export function ProductForm({ product, categories = [] }: { product?: P; categor
         <div className="section-heading"><span>02</span><div><b>Pricing & inventory</b><small>Set the selling price and available stock</small></div></div>
         <div className="form-row">
           <label>Sale price (BDT)<input name="price" type="number" min="0" step="0.01" required defaultValue={product?.price ?? 0} placeholder="0.00" /></label>
+          <label>Product cost (BDT)<input name="cost_price" type="number" min="0" step="0.01" defaultValue={product?.cost_price ?? ""} placeholder="Enter purchase cost" /><small className="field-hint">Private admin-only cost used for future gross-profit reporting. Leave blank if unknown.</small></label>
           <label>Compare-at price (BDT)<input name="compare_at_price" type="number" min="0" step="0.01" defaultValue={product?.compare_at_price ?? ""} placeholder="Optional" /><small className="field-hint">Original price shown for discount comparison.</small></label>
         </div>
         <div className="form-row">
