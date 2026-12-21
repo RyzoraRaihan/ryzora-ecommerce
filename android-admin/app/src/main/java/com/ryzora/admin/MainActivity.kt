@@ -54,6 +54,9 @@ class AdminViewModel : ViewModel() {
     var dashboard by mutableStateOf<DashboardData?>(null); private set
     var orders by mutableStateOf<List<AdminOrder>>(emptyList()); private set
     var refunds by mutableStateOf<List<AdminRefund>>(emptyList()); private set
+    var salesReport by mutableStateOf<SalesReport?>(null); private set
+    var salesReportLoading by mutableStateOf(false); private set
+    var salesReportError by mutableStateOf<String?>(null); private set
     var ordersLoading by mutableStateOf(false); private set
     var ordersError by mutableStateOf<String?>(null); private set
     var products by mutableStateOf<List<AdminProduct>>(emptyList()); private set
@@ -89,6 +92,15 @@ class AdminViewModel : ViewModel() {
         }
     }
 
+    fun loadSalesReport() {
+        val active = session ?: return
+        viewModelScope.launch {
+            salesReportLoading = true; salesReportError = null
+            try { salesReport = repository.loadSalesReport(active) }
+            catch (e: Exception) { salesReportError = e.message ?: "Could not load sales analytics." }
+            finally { salesReportLoading = false }
+        }
+    }
     fun loadRefunds() {
         val active = session ?: return
         viewModelScope.launch {
@@ -380,6 +392,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
         if (selected == "Hero banners" && vm.banners.isEmpty()) vm.loadBanners()
         if (selected == "Coupons" && vm.coupons.isEmpty()) vm.loadCoupons()
         if (selected == "Customers" && vm.customers.isEmpty()) vm.loadCustomers()
+        if (selected == "Analytics" && vm.salesReport == null) vm.loadSalesReport()
     }
     val destinations = listOf("Overview", "Orders", "Refunds", "Products", "Inventory", "Categories", "Hero banners", "Coupons", "Customers", "Analytics", "Financial security", "Settings")
     Scaffold(
@@ -415,6 +428,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
         else if (selected == "Hero banners") BannersScreen(vm.banners, vm.productsLoading, vm.productsError, { vm.loadBanners() }, { vm.saveBanner(it) }, { vm.deleteBanner(it) }, Modifier.padding(padding))
         else if (selected == "Coupons") CouponsScreen(vm.coupons, vm.productsLoading, vm.productsError, { vm.loadCoupons() }, { vm.createCoupon(it) }, { id, active -> vm.setCouponActive(id, active) }, { vm.deleteCoupon(it) }, Modifier.padding(padding))
         else if (selected == "Customers") CustomersScreen(vm.customers, vm.productsLoading, vm.productsError, { vm.loadCustomers() }, { customer, tag, enabled -> vm.setCustomerTag(customer, tag, enabled) }, vm.notesCustomer, vm.customerNotes, { vm.openCustomerNotes(it) }, { customer, note -> vm.addCustomerNote(customer, note) }, { customer, noteId -> vm.deleteCustomerNote(customer, noteId) }, { vm.closeCustomerNotes() }, vm.profileCustomer, { vm.openCustomerProfile(it) }, { vm.closeCustomerProfile() }, Modifier.padding(padding))
+        else if (selected == "Analytics") AnalyticsScreen(vm.salesReport, vm.salesReportLoading, vm.salesReportError, { vm.loadSalesReport() }, Modifier.padding(padding))
         else FeaturePlaceholder(selected, Modifier.padding(padding))
     }
 }
