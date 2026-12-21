@@ -15,11 +15,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   ]);
   let productQuery = supabase.from("products").select("*, product_images(image_url,alt_text,is_primary)").eq("is_active", true);
   if (selectedCategory?.id) productQuery = productQuery.eq("category_id", selectedCategory.id);
-  const { data: products } = await productQuery.order("is_featured", { ascending: false }).order("created_at", { ascending: false }).limit(24);
+  const { data: products } = await productQuery.order("is_featured", { ascending: false }).order("created_at", { ascending: false }).limit(36);
   const featured = (products ?? []) as Product[];
   const cats = (categories ?? []) as Category[];
   const flashSale = featured.filter((p) => p.compare_at_price !== null && p.compare_at_price > p.price).slice(0, 4);
   const banners = bannerRows ?? [];
+  const flashSaleIds = new Set(flashSale.map((product) => product.id));
+  const latestProducts = featured.filter((product) => !flashSaleIds.has(product.id));
 
   return <main>
     {banners.length ? <HeroShowcase banners={banners}/> : <section className="hero hero-accessories"><div className="container hero-grid"><div className="hero-copy"><p className="eyebrow">RYZORA ACCESSORIES</p><h1>Smart gear.<br/><em>Better days.</em></h1><p>Discover the mobile accessories that keep you connected, powered and ready for anything.</p><div className="hero-buttons"><Link className="button hero-shop-button" href="#featured">Shop Now <span>↗</span></Link></div><div className="hero-note"><span className="dot"/> Smart Choice. Better Life.</div></div><div className="hero-accessory-stage"><div className="accessory-orbit accessory-orbit-one"/><div className="accessory-orbit accessory-orbit-two"/><div className="accessory-tile accessory-headphones"><span>♫</span><small>WIRELESS AUDIO</small></div><div className="accessory-tile accessory-earbuds"><span>◖◗</span><small>EVERYDAY SOUND</small></div><div className="accessory-tile accessory-charger"><span>ϟ</span><small>FAST CHARGING</small></div><div className="accessory-tile accessory-powerbank"><span>▰</span><small>POWER ON THE GO</small></div></div></div></section>}
@@ -30,7 +32,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
     </section>
     {flashSale.length > 0 && <section id="flash-sale" className="section flash-sale-section"><div className="container"><div className="section-head"><div><p className="eyebrow">LIMITED-TIME OFFERS</p><h2>Flash Sale</h2></div><span className="section-aside">Special prices, while stocks last</span></div><div className="product-grid">{flashSale.map((p) => <ProductCard key={p.id} product={p}/>)}</div></div></section>}
     <section id="featured" className="section section-tint latest-section"><div className="container"><div className="section-head"><div><p className="eyebrow">{selectedCategory ? "CATEGORY COLLECTION" : "JUST ARRIVED"}</p><h2>{selectedCategory?.name ?? "Latest Products"}</h2></div><Link className="latest-more" href="/">View all products ↗</Link></div>
-      {featured.length ? <div className="product-grid latest-product-grid">{featured.slice(0, 12).map((p) => <ProductCard key={p.id} product={p}/>)}</div> : <div className="empty-state">{selectedCategory ? "No products are listed in this category yet." : "Your RYZORA collection is being prepared. Add products from the Admin Panel to show them here."}</div>}
+      {latestProducts.length ? <div className="product-grid latest-product-grid">{latestProducts.slice(0, 12).map((p) => <ProductCard key={p.id} product={p}/>)}</div> : <div className="empty-state">{selectedCategory ? "No products are listed in this category yet." : "Your RYZORA collection is being prepared. Add products from the Admin Panel to show them here."}</div>}
     </div></section>
     <section className="closing-cta container"><div><p className="eyebrow light">RYZORA · SMART CHOICE</p><h2>Make every choice<br/>a better one.</h2></div><Link href="#featured" className="button button-light">Shop the collection ↗</Link></section>
   </main>;
