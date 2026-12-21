@@ -107,7 +107,7 @@ export default async function AdminHome() {
             <div className="stat-card"><span>Total products</span><b>{products ?? 0}</b><small><Link href="/admin/products">Manage catalogue ↗</Link></small></div>
             <div className="stat-card"><span>All-time orders</span><b>{orders ?? 0}</b><small><Link href="/admin/orders">View orders ↗</Link></small></div>
             <div className="stat-card"><span>30-day paid revenue</span><b>{money(monthOrderValue)}</b><small>Paid orders only · Excludes cancelled orders</small></div>
-            <div className="stat-card"><span>30-day gross profit</span><b>{fullyCostedPaidRows.length ? money(grossProfit) : "Not enough data"}</b><small>Cost coverage: {fullyCostedPaidRows.length} / {paidRows.length} paid orders</small></div>
+            <div className="stat-card"><span>30-day gross profit (fully costed orders)</span><b>{fullyCostedPaidRows.length ? money(grossProfit) : "Not enough data"}</b><small>Calculated for {fullyCostedPaidRows.length} of {paidRows.length} paid orders with complete cost records</small></div>
             <div className="stat-card"><span>Pending fulfilment</span><b>{pendingOrders}</b><small><Link href="/admin/orders">Review queue ↗</Link></small></div>
             <div className="stat-card"><span>Low stock</span><b>{lowStock}</b><small><Link href="/admin/inventory">Stock at 1–5 units ↗</Link></small></div>
             <div className="stat-card"><span>Out of stock</span><b>{outOfStock}</b><small><Link href="/admin/inventory">Review inventory ↗</Link></small></div>
