@@ -28,22 +28,10 @@
 @media(max-width:600px){.exportBar{align-items:stretch;flex-direction:column;gap:12px;padding:13px}.exportBar :global(button){width:100%}}
 
 .bulkOrder :global(.bulk-order-panel){margin:0 0 15px;padding:16px;border:1px solid #34343a;border-radius:11px;background:linear-gradient(145deg,#19191c,#131315)}
-.bulkOrder :global(.bulk-order-head){display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:13px}
-:global(.bulk-order-head h2){margin:2px 0 4px;color:#f2f2f0;font:750 15px Manrope,sans-serif}
-:global(.bulk-order-head p:not(.eyebrow)){margin:0;color:#9c9ca3;font-size:10px;line-height:1.5}
+.bulkOrder :global(.bulk-order-head){display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:13px}.bulkOrder :global(.bulk-order-head h2){margin:2px 0 4px;color:#f2f2f0;font:750 15px Manrope,sans-serif}.bulkOrder :global(.bulk-order-head p:not(.eyebrow)){margin:0;color:#9c9ca3;font-size:10px;line-height:1.5}
 .bulkOrder :global(.bulk-selected-count){flex:none;padding:7px 10px;border:1px solid #5b3c2e;border-radius:7px;background:#2a1e19;color:#f0a477;font-size:10px;font-weight:800}
-.bulkOrder :global(.bulk-order-list){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:225px;overflow:auto;padding:9px;border:1px solid #303036;border-radius:8px;background:#111113}
-:global(.bulk-order-list label){display:flex;align-items:flex-start;gap:8px;min-width:0;padding:8px;border-radius:6px;background:#1a1a1d;cursor:pointer}
-:global(.bulk-order-list input){accent-color:#e9854c;margin-top:2px}
-:global(.bulk-order-list span){display:grid;gap:3px;min-width:0}
-:global(.bulk-order-list b){overflow-wrap:anywhere;color:#eee;font-size:10px}
-:global(.bulk-order-list small){color:#96969d;font-size:9px;line-height:1.4}
-:global(.bulk-order-list .bulk-select-all){grid-column:1/-1;background:#252124;color:#f0a477;font-size:10px;font-weight:750}
-.bulkOrder :global(.bulk-order-form){display:flex;align-items:flex-end;gap:10px;margin-top:12px}
-:global(.bulk-order-form label){display:grid;gap:6px;min-width:190px;color:#aaa;font-size:10px;font-weight:700}
-:global(.bulk-order-form select){min-height:39px;padding:0 11px;border:1px solid #3b3b42;border-radius:7px;background:#101012;color:#f3f3f0;font:inherit;font-size:11px}
-:global(.bulk-order-form button){min-height:39px;background:#e9854c;color:#171311}
-:global(.bulk-order-form button:disabled){opacity:.4;cursor:not-allowed}
+.bulkOrder :global(.bulk-order-list){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:225px;overflow:auto;padding:9px;border:1px solid #303036;border-radius:8px;background:#111113}.bulkOrder :global(.bulk-order-list label){display:flex;align-items:flex-start;gap:8px;min-width:0;padding:8px;border-radius:6px;background:#1a1a1d;cursor:pointer}.bulkOrder :global(.bulk-order-list input){accent-color:#e9854c;margin-top:2px}.bulkOrder :global(.bulk-order-list span){display:grid;gap:3px;min-width:0}.bulkOrder :global(.bulk-order-list b){overflow-wrap:anywhere;color:#eee;font-size:10px}.bulkOrder :global(.bulk-order-list small){color:#96969d;font-size:9px;line-height:1.4}.bulkOrder :global(.bulk-order-list .bulk-select-all){grid-column:1/-1;background:#252124;color:#f0a477;font-size:10px;font-weight:750}
+.bulkOrder :global(.bulk-order-form){display:flex;align-items:flex-end;gap:10px;margin-top:12px}.bulkOrder :global(.bulk-order-form label){display:grid;gap:6px;min-width:190px;color:#aaa;font-size:10px;font-weight:700}.bulkOrder :global(.bulk-order-form select){min-height:39px;padding:0 11px;border:1px solid #3b3b42;border-radius:7px;background:#101012;color:#f3f3f0;font:inherit;font-size:11px}.bulkOrder :global(.bulk-order-form button){min-height:39px;background:#e9854c;color:#171311}.bulkOrder :global(.bulk-order-form button:disabled){opacity:.4;cursor:not-allowed}
 .bulkOrder :global(.bulk-order-note){margin:9px 0 0;color:#85858d;font-size:9px}
 @media(max-width:750px){.bulkOrder :global(.bulk-order-list){grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.bulkOrder :global(.bulk-order-panel){padding:12px}.bulkOrder :global(.bulk-order-head){align-items:flex-start;flex-direction:column}.bulkOrder :global(.bulk-order-list){grid-template-columns:1fr;max-height:190px}.bulkOrder :global(.bulk-order-form){align-items:stretch;flex-direction:column}:global(.bulk-order-form label){min-width:0}:global(.bulk-order-form button){width:100%}}
+@media(max-width:520px){.bulkOrder :global(.bulk-order-panel){padding:12px}.bulkOrder :global(.bulk-order-head){align-items:flex-start;flex-direction:column}.bulkOrder :global(.bulk-order-list){grid-template-columns:1fr;max-height:190px}.bulkOrder :global(.bulk-order-form){align-items:stretch;flex-direction:column}.bulkOrder :global(.bulk-order-form label){min-width:0}.bulkOrder :global(.bulk-order-form button){width:100%}}
