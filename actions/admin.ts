@@ -299,3 +299,41 @@ export async function deleteCustomerNote(formData: FormData) {
   revalidatePath(returnPath);
   redirect(returnPath);
 }
+
+
+export async function addCustomerTag(formData: FormData) {
+  const supabase = await requireAdmin();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/auth/login");
+  const customerUserId = String(formData.get("customer_user_id") || "").trim() || null;
+  const customerPhone = String(formData.get("customer_phone") || "").trim() || null;
+  const tag = String(formData.get("tag") || "");
+  const returnPath = String(formData.get("return_path") || "/admin/customers").trim();
+  const allowedTags = ["VIP", "PRIORITY", "FOLLOW_UP", "WHOLESALE"];
+  if ((!customerUserId && !customerPhone) || (customerUserId && customerPhone) ||
+      !allowedTags.includes(tag) || !returnPath.startsWith("/admin/customers/") ||
+      (customerPhone && (customerPhone.length < 6 || customerPhone.length > 40))) {
+    throw new Error("Please choose a valid customer and tag.");
+  }
+  const { error } = await supabase.from("customer_tags").insert({
+    customer_user_id: customerUserId,
+    customer_phone: customerPhone,
+    tag,
+    created_by: user.id
+  });
+  if (error && error.code === "23505") throw new Error("This tag is already assigned to the customer.");
+  if (error) throw new Error(error.message);
+  revalidatePath(returnPath);
+  redirect(returnPath);
+}
+
+export async function deleteCustomerTag(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("id") || "").trim();
+  const returnPath = String(formData.get("return_path") || "/admin/customers").trim();
+  if (!id || !returnPath.startsWith("/admin/customers/")) throw new Error("Invalid customer tag.");
+  const { error } = await supabase.from("customer_tags").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath(returnPath);
+  redirect(returnPath);
+}
