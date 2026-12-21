@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/types";
-import { updateOrderStatus, updatePaymentStatus, createRefund, processRefund } from "@/actions/admin";
+import { updateOrderStatus, updatePaymentStatus, createRefund, processRefund, setRefundOutcome } from "@/actions/admin";
 import PrintInvoiceButton from "./print-invoice-button";
 import CustomerContactActions from "./customer-contact-actions";
 import styles from "./order-detail.module.css";
@@ -16,7 +16,7 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
   if(error||!order) notFound();
   const { data: refunds, error: refundsError } = await supabase
     .from("refunds")
-    .select("id,amount,currency,refund_method,provider_reference,reason,notes,status,created_at,processed_at")
+    .select("id,amount,currency,refund_method,provider_reference,reason,notes,status,created_at,processed_at,failure_reason,failed_at")
     .eq("order_id", id)
     .order("created_at", { ascending: false });
   const { data: statusHistory, error: historyError } = await supabase
@@ -90,12 +90,23 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
           <time>{new Date(refund.created_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</time>
           {refund.provider_reference ? <small>Transaction: {refund.provider_reference}</small> : null}
           {refund.processed_at ? <small>Verified: {new Date(refund.processed_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</small> : null}
-          {refund.notes ? <small>Note: {refund.notes}</small> : null}
-          {refund.status === "pending" ? <form action={processRefund} className={styles.refundProcessForm}>
-            <input type="hidden" name="refund_id" value={refund.id}/><input type="hidden" name="order_id" value={order.id}/>
-            <label>Actual refund transaction reference<input name="provider_reference" required minLength={4} maxLength={128} placeholder="Enter provider reference"/></label>
-            <button className="button button-dark">Verify & process refund</button>
-          </form> : null}
+          {refund.notes ? <small>Note: {refund.notes}</small> : null}\n          {refund.failure_reason ? <small>Failure reason: {refund.failure_reason}</small> : null}\n          {refund.failed_at ? <small>Failed: {new Date(refund.failed_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</small> : null}
+          {refund.status === "pending" ? <>
+            <form action={processRefund} className={styles.refundProcessForm}>
+              <input type="hidden" name="refund_id" value={refund.id}/><input type="hidden" name="order_id" value={order.id}/>
+              <label>Actual refund transaction reference<input name="provider_reference" required minLength={4} maxLength={128} placeholder="Enter provider reference"/></label>
+              <button className="button button-dark">Verify & process refund</button>
+            </form>
+            <form action={setRefundOutcome} className={styles.refundProcessForm}>
+              <input type="hidden" name="refund_id" value={refund.id}/><input type="hidden" name="order_id" value={order.id}/><input type="hidden" name="outcome" value="failed"/>
+              <label>Failure reason (required)<textarea name="failure_reason" required minLength={3} maxLength={1000} rows={2} placeholder="Why did the refund attempt fail?"/></label>
+              <button className="button button-light">Mark refund failed</button>
+            </form>
+            <form action={setRefundOutcome} className={styles.refundProcessForm}>
+              <input type="hidden" name="refund_id" value={refund.id}/><input type="hidden" name="order_id" value={order.id}/><input type="hidden" name="outcome" value="cancelled"/>
+              <button className="button button-light">Cancel pending refund</button>
+            </form>
+          </> : null}
         </li>)}</ol> : <p className={styles.activityNote}>No refund records have been created for this order.</p>}
         {canCreateRefund ? <form action={createRefund} className={styles.refundCreateForm}>
           <input type="hidden" name="order_id" value={order.id}/>
