@@ -249,3 +249,19 @@ export async function deleteHomeBanner(formData: FormData) {
   revalidatePath("/admin/banners");
   redirect("/admin/banners");
 }
+
+
+export async function bulkUpdateOrderStatus(formData: FormData) {
+  const supabase = await requireAdmin();
+  const ids = [...new Set(formData.getAll("ids").map((value) => String(value).trim()).filter(Boolean))];
+  const status = String(formData.get("status") || "");
+  const allowed = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
+  if (!ids.length || ids.length > 500 || !allowed.includes(status)) {
+    throw new Error("Select between 1 and 500 orders and choose a valid status.");
+  }
+  const { data, error } = await supabase.from("orders").update({ status }).in("id", ids).select("id");
+  if (error) throw new Error(error.message);
+  if (!data || data.length !== ids.length) throw new Error("Some orders were not updated. Refresh the list and verify their status.");
+  revalidatePath("/admin/orders");
+  for (const id of ids) revalidatePath(`/admin/orders/${id}`);
+}
