@@ -30,6 +30,12 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
     .select("id,from_status,to_status,changed_at,source")
     .eq("order_id", id)
     .order("changed_at", { ascending: true });
+  const { data: paymentRefundAudit, error: paymentRefundAuditError } = await supabase
+    .from("payment_refund_audit")
+    .select("id,entity_type,entity_id,action,actor_role,old_values,new_values,created_at")
+    .eq("order_id", id)
+    .order("created_at", { ascending: false })
+    .limit(100);
   const { data: itemCostRows, error: itemCostError } = await supabase
     .from("order_item_costs")
     .select("order_item_id,unit_cost")
@@ -166,7 +172,20 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
           <label>Internal note (optional)<textarea name="notes" maxLength={2000} rows={2}/></label>
           <button className="button button-dark">Create pending refund</button>
         </form> : <p className={styles.activityNote}>New refunds can be recorded only while the order has a refundable paid balance.</p>}
-      </section><h2 className="order-status-heading">Fulfilment status</h2><form action={updateOrderStatus} className="order-detail-status-form"><input type="hidden" name="id" value={order.id}/><select name="status" defaultValue={order.status}>{statuses.map(s=><option key={s} value={s}>{s}</option>)}</select><button className="button button-dark">Update status</button></form>
+      </section>
+      <section className={styles.refundPanel} aria-label="Payment and refund audit trail">
+        <div className={styles.refundHeader}><div><span>IMMUTABLE DATABASE HISTORY</span><h2>Payment & refund audit trail</h2></div><small>{paymentRefundAudit?.length ?? 0} event(s)</small></div>
+        {paymentRefundAuditError ? <p className={styles.activityNote}>Audit history could not be loaded. Check that the payment/refund audit migration is applied and Admin read access is available.</p> : paymentRefundAudit?.length ? <ol className={styles.refundList}>{paymentRefundAudit.map((event) => <li key={event.id}>
+          <div className={styles.refundRecordTop}><b>{event.entity_type === "payment" ? "Payment" : "Refund"} · {event.action.toLowerCase()}</b><span className={styles.refundPending}>{event.actor_role || "system / service"}</span></div>
+          <time>{new Date(event.created_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</time>
+          <details><summary>View recorded change</summary>
+            {event.old_values ? <><small>Before</small><pre>{JSON.stringify(event.old_values,null,2)}</pre></> : null}
+            {event.new_values ? <><small>After</small><pre>{JSON.stringify(event.new_values,null,2)}</pre></> : null}
+          </details>
+        </li>)}</ol> : <p className={styles.activityNote}>No payment or refund changes have been recorded for this order yet. New ledger changes are captured automatically.</p>}
+        {paymentRefundAudit?.length === 100 ? <p className={styles.activityNote}>Showing the latest 100 audit events for this order.</p> : null}
+      </section>
+      <h2 className="order-status-heading">Fulfilment status</h2><form action={updateOrderStatus} className="order-detail-status-form"><input type="hidden" name="id" value={order.id}/><select name="status" defaultValue={order.status}>{statuses.map(s=><option key={s} value={s}>{s}</option>)}</select><button className="button button-dark">Update status</button></form>
       </aside>
     </div>
   </div>;
