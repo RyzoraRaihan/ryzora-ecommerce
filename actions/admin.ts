@@ -265,3 +265,37 @@ export async function bulkUpdateOrderStatus(formData: FormData) {
   revalidatePath("/admin/orders");
   for (const id of ids) revalidatePath(`/admin/orders/${id}`);
 }
+
+
+export async function addCustomerNote(formData: FormData) {
+  const supabase = await requireAdmin();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/auth/login");
+  const customerUserId = String(formData.get("customer_user_id") || "").trim() || null;
+  const customerPhone = String(formData.get("customer_phone") || "").trim() || null;
+  const note = String(formData.get("note") || "").trim();
+  const returnPath = String(formData.get("return_path") || "/admin/customers").trim();
+  if ((!customerUserId && !customerPhone) || (customerUserId && customerPhone) || note.length < 1 || note.length > 2000 || !returnPath.startsWith("/admin/customers/")) {
+    throw new Error("Please provide a valid customer and a note between 1 and 2,000 characters.");
+  }
+  const { error } = await supabase.from("customer_notes").insert({
+    customer_user_id: customerUserId,
+    customer_phone: customerPhone,
+    note,
+    created_by: user.id
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath(returnPath);
+  redirect(returnPath);
+}
+
+export async function deleteCustomerNote(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("id") || "").trim();
+  const returnPath = String(formData.get("return_path") || "/admin/customers").trim();
+  if (!id || !returnPath.startsWith("/admin/customers/")) throw new Error("Invalid customer note.");
+  const { error } = await supabase.from("customer_notes").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath(returnPath);
+  redirect(returnPath);
+}
