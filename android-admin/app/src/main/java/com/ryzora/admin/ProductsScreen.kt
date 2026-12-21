@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -126,9 +129,7 @@ private fun ProductEditorDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (product == null) "Add product" else "Edit product") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.foundation.rememberScrollState()
-                androidx.compose.foundation.verticalScroll(androidx.compose.foundation.rememberScrollState())
+            Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it; if (product == null) slug = it.lowercase().trim().replace(Regex("[^a-z0-9]+"), "-").trim('-') }, label = { Text("Product name") }, singleLine = true)
                 OutlinedTextField(slug, { slug = it.lowercase() }, label = { Text("URL slug") }, singleLine = true)
                 OutlinedTextField(sku, { sku = it }, label = { Text("SKU (optional)") }, singleLine = true)
