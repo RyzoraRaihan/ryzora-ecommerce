@@ -15,7 +15,7 @@ data class AdminSession(val accessToken: String, val refreshToken: String, val u
 data class DashboardData(val productCount: Int = 0, val orderCount: Int = 0, val customerCount: Int = 0, val lowStockCount: Int = 0, val recentOrders: List<RecentOrder> = emptyList())
 data class RecentOrder(val number: String, val status: String, val total: String)
 
-data class AdminCategory(val id: String, val name: String)
+data class AdminCategory(val id: String, val name: String, val slug: String = "", val description: String = "", val sortOrder: Int = 0, val active: Boolean = true)
 data class AdminProduct(val id: String, val name: String, val slug: String, val sku: String, val price: Double, val compareAtPrice: Double?, val stock: Int, val categoryId: String?, val shortDescription: String, val description: String, val active: Boolean, val featured: Boolean)
 
 data class AdminOrder(
@@ -93,6 +93,28 @@ class AdminRepository {
     suspend fun loadCategories(session: AdminSession): List<AdminCategory> = withContext(Dispatchers.IO) {
         val rows = JSONArray(execute(request("/rest/v1/categories?select=id,name&order=sort_order.asc", session.accessToken)))
         (0 until rows.length()).map { i -> rows.getJSONObject(i).let { AdminCategory(it.optString("id"), it.optString("name")) } }
+    }
+
+    suspend fun saveCategory(session: AdminSession, category: AdminCategory) = withContext(Dispatchers.IO) {
+        require(category.name.isNotBlank() && category.name.length <= 80) { "Enter a category name (up to 80 characters)." }
+        require(category.slug.matches(Regex("[a-z0-9]+(?:-[a-z0-9]+)*"))) { "Enter a valid URL slug." }
+        require(category.sortOrder >= 0) { "Display order cannot be negative." }
+        val payload = JSONObject().put("name", category.name.trim()).put("slug", category.slug)
+            .put("description", category.description.ifBlank { JSONObject.NULL })
+            .put("sort_order", category.sortOrder).put("is_active", category.active)
+        val url = if (category.id.isBlank()) "$baseUrl/rest/v1/categories" else "$baseUrl/rest/v1/categories?id=eq.${category.id}"
+        val builder = Request.Builder().url(url).header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
+            .header("Content-Type", "application/json").header("Prefer", "return=representation")
+        val req = if (category.id.isBlank()) builder.post(payload.toString().toRequestBody(jsonType)).build()
+                  else builder.patch(payload.toString().toRequestBody(jsonType)).build()
+        if (JSONArray(execute(req)).length() == 0) throw IOException("Category was not saved. Check admin permissions.")
+    }
+
+    suspend fun deleteCategory(session: AdminSession, categoryId: String) = withContext(Dispatchers.IO) {
+        val req = Request.Builder().url("$baseUrl/rest/v1/categories?id=eq.$categoryId")
+            .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
+            .header("Prefer", "return=representation").delete().build()
+        if (JSONArray(execute(req)).length() == 0) throw IOException("Category was not deleted. It may still be assigned to products.")
     }
 
     suspend fun loadProducts(session: AdminSession): List<AdminProduct> = withContext(Dispatchers.IO) {
