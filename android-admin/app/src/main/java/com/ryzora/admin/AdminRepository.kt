@@ -25,6 +25,7 @@ data class SalesStatusCount(val status: String, val count: Int)
 data class SalesReport(val todayRevenue: Double = 0.0, val todayOrders: Int = 0, val sevenDayRevenue: Double = 0.0, val sevenDayOrders: Int = 0, val averageOrderValue: Double = 0.0, val daily: List<DailySales> = emptyList(), val statuses: List<SalesStatusCount> = emptyList())
 data class FinancialSecurityEvent(val id: String, val eventType: String, val orderId: String, val refundId: String?, val actorId: String, val errorCode: String?, val createdAt: String, val severity: String, val acknowledgedAt: String?, val reviewStatus: String?, val reviewNote: String?)
 data class FinancialSecurityData(val events: List<FinancialSecurityEvent> = emptyList(), val notificationCount: Int = 0, val pendingRefundsOver24h: Int = 0, val failedRefunds7d: Int = 0, val auditEvents7d: Int = 0)
+data class AdminStoreSettings(val insideDhakaFee: Double = 100.0, val outsideDhakaFee: Double = 130.0, val storePhone: String = "", val storeAddress: String = "")
 
 data class AdminCategory(val id: String, val name: String, val slug: String = "", val description: String = "", val sortOrder: Int = 0, val active: Boolean = true)
 data class AdminProduct(val id: String, val name: String, val slug: String, val sku: String, val price: Double, val compareAtPrice: Double?, val stock: Int, val categoryId: String?, val shortDescription: String, val description: String, val active: Boolean, val featured: Boolean)
@@ -117,6 +118,20 @@ class AdminRepository {
         DashboardData(products, orders, customers, lowStock, recent)
     }
 
+    suspend fun loadStoreSettings(session: AdminSession): AdminStoreSettings = withContext(Dispatchers.IO) {
+        val rows = JSONArray(execute(request("/rest/v1/store_settings?select=inside_dhaka_delivery_fee,outside_dhaka_delivery_fee,store_phone,store_address&id=eq.1&limit=1", session.accessToken)))
+        if (rows.length() == 0) throw IOException("Store settings record was not found.")
+        val row = rows.getJSONObject(0)
+        AdminStoreSettings(row.optDouble("inside_dhaka_delivery_fee", 100.0), row.optDouble("outside_dhaka_delivery_fee", 130.0), row.optString("store_phone"), row.optString("store_address"))
+    }
+
+    suspend fun saveStoreSettings(session: AdminSession, settings: AdminStoreSettings) = withContext(Dispatchers.IO) {
+        require(settings.insideDhakaFee.isFinite() && settings.insideDhakaFee >= 0 && settings.outsideDhakaFee.isFinite() && settings.outsideDhakaFee >= 0) { "Delivery fees must be zero or higher." }
+        require(settings.storePhone.length <= 40 && settings.storeAddress.length <= 300) { "Invoice contact details exceed the allowed length." }
+        val body = JSONObject().put("inside_dhaka_delivery_fee", settings.insideDhakaFee).put("outside_dhaka_delivery_fee", settings.outsideDhakaFee).put("store_phone", settings.storePhone.trim()).put("store_address", settings.storeAddress.trim()).put("updated_at", java.time.Instant.now().toString()).put("updated_by", session.userId).toString().toRequestBody(jsonType)
+        val patch = Request.Builder().url("$baseUrl/rest/v1/store_settings?id=eq.1").header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}").header("Content-Type", "application/json").header("Prefer", "return=representation").patch(body).build()
+        if (JSONArray(execute(patch)).length() == 0) throw IOException("Settings were not saved. Check administrator permissions and refresh.")
+    }
     suspend fun loadFinancialSecurity(session: AdminSession): FinancialSecurityData = withContext(Dispatchers.IO) {
         val since = java.time.Instant.now().minusSeconds(7 * 86400L).toString()
         val events = JSONArray(execute(request("/rest/v1/financial_security_events?select=id,event_type,order_id,refund_id,actor_id,error_code,created_at&order=created_at.desc&limit=100", session.accessToken)))
