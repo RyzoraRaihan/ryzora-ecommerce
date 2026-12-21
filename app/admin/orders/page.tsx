@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/types";
 import { updateOrderStatus } from "@/actions/admin";
 import styles from "./orders.module.css";
+import ExportOrdersButton from "./export-orders-button";
 
 const statuses = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
 type Search = { q?: string; status?: string; payment?: string };
@@ -34,6 +35,7 @@ export default async function OrdersAdmin({ searchParams }: { searchParams: Prom
         <div><p className="eyebrow">FULFILMENT</p><h1>Orders</h1><p>Search customers and order numbers, filter by fulfilment status, and update orders.</p></div>
       </div>
       <div className={styles.orderStats}><div><span>Orders in results</span><b>{orderRows.length}</b></div><div><span>Pending fulfilment</span><b>{pendingCount}</b></div><div><span>Paid orders</span><b>{paidCount}</b></div><div><span>Unpaid / pending</span><b>{unpaidCount}</b></div><div><span>Order value in results</span><b>{money(totalValue)}</b></div></div>
+      <div className={styles.exportBar}><div><b>Order data export</b><span>Download the currently filtered results ({orderRows.length} orders) as a spreadsheet-ready CSV.</span></div><ExportOrdersButton orders={orderRows.map(o=>{const a=o.shipping_address as {recipient_name?:string;phone?:string}|null;return {order_number:o.order_number,placed_at:new Date(o.placed_at).toLocaleString("en-BD"),recipient:a?.recipient_name||"Customer",phone:a?.phone||"",payment_method:o.payment_method||"",payment_status:o.payment_status||"",total_amount:Number(o.total_amount||0),status:o.status};})}/></div>
       <div className={"admin-panel "+styles.orderFilters}>
         <form method="get" className={styles.filterForm}>
           <label>Search orders<input name="q" defaultValue={params.q ?? ""} placeholder="Order number, customer or phone" /></label>
