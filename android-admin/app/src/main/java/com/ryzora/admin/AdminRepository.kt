@@ -30,6 +30,8 @@ data class AdminOrder(
     val placedAt: String
 )
 
+data class AdminBanner(val id: String, val title: String, val subtitle: String, val imageUrl: String, val linkUrl: String, val sortOrder: Int, val active: Boolean)
+
 class AdminRepository {
     private val baseUrl = BuildConfig.SUPABASE_URL.trimEnd('/')
     private val apiKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
@@ -115,6 +117,38 @@ class AdminRepository {
             .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
             .header("Prefer", "return=representation").delete().build()
         if (JSONArray(execute(req)).length() == 0) throw IOException("Category was not deleted. It may still be assigned to products.")
+    }
+
+    suspend fun loadBanners(session: AdminSession): List<AdminBanner> = withContext(Dispatchers.IO) {
+        val rows = JSONArray(execute(request("/rest/v1/home_banners?select=id,title,subtitle,image_url,link_url,sort_order,is_active&order=sort_order.asc&limit=5", session.accessToken)))
+        (0 until rows.length()).map { i -> rows.getJSONObject(i).let { AdminBanner(it.optString("id"), it.optString("title"), it.optString("subtitle"), it.optString("image_url"), it.optString("link_url"), it.optInt("sort_order"), it.optBoolean("is_active", true)) } }
+    }
+
+    suspend fun saveBanner(session: AdminSession, banner: AdminBanner) = withContext(Dispatchers.IO) {
+        require(banner.title.isNotBlank() && banner.title.length <= 100) { "Enter a banner title (up to 100 characters)." }
+        require(banner.subtitle.length <= 160) { "Subtitle must be 160 characters or less." }
+        require(banner.sortOrder in 0..4) { "Position must be between 1 and 5." }
+        require(banner.imageUrl.startsWith("https://")) { "Enter a valid HTTPS image URL." }
+        require(banner.linkUrl.isBlank() || banner.linkUrl.startsWith("/") || banner.linkUrl.startsWith("https://")) { "Link must be a site path or HTTPS URL." }
+        val payload = JSONObject().put("title", banner.title.trim())
+            .put("subtitle", if (banner.subtitle.isBlank()) JSONObject.NULL else banner.subtitle.trim())
+            .put("image_url", banner.imageUrl.trim())
+            .put("link_url", if (banner.linkUrl.isBlank()) JSONObject.NULL else banner.linkUrl.trim())
+            .put("sort_order", banner.sortOrder).put("is_active", banner.active)
+            .put("updated_at", java.time.Instant.now().toString())
+        val url = if (banner.id.isBlank()) "$baseUrl/rest/v1/home_banners" else "$baseUrl/rest/v1/home_banners?id=eq.${banner.id}"
+        val builder = Request.Builder().url(url).header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
+            .header("Content-Type", "application/json").header("Prefer", "return=representation")
+        val req = if (banner.id.isBlank()) builder.post(payload.toString().toRequestBody(jsonType)).build()
+                  else builder.patch(payload.toString().toRequestBody(jsonType)).build()
+        if (JSONArray(execute(req)).length() == 0) throw IOException("Banner was not saved. Check admin permissions.")
+    }
+
+    suspend fun deleteBanner(session: AdminSession, bannerId: String) = withContext(Dispatchers.IO) {
+        val req = Request.Builder().url("$baseUrl/rest/v1/home_banners?id=eq.$bannerId")
+            .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
+            .header("Prefer", "return=representation").delete().build()
+        if (JSONArray(execute(req)).length() == 0) throw IOException("Banner was not deleted.")
     }
 
     suspend fun loadProducts(session: AdminSession): List<AdminProduct> = withContext(Dispatchers.IO) {
