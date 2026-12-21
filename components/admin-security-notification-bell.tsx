@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type NotificationRow = {
@@ -20,6 +20,7 @@ export default function AdminSecurityNotificationBell({
   const [count, setCount] = useState(initialCount);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [realtimeConnected, setRealtimeConnected] = useState(false);
+  const audioContextRef = useRef<AudioContext | null>(null);
 
   useEffect(() => setCount(initialCount), [initialCount]);
 
@@ -40,9 +41,8 @@ export default function AdminSecurityNotificationBell({
 
           if (notification.severity === "high" && soundEnabled) {
             try {
-              const AudioContextClass = window.AudioContext;
-              if (!AudioContextClass) return;
-              const context = new AudioContextClass();
+              const context = audioContextRef.current;
+              if (!context || context.state !== "running") return;
               const oscillator = context.createOscillator();
               const gain = context.createGain();
               oscillator.type = "sine";
@@ -55,9 +55,8 @@ export default function AdminSecurityNotificationBell({
               gain.connect(context.destination);
               oscillator.start();
               oscillator.stop(context.currentTime + 0.36);
-              oscillator.onended = () => void context.close();
             } catch {
-              // Browser audio may be unavailable or blocked; notifications still arrive.
+              // Browser audio may be unavailable; notifications still arrive.
             }
           }
         }
@@ -94,7 +93,7 @@ export default function AdminSecurityNotificationBell({
       <button
         type="button"
         className={soundEnabled ? "admin-alert-sound is-enabled" : "admin-alert-sound"}
-        onClick={() => setSoundEnabled((enabled) => !enabled)}
+        onClick={() => void toggleSound()}
         aria-pressed={soundEnabled}
         title={soundEnabled ? "Mute critical alert sound" : "Enable critical alert sound"}
         aria-label={soundEnabled ? "Mute critical alert sound" : "Enable critical alert sound"}
