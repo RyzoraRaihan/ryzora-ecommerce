@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { bulkAddCustomerTag } from "@/actions/admin";
 import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/types";
 import styles from "./customers.module.css";
@@ -141,12 +142,17 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
             </form>
             <p className={styles.filterResultCount}>Showing <b>{filteredCustomers.length}</b> of {customerRows.length} customers</p>
           </section>
+          <form id="bulk-customer-tags" action={bulkAddCustomerTag} className={"admin-panel "+styles.bulkTagPanel}>
+            <div><p className="eyebrow">BULK CUSTOMER ACTION</p><h2>Assign a tag to selected customers</h2><p>Select customers from the list below, then apply one tag. Maximum 100 per action.</p></div>
+            <div className={styles.bulkTagControls}><label htmlFor="bulk-customer-tag">Tag to assign</label><select id="bulk-customer-tag" name="tag" defaultValue="PRIORITY"><option value="VIP">VIP</option><option value="PRIORITY">Priority</option><option value="FOLLOW_UP">Follow-up</option><option value="WHOLESALE">Wholesale</option></select><button className="button button-dark" type="submit">Apply to selected</button></div>
+          </form>
           <div className={"admin-panel table-wrap "+styles.customerTable}>
             <table>
-              <thead><tr><th>Customer</th><th>Phone</th><th>Type</th><th>Tags</th><th>First seen</th><th>Orders</th><th>Total order value</th><th>Latest order</th><th>Profile</th></tr></thead>
+              <thead><tr><th>Select</th><th>Customer</th><th>Phone</th><th>Type</th><th>Tags</th><th>First seen</th><th>Orders</th><th>Total order value</th><th>Latest order</th><th>Profile</th></tr></thead>
               <tbody>
                 {filteredCustomers.map((customer) => (
                   <tr key={customer.id}>
+                    <td><input className={styles.customerSelect} type="checkbox" name="customer_keys" form="bulk-customer-tags" value={customer.kind === "Registered" ? `user|${customer.id}` : `phone|${customer.phone}`} disabled={customer.kind === "Guest" && !customer.phone} aria-label={`Select ${customer.name} for bulk tagging`} /></td>
                     <td><div className={styles.customerIdentity}><span>{(customer.name.trim()[0] || "R").toUpperCase()}</span><b>{customer.name}</b></div></td>
                     <td>{customer.phone ? <a className={styles.customerPhone} href={`tel:${customer.phone}`}>{customer.phone}</a> : "—"}</td>
                     <td><span className="status">{customer.kind}</span></td>
