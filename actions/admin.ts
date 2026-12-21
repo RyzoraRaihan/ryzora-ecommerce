@@ -308,6 +308,7 @@ export async function updatePaymentStatus(formData: FormData) {
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) throw new Error("Payment status changed before it could be updated. Refresh and verify the current status.");
+  revalidatePath("/admin");
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${id}`);
 }
