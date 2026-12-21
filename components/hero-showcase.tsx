@@ -8,11 +8,12 @@ type Banner = { id: string; title: string; subtitle: string | null; image_url: s
 
 export function HeroShowcase({ banners }: { banners: Banner[] }) {
   const [active, setActive] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   useEffect(() => {
-    if (banners.length < 2) return;
+    if (banners.length < 2 || isPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => setActive((value) => (value + 1) % banners.length), 5000);
     return () => window.clearInterval(timer);
-  }, [banners.length]);
+  }, [banners.length, isPaused]);
   if (!banners.length) return null;
   const current = banners[active];
   const promos = banners.filter((_, index) => index !== active).slice(0, 2);
@@ -24,7 +25,7 @@ export function HeroShowcase({ banners }: { banners: Banner[] }) {
         <span className="showcase-copy"><small>RYZORA FEATURED</small><strong>{current.title}</strong>{current.subtitle && <span>{current.subtitle}</span>}<b>EXPLORE NOW ↗</b></span>
       </Link>
       {banners.length > 1 && <div className="showcase-dots">{banners.map((banner, index) => <button key={banner.id} aria-label={`Show banner ${index + 1}`} aria-current={active === index} onClick={() => setActive(index)} />)}</div>}
-      {banners.length > 1 && <div className="showcase-arrows"><button aria-label="Previous banner" onClick={() => setActive((active - 1 + banners.length) % banners.length)}>‹</button><button aria-label="Next banner" onClick={() => setActive((active + 1) % banners.length)}>›</button></div>}
+      {banners.length > 1 && <div className="showcase-arrows"><button aria-label={isPaused ? "Play automatic banner rotation" : "Pause automatic banner rotation"} onClick={() => setIsPaused((paused) => !paused)}>{isPaused ? "▶" : "Ⅱ"}</button><button aria-label="Previous banner" onClick={() => setActive((active - 1 + banners.length) % banners.length)}>‹</button><button aria-label="Next banner" onClick={() => setActive((active + 1) % banners.length)}>›</button></div>}
     </div>
     <div className="showcase-promos">{promos.map((banner) => <Link href={banner.link_url || "#featured"} key={banner.id} className="showcase-promo"><Image src={banner.image_url} alt={banner.title} fill sizes="(max-width: 768px) 50vw, 28vw" quality={72} loading="lazy" /><span>{banner.title} ↗</span></Link>)}</div>
   </section>;
