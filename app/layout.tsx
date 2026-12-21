@@ -4,7 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/header";
 import { MetaPixel } from "@/components/meta-pixel";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ryzorabd.com";
+const siteUrl = "https://ryzorabd.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
