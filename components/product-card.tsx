@@ -3,10 +3,12 @@ import { money } from "@/lib/types";
 import Link from "next/link";
 
 export function ProductCard({ product }: { product: Product }) {
-  const image = product.product_images?.find(x => x.is_primary)?.image_url ?? product.product_images?.[0]?.image_url;
+  const primaryImage = product.product_images?.find(x => x.is_primary) ?? product.product_images?.[0];
+  const image = primaryImage?.image_url;
+  const imageAlt = primaryImage?.alt_text?.trim() || `${product.name} product image - RYZORA Bangladesh`;
   return <article className="product-card">
     <Link href={`/product/${product.slug}`} className="product-image">
-      {image ? <img src={image} alt={product.name} /> : <div className="image-placeholder">R</div>}
+      {image ? <img src={image} alt={imageAlt} /> : <div className="image-placeholder">R</div>}
       {product.compare_at_price !== null && product.compare_at_price > product.price ? <span className="tag sale-tag">Flash Sale</span> : product.is_featured && <span className="tag">Featured</span>}
     </Link>
     <div className="product-info"><p className="eyebrow">{product.sku ?? "RYZORA SELECT"}</p><Link href={`/product/${product.slug}`}><h3>{product.name}</h3></Link>
