@@ -139,8 +139,8 @@ export default async function AdminHome() {
             <div className="stat-card"><span>Pending fulfilment</span><b>{pendingOrders}</b><small><Link href="/admin/orders">Review queue ↗</Link></small></div>
             <div className="stat-card"><span>Low stock</span><b>{lowStock}</b><small><Link href="/admin/inventory">Stock at 1–5 units ↗</Link></small></div>
             <div className="stat-card"><span>Out of stock</span><b>{outOfStock}</b><small><Link href="/admin/inventory">Review inventory ↗</Link></small></div>
-            <div className="stat-card"><span>Pending refunds</span><b>{pendingRefunds.length}</b><small><Link href="/admin/orders">Review orders ↗</Link></small></div>
-            <div className="stat-card"><span>Failed refunds</span><b>{failedRefunds.length}</b><small>Requires admin follow-up</small></div>
+            <div className="stat-card"><span>Pending refunds</span><b>{pendingRefunds.length}</b><small><Link href="/admin/refunds">Review refunds ↗</Link></small></div>
+            <div className="stat-card"><span>Failed refunds</span><b>{failedRefunds.length}</b><small><Link href="/admin/refunds?status=failed">Review failures ↗</Link></small></div>
             <div className="stat-card"><span>Total refunded</span><b>{money(processedRefundTotal)}</b><small>{processedRefunds.length} successfully processed refunds · all time</small></div>
           </div>
 
