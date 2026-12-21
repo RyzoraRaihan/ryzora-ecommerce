@@ -15,31 +15,52 @@ type OrderRow = { id: string; order_number: string; currency: string; total_amou
 type SecurityEvent = { id: string; event_type: string; order_id: string; refund_id: string | null; actor_id: string; error_code: string | null; created_at: string };
 type EventReview = { event_id: string; status: "reviewed" | "ignored"; review_note: string; reviewed_by: string; reviewed_at: string };
 
-export default async function FinancialSecurityPage() {
-  const supabase = await createClient();
+export default async function FinancialSecurityPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
+  const params = await searchParams;
+  const validDate = (value?: string) => {
+    if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return "";
+    const parsed = new Date(`${value}T00:00:00.000Z`);
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value ? value : "";
+  };
+  const validFrom = validDate(params.from);
+  const validTo = validDate(params.to);
+  const fromDate = validFrom ? new Date(`${validFrom}T00:00:00.000Z`) : new Date(Date.now() - 7 * 86400000);
+  const toDate = validTo ? new Date(`${validTo}T23:59:59.999Z`) : new Date();
+  const fromIso = fromDate.toISOString();
+  const toIso = toDate.toISOString();
   const now = Date.now();
+  const supabase = await createClient();
   const [auditResult, refundsResult, paymentsResult, securityEventsResult] = await Promise.all([
     supabase.from("payment_refund_audit")
       .select("id,entity_type,entity_id,order_id,action,actor_id,actor_role,old_values,new_values,created_at")
-      .gte("created_at", new Date(now - 7 * 86400000).toISOString())
+      .gte("created_at", fromIso).lte("created_at", toIso)
       .order("created_at", { ascending: false }).limit(500),
     supabase.from("refunds")
       .select("id,order_id,amount,currency,status,created_at")
       .in("status", ["pending", "failed", "processed"])
+      .gte("created_at", fromIso).lte("created_at", toIso)
       .order("created_at", { ascending: false }).limit(500),
     supabase.from("payments")
       .select("id,order_id,amount,currency,status,provider,created_at")
-      .eq("status", "successful").gte("created_at", fromIso).lte("created_at", toIso).order("created_at", { ascending: false }).limit(500),
+      .eq("status", "successful").gte("created_at", fromIso).lte("created_at", toIso)
+      .order("created_at", { ascending: false }).limit(500),
     supabase.from("financial_security_events")
       .select("id,event_type,order_id,refund_id,actor_id,error_code,created_at")
-      .gte("created_at", new Date(now - 7 * 86400000).toISOString())
+      .gte("created_at", fromIso).lte("created_at", toIso)
       .order("created_at", { ascending: false }).limit(500),
   ]);
-  const loadError = auditResult.error || refundsResult.error || paymentsResult.error || securityEventsResult.error || reviewsResult.error;
   const audit = (auditResult.data ?? []) as AuditEvent[];
   const refunds = (refundsResult.data ?? []) as RefundRow[];
-  const payments = (paymentsResult.data ?? []) as PaymentRow[];\n  const securityEvents = (securityEventsResult.data ?? []) as SecurityEvent[];
-  const reviewsResult = securityEvents.length ? await supabase.from("financial_security_event_reviews").select("event_id,status,review_note,reviewed_by,reviewed_at").in("event_id", securityEvents.map((event) => event.id)) : { data: [], error: null };\n  const eventReviews = (reviewsResult.data ?? []) as EventReview[];\n  const reviewByEvent = new Map(eventReviews.map((review) => [review.event_id, review]));\n  const orderIds = [...new Set([...refunds.map((r) => r.order_id), ...payments.map((p) => p.order_id), ...audit.map((e) => e.order_id), ...securityEvents.map((e) => e.order_id)])];
+  const payments = (paymentsResult.data ?? []) as PaymentRow[];
+  const securityEvents = (securityEventsResult.data ?? []) as SecurityEvent[];
+  const reviewsResult = securityEvents.length
+    ? await supabase.from("financial_security_event_reviews")
+        .select("event_id,status,review_note,reviewed_by,reviewed_at")
+        .in("event_id", securityEvents.map((event) => event.id))
+    : { data: [], error: null };
+  const eventReviews = (reviewsResult.data ?? []) as EventReview[];
+  const reviewByEvent = new Map(eventReviews.map((review) => [review.event_id, review]));
+  const loadError = auditResult.error || refundsResult.error || paymentsResult.error || securityEventsResult.error || reviewsResult.error;
   const orderBatches = await Promise.all(Array.from({ length: Math.ceil(orderIds.length / 100) }, (_, i) =>
     supabase.from("orders").select("id,order_number,currency,total_amount,status,payment_status")
       .in("id", orderIds.slice(i * 100, (i + 1) * 100))
@@ -82,19 +103,22 @@ export default async function FinancialSecurityPage() {
   const repeatedFailureActors = [...actorFailureCounts.entries()].filter(([, count]) => count >= 3);
   const findings = agedPending.length + failed.length + paymentMismatch.length + refundMismatch.length + highActivityActors.length + frequentChanges.length + repeatedFailureActors.length;
   const dataLimited = audit.length === 500 || refunds.length === 500 || payments.length === 500 || securityEvents.length === 500;
-  const displayTime = (value: string) => new Date(value).toLocaleString("en-BD", { dateStyle: "medium", timeStyle: "short" });\n  const severityFor = (event: SecurityEvent) => event.event_type === "payment_verification_failed" || event.event_type === "refund_processing_failed" ? "HIGH" : "MEDIUM";
+  const displayTime = (value: string) => new Date(value).toLocaleString("en-BD", { dateStyle: "medium", timeStyle: "short" });
+  const severityFor = (event: SecurityEvent) => event.event_type === "payment_verification_failed" || event.event_type === "refund_processing_failed" ? "HIGH" : "MEDIUM";
 
   return <div className={styles.page}>
     <div className="admin-heading"><div><p className="eyebrow">RYZORA CONTROL CENTRE</p><h1>Financial security</h1><p>Read-only monitoring for payment and refund integrity.</p></div><Link className="button button-light" href="/admin">Back to dashboard</Link></div>
     {loadError || orderError ? <div className="admin-panel" role="alert"><p className="empty-state">Security monitoring data could not be fully loaded. No partial result is presented as complete. Check Admin database permissions and refresh.</p></div> : <>
-      <form className={styles.dateFilter} method="get"><label>From <input type="date" name="from" defaultValue={validFrom || fromDate.toISOString().slice(0,10)} /></label><label>To <input type="date" name="to" defaultValue={validTo || toDate.toISOString().slice(0,10)} /></label><button type="submit">Apply date range</button><Link href="/admin/financial-security">Reset · 7 days</Link></form>\n      <div className={styles.statusBanner}><span className={findings ? styles.warningDot : styles.okDot}/><div><b>{findings ? `${findings} monitoring signal(s) need review` : "No current monitoring signals"}</b><small>Rules inspect recorded ledger data only. They do not detect failed database requests that were never logged.</small></div></div>
+      <form className={styles.dateFilter} method="get"><label>From <input type="date" name="from" defaultValue={validFrom || fromDate.toISOString().slice(0,10)} /></label><label>To <input type="date" name="to" defaultValue={validTo || toDate.toISOString().slice(0,10)} /></label><button type="submit">Apply date range</button><Link href="/admin/financial-security">Reset · 7 days</Link></form>
+      <div className={styles.statusBanner}><span className={findings ? styles.warningDot : styles.okDot}/><div><b>{findings ? `${findings} monitoring signal(s) need review` : "No current monitoring signals"}</b><small>Rules inspect recorded ledger data only. They do not detect failed database requests that were never logged.</small></div></div>
       <div className={styles.metrics}>
         <div><span>Audit events · 7 days</span><b>{audit.length}</b></div>
         <div><span>Pending refunds · 24h+</span><b>{agedPending.length}</b></div>
         <div><span>Failed refunds · 7 days</span><b>{failed.length}</b></div>
         <div><span>Payment amount/currency flags</span><b>{paymentMismatch.length}</b></div>
         <div><span>Processed refund currency flags</span><b>{refundMismatch.length}</b></div>
-        <div><span>High-activity actors · 15 min</span><b>{highActivityActors.length}</b></div>\n        <div><span>Failed admin attempts · 7 days</span><b>{recentSecurityEvents.length}</b></div>
+        <div><span>High-activity actors · 15 min</span><b>{highActivityActors.length}</b></div>
+        <div><span>Failed admin attempts · 7 days</span><b>{recentSecurityEvents.length}</b></div>
       </div>
       {dataLimited ? <p className={styles.note}>A query reached its 500-record display limit. Counts may be incomplete; review the underlying ledgers before treating this page as a full-period report.</p> : null}
       <section className="admin-panel">
