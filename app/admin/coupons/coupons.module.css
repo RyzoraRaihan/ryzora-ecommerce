@@ -18,3 +18,43 @@
 .couponsPage :global(.coupon-create),.couponsPage :global(.coupon-list){border:1px solid #303035!important;border-radius:12px!important;background:linear-gradient(145deg,#19191c,#121214)!important}
 @media(max-width:850px){.campaignOverview{grid-template-columns:repeat(2,minmax(0,1fr))}.campaignRankList{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.campaignOverview{gap:8px}.campaignMetric{min-height:96px;padding:12px}.topCampaigns{padding:14px}.topCampaigns :global(.panel-head){align-items:flex-start;flex-direction:column}.campaignRankList{gap:7px}.campaignRank{padding:10px;gap:6px}}
+
+
+/* Coupon editor and redemption table refinement */
+.couponsPage :global(.coupon-create),.couponsPage :global(.coupon-list){
+  padding:22px;border:1px solid #34343a!important;border-radius:12px!important;
+  background:linear-gradient(145deg,#1b1b1e,#131315)!important;
+}
+.couponsPage :global(.coupon-create h2),.couponsPage :global(.coupon-list .panel-head h2){color:#f1efed}
+.couponsPage :global(.coupon-form){gap:15px}
+.couponsPage :global(.coupon-form label){color:#d3d1ce;font-size:11px;font-weight:700}
+.couponsPage :global(.coupon-form input:not([type=checkbox]),.coupon-form select){
+  box-sizing:border-box;min-height:42px;padding:10px 12px;border:1px solid #3b3b42;border-radius:8px;
+  background:#151517;color:#f4f2ef;outline:none;
+}
+.couponsPage :global(.coupon-form input::placeholder){color:#77777f}
+.couponsPage :global(.coupon-form input:focus-visible,.coupon-form select:focus-visible){
+  outline:2px solid #d58a5c;outline-offset:2px;border-color:#b66d43;
+}
+.couponsPage :global(.coupon-form .coupon-check){align-self:center;min-height:42px;padding:0;color:#e8e5e0}
+.couponsPage :global(.coupon-form .coupon-check input){width:16px;height:16px;accent-color:#d9824d}
+.couponsPage :global(.coupon-form button){min-height:42px}
+.couponsPage :global(.coupon-list .panel-head){gap:12px}
+.couponsPage :global(.coupon-list .panel-head>span){color:#a5a5ac;font-size:10px}
+.couponsPage :global(.coupon-list .table-wrap){overflow-x:auto;border:1px solid #303035;border-radius:9px}
+.couponsPage :global(.coupon-list table){width:100%;min-width:690px;border-collapse:separate;border-spacing:0}
+.couponsPage :global(.coupon-list thead th){background:#1b1b1e;color:#aaaab1;font-size:9px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.couponsPage :global(.coupon-list tbody td){border-top:1px solid #2c2c31;color:#dedbd7;font-size:11px;vertical-align:middle}
+.couponsPage :global(.coupon-list tbody tr:hover){background:#1b1a19}
+.couponsPage :global(.coupon-list tbody td>b){color:#f1b18a;font:800 12px Manrope,sans-serif;letter-spacing:.4px}
+.couponsPage :global(.coupon-list small){color:#9999a1;line-height:1.5}
+.couponsPage :global(.coupon-list .status){display:inline-flex;padding:6px 9px;border:1px solid #3d5944;border-radius:20px;background:#17221a;color:#a9d5b0;font-size:9px;font-weight:800}
+.couponsPage :global(.coupon-list .link-button){color:#e39a70}
+.campaignMetric,.campaignRank,.topCampaigns{box-shadow:0 8px 22px #00000010}
+@media(max-width:760px){
+  .couponsPage :global(.coupon-create),.couponsPage :global(.coupon-list){padding:15px}
+  .couponsPage :global(.coupon-form){gap:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .couponsPage :global(.coupon-list tbody tr){transition:none}
+}
