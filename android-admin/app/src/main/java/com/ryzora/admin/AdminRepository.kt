@@ -289,7 +289,7 @@ class AdminRepository {
         val filterValue = java.net.URLEncoder.encode(identity, "UTF-8")
         val base = "$baseUrl/rest/v1/customer_tags?$filterColumn=eq.$filterValue&tag=eq.$tag"
         if (enabled) {
-            val check = JSONArray(execute(request(base + "&select=id&limit=1", session.accessToken)))
+            val check = JSONArray(execute(request(base + "&select=tag&limit=1", session.accessToken)))
             if (check.length() == 0) {
                 val payload = JSONObject().put("customer_user_id", if (registered) customer.id else JSONObject.NULL)
                     .put("customer_phone", if (registered) JSONObject.NULL else customer.phone)
