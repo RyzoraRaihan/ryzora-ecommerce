@@ -23,13 +23,15 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     categorySlug ? supabase.from("categories").select("id,name,slug").eq("slug", categorySlug).eq("is_active", true).maybeSingle() : Promise.resolve({ data: null })
   ]);
   let query = supabase.from("products").select("*,product_images(image_url,alt_text,is_primary)").eq("is_active", true);
-  if (q) query = query.ilike("name", `%${q.replace(/[%_]/g, "")}%`);
+  const searchTerm = q.replace(/[%_(),]/g, "").trim();
+  if (searchTerm) query = query.or(`name.ilike.%${searchTerm}%,description.ilike.%${searchTerm}%,sku.ilike.%${searchTerm}%`);
   if (selectedCategory?.id) query = query.eq("category_id", selectedCategory.id);
   if (minPrice !== null) query = query.gte("price", minPrice);
   if (maxPrice !== null) query = query.lte("price", maxPrice);
   if (sort === "price-low") query = query.order("price", { ascending: true });
   else if (sort === "price-high") query = query.order("price", { ascending: false });
   else if (sort === "name") query = query.order("name", { ascending: true });
+  else if (sort === "featured") query = query.order("is_featured", { ascending: false }).order("created_at", { ascending: false });
   else query = query.order("created_at", { ascending: false });
   const { data } = await query.limit(48);
   const products = (data ?? []) as Product[];
@@ -41,7 +43,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <label><span>Category</span><select name="category" defaultValue={categorySlug}><option value="">All categories</option>{cats.map((cat) => <option key={cat.id} value={cat.slug}>{cat.name}</option>)}</select></label>
       <label><span>Min price (৳)</span><input type="number" name="min" min="0" inputMode="numeric" placeholder="0" defaultValue={params.min ?? ""}/></label>
       <label><span>Max price (৳)</span><input type="number" name="max" min="0" inputMode="numeric" placeholder="No limit" defaultValue={params.max ?? ""}/></label>
-      <label><span>Sort by</span><select name="sort" defaultValue={sort}><option value="newest">Newest first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A–Z</option></select></label>
+      <label><span>Sort by</span><select name="sort" defaultValue={sort}><option value="newest">Newest first</option><option value="featured">Featured first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A–Z</option></select></label>
       <button className="button shop-filter-submit" type="submit">Apply filters</button>
       {(q || categorySlug || params.min || params.max || sort !== "newest") && <Link className="shop-clear" href="/shop">Clear all</Link>}
     </form>
