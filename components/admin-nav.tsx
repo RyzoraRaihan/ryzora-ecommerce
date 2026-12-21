@@ -37,12 +37,12 @@ export default function AdminNav() {
 
   return (
     <div className="admin-navigation">
-      <button className="admin-mobile-menu" type="button" aria-label="Toggle admin navigation" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <button className="admin-mobile-menu" type="button" aria-label="Toggle admin navigation" aria-expanded={open} aria-controls="admin-navigation-menu" onClick={() => setOpen((value) => !value)}>
         <span className="admin-mobile-menu-icon">{open ? "×" : "☰"}</span>
         <span>{activeItem?.label || "Navigation"}</span>
         <span className="admin-mobile-menu-state">{open ? "Close" : "Menu"}</span>
       </button>
-      <nav className={open ? "admin-nav-list is-open" : "admin-nav-list"} aria-label="Admin navigation">
+      <nav id="admin-navigation-menu" className={open ? "admin-nav-list is-open" : "admin-nav-list"} aria-label="Admin navigation">
         {groups.map((group) => {
           const groupItems = items.filter((item) => item.group === group);
           return (
