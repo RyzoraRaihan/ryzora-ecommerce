@@ -175,7 +175,7 @@ export default async function AdminHome() {
           <div className="admin-panel">
             <div className="panel-head">
               <div><p className="eyebrow">REFUND ACTIVITY</p><h2>Latest refunds</h2></div>
-              <Link href="/admin/orders">Manage refunds ↗</Link>
+              <Link href="/admin/refunds">Manage refunds ↗</Link>
             </div>
             <div className="table-wrap">
               <table>
