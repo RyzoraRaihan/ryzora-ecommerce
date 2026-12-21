@@ -1764,3 +1764,28 @@ body{background:#fff;color:var(--ryzora-charcoal);font-family:'DM Sans',Arial,sa
 @media(max-width:1050px){.header>.nav{gap:15px}.store-main-nav{gap:14px}.nav-actions{gap:6px}.nav-actions .saved-nav-link{display:none}.store-search{max-width:230px}}
 @media(max-width:850px){.header{position:sticky;top:0}.header>.nav{height:64px;gap:12px}.store-main-nav{display:none}.store-search{max-width:none;flex:1}.nav-actions{gap:7px}.nav-actions>.nav-pill,.header-signout{display:none}.nav-actions .cart-link{padding:10px 12px}.store-category-bar{display:none}.mobile-store-nav{display:flex;align-items:center;gap:0;overflow-x:auto;scrollbar-width:none;border-top:1px solid #252529;border-bottom:1px solid #343438;background:#141416;padding:0 15px}.mobile-store-nav::-webkit-scrollbar{display:none}.mobile-store-nav a{flex:0 0 auto;padding:12px 14px;color:#c9c9cd;font-size:10px;font-weight:700;white-space:nowrap}.mobile-store-nav a:first-child{padding-left:0}.mobile-store-nav a:hover{color:#fff}}
 @media(max-width:520px){.store-topbar{height:27px}.topbar-item{font-size:9px}.header>.nav{height:60px;gap:9px}.brand-logo{width:112px;max-height:28px}.store-search{height:35px}.store-search input{padding:0 8px;font-size:10px}.store-search button{width:34px;flex-basis:34px;font-size:20px}.nav-actions .cart-link{font-size:10px;padding:9px}.mobile-store-nav a{padding:11px 12px;font-size:9px}}
+
+/* Product cards — polished catalog presentation */
+.product-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-radius:12px;background:#171719;border:1px solid #2b2b30;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.product-card:hover{transform:translateY(-3px);border-color:#45454b;box-shadow:0 16px 34px #0005}
+.product-card-media{position:relative;isolation:isolate}
+.product-card .product-image{height:auto;aspect-ratio:1/1;display:grid;place-items:center;padding:13px;background:linear-gradient(145deg,#202023,#18181a)}
+.product-card .product-image img{width:100%;height:100%;object-fit:contain;mix-blend-mode:normal;transition:transform .3s ease}
+.product-card:hover .product-image img{transform:scale(1.045)}
+.product-card .product-image .image-placeholder{width:100%;height:100%;min-height:0;border-radius:8px}
+.product-card .product-save-actions{top:10px;right:10px;z-index:3}
+.product-card .save-action{width:32px;height:32px;background:#111113eF;color:#f4f4f2;border-color:#ffffff30;backdrop-filter:blur(8px)}
+.product-card .save-action:hover,.product-card .save-action.is-active{background:#fff7f2;color:#e66e30;border-color:#f07836}
+.product-card .tag{top:11px;left:11px;z-index:2;padding:6px 9px;border-radius:5px;font-size:9px;letter-spacing:.3px}
+.product-card .product-info{display:flex;flex:1;flex-direction:column;align-items:flex-start;padding:15px 15px 16px}
+.product-card .product-info .eyebrow{font-size:8px;letter-spacing:1.1px;color:#a5a5aa;margin:0 0 8px}
+.product-card .product-info h3{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:40px;margin:0 0 11px;font-size:14px;line-height:1.45;letter-spacing:-.25px;color:#f1f1ef}
+.product-card .price-row{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;min-height:24px;font-size:15px}
+.product-card .price-row b{color:#fff;font-size:16px}
+.product-card .price-row del{font-size:11px;color:#929297}
+.product-card .stock,.product-card .out-stock{margin-top:9px;font-size:10px}
+.product-card .order-now-button{width:100%;min-height:39px;margin-top:auto!important;padding:10px 12px;border-radius:7px!important;font-size:9px!important;letter-spacing:.6px}
+.product-card .product-info .order-now-button{margin-top:14px!important}
+.product-unavailable-overlay{position:absolute;inset:0;display:grid;place-items:center;background:#0808099c;color:#fff;font-size:11px;font-weight:700;letter-spacing:.4px}
+@media(max-width:640px){.product-grid{gap:10px}.product-card{border-radius:9px}.product-card .product-image{padding:8px}.product-card .product-info{padding:11px 10px 12px}.product-card .product-info h3{font-size:12px;min-height:35px;margin-bottom:8px}.product-card .price-row b{font-size:14px}.product-card .price-row del{font-size:10px}.product-card .product-save-actions{top:7px;right:7px}.product-card .save-action{width:29px;height:29px;font-size:15px}.product-card .tag{top:8px;left:8px;padding:5px 7px;font-size:8px}.product-card .order-now-button{min-height:35px;padding:8px 6px;font-size:8px!important}}
+@media(prefers-reduced-motion:reduce){.product-card,.product-card .product-image img{transition:none}}
