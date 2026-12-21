@@ -16,6 +16,10 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
   const address=order.shipping_address as {recipient_name?:string;phone?:string;street_address?:string;district?:string;upazila?:string;thana?:string;division?:string};
   return <div className="admin-order-detail">
     <div className="admin-heading"><div><div className={styles.invoiceBrand}>RYZORA<small>Smart Choice. Better Life.</small></div><p className="eyebrow">ORDER FULFILMENT · ORDER INVOICE</p><h1>{order.order_number}</h1><p>Placed {new Date(order.placed_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</p></div><div className={styles.invoiceActions}><Link href="/admin/orders" className="button button-light">← All orders</Link><PrintInvoiceButton/></div></div>
+    <section className={styles.fulfilmentProgress} aria-label="Fulfilment progress">
+      <div className={styles.progressHeading}><h2>Fulfilment progress</h2><span>{order.status.replaceAll("_"," ")}</span></div>
+      {order.status==="cancelled"||order.status==="refunded" ? <p className={styles.progressException}>This order is {order.status}. Standard fulfilment progress is not applicable.</p> : <ol className={styles.progressSteps}>{["pending","confirmed","processing","shipped","delivered"].map((step,index)=>{const current=["pending","confirmed","processing","shipped","delivered"].indexOf(order.status);return <li key={step} className={index<=current?styles.progressDone:styles.progressUpcoming}><span>{index<current?"✓":index+1}</span><b>{step}</b></li>;})}</ol>}
+    </section>
     <div className={styles.invoiceMeta}><div><span>Order status</span><b>{order.status}</b></div><div><span>Payment status</span><b>{order.payment_status}</b></div><div><span>Payment method</span><b>{order.payment_method==="COD"?"Cash on Delivery":order.payment_method||"—"}</b></div></div>
     <p className={styles.invoiceNotice}><b>Invoice copy:</b> Use Print / Save PDF to create a customer-ready order summary. Payment and fulfilment status are shown as currently recorded in the order.</p>
     <section className={styles.activityPanel} aria-label="Order activity overview">
