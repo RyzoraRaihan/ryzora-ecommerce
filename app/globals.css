@@ -3192,3 +3192,35 @@ body{background:#f2ede5;color:#382b25}
 .compare-table td button{margin-top:9px}
 @media(max-width:760px){.saved-page{padding-top:27px;padding-bottom:55px}.saved-heading{padding:20px 17px}.saved-grid{grid-template-columns:1fr}.saved-card{align-items:flex-start}.compare-table-wrap{margin-left:-2px;margin-right:-2px}.compare-table{min-width:520px}}
 @media(prefers-reduced-motion:reduce){.saved-card img,.product-card .save-action{transition:none}}
+
+
+/* RYZORA product detail - gallery controls and live purchase summary */
+.product-gallery-main{position:relative;isolation:isolate;border-color:#e5dacf!important;border-radius:13px!important;background:linear-gradient(145deg,#fffdfa,#f2ebe3)!important}
+.product-gallery-main img{position:relative;z-index:0}
+.gallery-arrow{position:absolute;z-index:2;top:50%;display:grid;place-items:center;width:39px;height:39px;transform:translateY(-50%);border:1px solid #e1d5ca;border-radius:50%;background:#fffdfa;color:#382b25;font-size:27px;line-height:1;cursor:pointer;box-shadow:0 4px 15px #382b2518;transition:background .18s,color .18s,border-color .18s}
+.gallery-arrow:hover{border-color:#382b25;background:#382b25;color:#fff}
+.gallery-prev{left:13px}
+.gallery-next{right:13px}
+.gallery-count{position:absolute;z-index:2;right:13px;bottom:13px;padding:6px 9px;border:1px solid #e4d9cf;border-radius:20px;background:#fffdfae8;color:#5e4a3c;font-size:10px;font-weight:750;font-variant-numeric:tabular-nums}
+.product-gallery-thumbs{gap:9px;padding:12px 2px 5px}
+.gallery-thumb{flex:0 0 74px;width:74px;height:74px;overflow:hidden;border:1px solid #e5dacf;border-radius:8px;background:#fffdfa;cursor:pointer;transition:border-color .18s,box-shadow .18s}
+.gallery-thumb img{width:100%;height:100%;object-fit:contain;padding:5px}
+.gallery-thumb.is-active{border:2px solid #a7653b;box-shadow:0 0 0 2px #a7653b20}
+.gallery-thumb:focus-visible,.gallery-arrow:focus-visible{outline:2px solid #a7653b;outline-offset:3px}
+.detail-quantity-total{margin-left:auto;color:#8b593b;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.detail-quantity{align-items:center}
+.product-purchase-wrap{border-color:#e5dacf!important;border-radius:11px!important;background:linear-gradient(135deg,#fffdfa,#f5eee7)!important}
+.detail-quantity>span{color:#49372c}
+.detail-quantity>div{border-color:#ddcfc2;background:#fff}
+.detail-quantity button{background:#f1e8df;color:#49372c}
+.detail-quantity output{color:#382b25}
+.product-purchase-actions .button-dark{background:#382b25;color:#fffaf5}
+.product-purchase-actions .button-dark:hover{background:#a7653b}
+.product-purchase-actions .order-now-detail{background:#b8794a;color:#fff}
+.product-purchase-actions .order-now-detail:hover{background:#965d3b}
+.detail-copy .product-save-actions{position:relative;display:flex;gap:8px;margin:12px 0}
+.detail-copy .save-action{width:37px;height:37px;border:1px solid #e5dacf;background:#fffdfa;color:#5b4638}
+.detail-copy .save-action:hover,.detail-copy .save-action.is-active{border-color:#a7653b;background:#382b25;color:#fffaf5}
+@media(max-width:900px){.product-gallery-main{min-height:0!important;aspect-ratio:1/1}.product-gallery{max-width:650px}}
+@media(max-width:600px){.gallery-arrow{width:34px;height:34px;font-size:23px}.gallery-prev{left:8px}.gallery-next{right:8px}.gallery-count{right:9px;bottom:9px;font-size:9px}.gallery-thumb{width:64px;height:64px;flex-basis:64px}.detail-quantity-total{width:100%;margin-left:0;padding-top:3px}.product-purchase-actions{grid-template-columns:1fr 1fr;gap:8px}}
+@media(prefers-reduced-motion:reduce){.gallery-arrow,.gallery-thumb{transition:none}}
