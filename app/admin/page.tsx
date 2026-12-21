@@ -78,7 +78,9 @@ export default async function AdminHome() {
     );
   }
   const netRevenueForOrder = (order: DashboardOrder) =>
-    Math.max(Number(order.total_amount || 0) - (processedRefundByOrder.get(order.id) ?? 0), 0);
+    order.payment_status === "refunded"
+      ? 0
+      : Math.max(Number(order.total_amount || 0) - (processedRefundByOrder.get(order.id) ?? 0), 0);
   const paidOrderIds = paidRows.map((order) => order.id);
   const idBatches = Array.from({ length: Math.ceil(paidOrderIds.length / 100) }, (_, index) => paidOrderIds.slice(index * 100, (index + 1) * 100));
   const [itemBatches, costBatches] = await Promise.all([
