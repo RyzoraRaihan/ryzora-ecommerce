@@ -2330,3 +2330,43 @@ body{background:#fff;color:var(--ryzora-charcoal);font-family:'DM Sans',Arial,sa
 .admin-main .empty-state{background:#101013;border-color:#38383e;color:#a5a5aa;border-radius:10px}
 @media(max-width:900px){.category-admin-grid{grid-template-columns:1fr}.category-admin-grid>.form-panel{position:static}.coupon-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.banner-admin-card{grid-template-columns:1fr}.banner-admin-card>img{height:170px;min-height:0}.coupon-form{grid-template-columns:1fr}.admin-main .admin-panel{padding:16px}.banner-edit-form .form-row{grid-template-columns:1fr}.category-admin-card{padding:16px}}
+
+
+/* Admin order operations workspace */
+.admin-main .admin-order-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);gap:18px;align-items:start}
+.admin-main .admin-order-detail{min-width:0}
+.admin-main .admin-order-detail .admin-heading{margin-bottom:24px}
+.admin-main .admin-order-detail .admin-heading .button{white-space:nowrap}
+.admin-main .order-detail-panel{background:#151518;border:1px solid #303035;border-radius:14px;padding:22px;color:#ededee}
+.admin-main .order-detail-panel h2{font-size:17px;color:#f3f3f1;margin:0 0 16px}
+.admin-main .order-detail-panel .table-wrap{margin:0 -5px}
+.admin-main .order-detail-panel .table-wrap th{color:#99999f}
+.admin-main .order-detail-panel .table-wrap td,.admin-main .order-detail-panel .table-wrap th{border-color:#303035;color:#dedee0}
+.admin-main .order-price-breakdown{margin:20px 0 0 auto;max-width:330px;display:grid;gap:12px}
+.admin-main .order-price-breakdown>div{display:flex;justify-content:space-between;gap:15px;color:#aaaab0;font-size:12px}
+.admin-main .order-price-breakdown b{color:#eee}
+.admin-main .order-price-breakdown .order-grand-total{border-top:1px solid #38383e;padding-top:16px;color:#fff;font-size:14px}
+.admin-main .order-price-breakdown .order-grand-total b{font:800 22px Manrope;color:#f0a274}
+.admin-main .order-detail-list{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px 14px;margin:0 0 22px;font-size:12px}
+.admin-main .order-detail-list dt{color:#929299}
+.admin-main .order-detail-list dd{margin:0;color:#f0f0ee;overflow-wrap:anywhere;line-height:1.6}
+.admin-main .order-status-heading{border-top:1px solid #303035;padding-top:18px;margin-top:20px!important}
+.admin-main .order-detail-status-form{display:grid;gap:10px}
+.admin-main .order-detail-status-form select,.admin-main .status-form select{min-width:0;background:#101013;border:1px solid #39393f;border-radius:7px;color:#eee;padding:11px}
+.admin-main .order-detail-status-form .button{width:100%}
+.admin-main .admin-order-detail>.admin-order-grid>.admin-panel{background:#151518;border:1px solid #303035;border-radius:14px;color:#eee}
+.admin-main .admin-heading+ .admin-panel form[method="get"]{gap:12px}
+.admin-main .admin-heading+ .admin-panel form[method="get"] label{color:#d0d0d2}
+.admin-main .admin-heading+ .admin-panel form[method="get"] input,.admin-main .admin-heading+ .admin-panel form[method="get"] select{width:100%;background:#101013;border:1px solid #39393f;color:#f3f3f1;border-radius:8px;padding:12px}
+.admin-main .admin-heading+ .admin-panel form[method="get"] a{align-self:center;color:#e9a16f;font-size:12px;font-weight:700}
+.admin-main>.admin-panel.table-wrap{background:#151518;border:1px solid #303035;border-radius:14px;color:#eee}
+.admin-main>.admin-panel.table-wrap .panel-head h2{color:#f3f3f1}
+.admin-main>.admin-panel.table-wrap th{color:#99999f}
+.admin-main>.admin-panel.table-wrap td,.admin-main>.admin-panel.table-wrap th{border-color:#303035;color:#e1e1e2}
+.admin-main>.admin-panel.table-wrap td small{color:#a0a0a5}
+.admin-main>.admin-panel.table-wrap td a{color:#f0a274}
+.admin-main .status{background:#292a25;color:#d3e7a8;border:1px solid #414438;text-transform:capitalize}
+.admin-main .status-form{align-items:center}
+.admin-main .status-form .mini-button{background:#e9854c;color:#171311;border-radius:7px;padding:10px 12px;font-weight:800}
+@media(max-width:950px){.admin-main .admin-order-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.admin-main .order-detail-panel{padding:16px}.admin-main .order-detail-list{grid-template-columns:88px minmax(0,1fr);gap:10px}.admin-main .order-price-breakdown{max-width:none}.admin-main .admin-order-detail .admin-heading{align-items:flex-start}.admin-main .admin-heading+ .admin-panel form[method="get"]{display:grid;grid-template-columns:1fr!important}.admin-main .admin-heading+ .admin-panel form[method="get"] label{width:100%}}
