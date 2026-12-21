@@ -375,6 +375,26 @@ export async function processRefund(formData: FormData) {
   revalidatePath(`/admin/orders/${orderId}`);
 }
 
+export async function setRefundOutcome(formData: FormData) {
+  const supabase = await requireAdmin();
+  const refundId = String(formData.get("refund_id") || "").trim();
+  const orderId = String(formData.get("order_id") || "").trim();
+  const outcome = String(formData.get("outcome") || "").trim();
+  const reason = String(formData.get("failure_reason") || "").trim();
+  if (!refundId || !orderId || !["failed", "cancelled"].includes(outcome) ||
+      (outcome === "failed" && (reason.length < 3 || reason.length > 1000))) {
+    throw new Error("Please provide a valid refund outcome and failure reason.");
+  }
+  const { error } = await supabase.rpc("set_admin_refund_outcome", {
+    p_refund_id: refundId,
+    p_outcome: outcome,
+    p_reason: outcome === "failed" ? reason : null
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/orders");
+  revalidatePath(`/admin/orders/${orderId}`);
+}
+
 
 export async function saveHomeBanner(formData: FormData) {
   const supabase = await requireAdmin();
