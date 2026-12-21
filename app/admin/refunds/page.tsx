@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/types";
+import styles from "./refunds.module.css";
 
 type Search = { q?: string; status?: string; from?: string; to?: string };
 const statuses = ["pending", "processed", "failed", "cancelled"];
 
 export default async function RefundsAdmin({ searchParams }: { searchParams: Promise<Search> }) {
   const params = await searchParams;
-  const q = (params.q ?? "").trim().replace(/[,%()]/g, " ");
+  const q = (params.q ?? "").trim().replace(/[^a-zA-Z0-9_\\-\\s]/g, " ").replace(/\\s+/g, " ").trim();
   const status = statuses.includes(params.status ?? "") ? params.status! : "all";
-  const validDate = (value?: string) => !!value && /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+  const validDate = (value?: string) => !!value && /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
   const from = validDate(params.from) ? params.from! : "";
   const to = validDate(params.to) ? params.to! : "";
   const supabase = await createClient();
@@ -68,7 +69,7 @@ export default async function RefundsAdmin({ searchParams }: { searchParams: Pro
       <div className="stat-card"><span>Cancelled in results</span><b>{totals.cancelled}</b><small>Not included in refunded totals</small></div>
     </div>
     <section className="admin-panel">
-      <form method="get" className="admin-filter-form">
+      <form method="get" className={styles.filterForm}>
         <label>Search reference, reason or order number<input name="q" defaultValue={params.q ?? ""} placeholder="Provider reference / order number / reason"/></label>
         <label>Refund status<select name="status" defaultValue={status}><option value="all">All statuses</option>{statuses.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
         <label>From date<input type="date" name="from" defaultValue={from}/></label>
@@ -77,7 +78,7 @@ export default async function RefundsAdmin({ searchParams }: { searchParams: Pro
         <Link className="button button-light" href="/admin/refunds">Reset</Link>
       </form>
     </section>
-    <section className="admin-panel table-wrap">
+    <section className={"admin-panel table-wrap " + styles.refundTable}>
       <div className="panel-head"><h2>Refund records ({refunds.length}{refunds.length === 500 ? "+" : ""})</h2><span>Newest first · Maximum 500 results</span></div>
       {error || ordersError ? <p className="empty-state" role="alert">Could not load refund records. Check Admin database permissions and refresh.</p> : <>
         <table><thead><tr><th>Order</th><th>Customer</th><th>Amount</th><th>Method / reference</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
