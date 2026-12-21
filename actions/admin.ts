@@ -258,19 +258,27 @@ export async function updatePaymentStatus(formData: FormData) {
 
   const { data: currentOrder, error: currentError } = await supabase
     .from("orders")
-    .select("id,payment_status,payment_method,payment_reference")
+    .select("id,status,payment_status,payment_method,payment_reference")
     .eq("id", id)
     .maybeSingle();
   if (currentError) throw new Error(currentError.message);
   if (!currentOrder) throw new Error("Order was not found.");
 
+  if (paymentStatus === "paid" && ["cancelled", "refunded"].includes(currentOrder.status)) {
+    throw new Error("A cancelled or refunded order cannot be marked as paid.");
+  }
+
+  const paymentMethod = String(currentOrder.payment_method || "").toLowerCase();
   const manualPaymentMethods = ["bkash", "nagad", "rocket"];
   if (
     paymentStatus === "paid" &&
-    manualPaymentMethods.includes(String(currentOrder.payment_method || "").toLowerCase()) &&
+    manualPaymentMethods.includes(paymentMethod) &&
     String(currentOrder.payment_reference || "").trim().length < 4
   ) {
     throw new Error("Cannot verify this manual payment as paid because its transaction ID is missing. Check the customer payment details first.");
+  }
+  if (paymentStatus === "paid" && (paymentMethod === "cod" || paymentMethod === "cash on delivery") && currentOrder.status !== "delivered") {
+    throw new Error("Cash on Delivery can be marked as paid only after the order is delivered.");
   }
 
   const transitions: Record<string, string[]> = {
