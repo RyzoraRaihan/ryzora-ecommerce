@@ -1564,3 +1564,12 @@ body{background:#fff;color:var(--ryzora-charcoal);font-family:'DM Sans',Arial,sa
 .gallery-thumb.is-active{border:2px solid #f07836;box-shadow:0 0 0 2px #f0783618}
 .gallery-thumb:focus-visible{outline:2px solid #f07836;outline-offset:3px}
 @media(max-width:600px){.product-gallery-main{min-height:280px}.gallery-thumb{width:66px;height:66px;flex-basis:66px}}
+
+.product-assurances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:22px 0;padding:15px 0;border-top:1px solid #eee;border-bottom:1px solid #eee}
+.product-assurances>div{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.product-assurances>div>span{display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:50%;background:#fff0e8;color:#d9652b;font-size:13px;font-weight:800}
+.product-assurances p{display:grid;gap:3px;margin:0;min-width:0}
+.product-assurances strong{font-size:10px;color:#282828;line-height:1.35}
+.product-assurances small{font-size:9px;color:#888;line-height:1.4}
+.product-assurances a{color:#d9652b;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:600px){.product-assurances{grid-template-columns:1fr;gap:12px}.product-assurances strong{font-size:11px}.product-assurances small{font-size:10px}}
