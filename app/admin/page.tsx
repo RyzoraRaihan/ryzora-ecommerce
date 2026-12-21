@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/types";
+import styles from "./dashboard.module.css";
 
 export default async function AdminHome() {
   const supabase = await createClient();
@@ -32,9 +33,17 @@ export default async function AdminHome() {
   const activeStock = (stockRows ?? []).filter((product) => product.is_active);
   const lowStock = activeStock.filter((product) => Number(product.stock_quantity || 0) > 0 && Number(product.stock_quantity || 0) <= 5).length;
   const outOfStock = activeStock.filter((product) => Number(product.stock_quantity || 0) <= 0).length;
+  const trend = Array.from({ length: 7 }, (_, index) => {
+    const day = new Date(); day.setHours(0, 0, 0, 0); day.setDate(day.getDate() - (6 - index));
+    const next = new Date(day); next.setDate(next.getDate() + 1);
+    const value = monthRows.filter((order) => order.status !== "cancelled" && new Date(order.placed_at) >= day && new Date(order.placed_at) < next).reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
+    return { label: day.toLocaleDateString("en-BD", { weekday: "short" }), value };
+  });
+  const maxTrend = Math.max(...trend.map((day) => day.value), 1);
+  const averageOrderValue = monthRows.filter((order) => order.status !== "cancelled").length ? monthOrderValue / monthRows.filter((order) => order.status !== "cancelled").length : 0;
 
   return (
-    <>
+    <div className={styles.dashboardPage}>
       <div className="admin-heading">
         <div>
           <p className="eyebrow">RYZORA CONTROL CENTRE</p>
@@ -58,6 +67,12 @@ export default async function AdminHome() {
             <div className="stat-card"><span>Low stock</span><b>{lowStock}</b><small><Link href="/admin/inventory">Stock at 1–5 units ↗</Link></small></div>
             <div className="stat-card"><span>Out of stock</span><b>{outOfStock}</b><small><Link href="/admin/inventory">Review inventory ↗</Link></small></div>
           </div>
+
+          <section className={"admin-panel "+styles.performancePanel}>
+            <div className="panel-head"><div><p className="eyebrow">LAST 7 DAYS</p><h2>Revenue performance</h2></div><span className={styles.performanceTotal}>{money(trend.reduce((sum, day) => sum + day.value, 0))}</span></div>
+            <div className={styles.revenueChart} role="img" aria-label="Daily order value for the last seven days">{trend.map((day) => <div className={styles.chartColumn} key={day.label}><b>{day.value ? money(day.value) : "—"}</b><div className={styles.chartTrack}><span style={{height:`${Math.max(day.value ? 8 : 2, day.value/maxTrend*100)}%`}}/></div><small>{day.label}</small></div>)}</div>
+            <div className={styles.performanceFoot}><span>Average order value (30 days)</span><b>{money(averageOrderValue)}</b></div>
+          </section>
 
           <section className="admin-panel admin-quick-actions">
             <div className="panel-head"><div><p className="eyebrow">SHORTCUTS</p><h2>Quick actions</h2></div><span>Common store tasks</span></div>
@@ -97,6 +112,6 @@ export default async function AdminHome() {
           </div>
         </>
       )}
-    </>
+    </div>
   );
 }
