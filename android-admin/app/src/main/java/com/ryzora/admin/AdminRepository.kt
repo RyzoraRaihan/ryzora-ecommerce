@@ -34,6 +34,9 @@ data class AdminBanner(val id: String, val title: String, val subtitle: String, 
 
 data class AdminCoupon(val id: String, val code: String, val description: String, val discountType: String, val discountValue: Double, val minimumOrderAmount: Double, val maximumDiscount: Double?, val usageLimit: Int?, val usedCount: Int, val startsAt: String, val expiresAt: String, val active: Boolean)
 
+data class AdminCustomerOrderItem(val name: String, val sku: String, val unitPrice: Double, val quantity: Int, val lineTotal: Double)
+data class AdminCustomerOrder(val id: String, val number: String, val status: String, val paymentStatus: String, val paymentMethod: String, val total: Double, val subtotal: Double, val discount: Double, val deliveryFee: Double, val placedAt: String, val recipient: String, val phone: String, val email: String, val street: String, val district: String, val upazila: String, val items: List<AdminCustomerOrderItem>)
+data class AdminCustomerProfile(val customer: AdminCustomer, val email: String, val orders: List<AdminCustomerOrder>, val lifetimeValue: Double, val averageOrder: Double)
 data class AdminCustomerNote(val id: String, val customerUserId: String?, val customerPhone: String?, val note: String, val createdAt: String, val updatedAt: String)
 data class AdminCustomer(val id: String, val name: String, val phone: String, val kind: String, val joinedAt: String, val orderCount: Int, val totalSpent: Double, val lastOrderNumber: String, val tags: List<String>)
 
@@ -309,6 +312,30 @@ class AdminRepository {
         }
     }
 
+
+
+    suspend fun loadCustomerProfile(session: AdminSession, customer: AdminCustomer): AdminCustomerProfile = withContext(Dispatchers.IO) {
+        val registered = customer.kind == "Registered"
+        val identity = if (registered) "user_id=eq." + java.net.URLEncoder.encode(customer.id, "UTF-8")
+            else "user_id=is.null&shipping_address->>phone=eq." + java.net.URLEncoder.encode(customer.phone, "UTF-8")
+        val rows = JSONArray(execute(request("/rest/v1/orders?select=id,order_number,status,payment_status,payment_method,total_amount,subtotal,discount_amount,delivery_fee,placed_at,shipping_address,order_items(id,product_name,sku,unit_price,quantity,line_total)&$identity&order=placed_at.desc&limit=100", session.accessToken)))
+        var email = ""
+        val orders = (0 until rows.length()).map { i ->
+            val row = rows.getJSONObject(i)
+            val address = row.optJSONObject("shipping_address") ?: JSONObject()
+            if (email.isBlank()) email = address.optString("email")
+            val itemsJson = row.optJSONArray("order_items") ?: JSONArray()
+            val items = (0 until itemsJson.length()).map { j -> itemsJson.getJSONObject(j).let { itx ->
+                AdminCustomerOrderItem(itx.optString("product_name", "Product"), itx.optString("sku"), itx.optDouble("unit_price"), itx.optInt("quantity"), itx.optDouble("line_total"))
+            } }
+            AdminCustomerOrder(row.optString("id"), row.optString("order_number"), row.optString("status"), row.optString("payment_status"), row.optString("payment_method"),
+                row.optDouble("total_amount"), row.optDouble("subtotal"), row.optDouble("discount_amount"), row.optDouble("delivery_fee"), row.optString("placed_at"),
+                address.optString("recipient_name"), address.optString("phone"), address.optString("email"), address.optString("street_address"), address.optString("district"), address.optString("upazila"), items)
+        }
+        val valid = orders.filter { it.status != "cancelled" }
+        val total = valid.sumOf { it.total }
+        AdminCustomerProfile(customer, email, orders, total, if (valid.isEmpty()) 0.0 else total / valid.size)
+    }
 
     suspend fun loadCustomerNotes(session: AdminSession, customer: AdminCustomer): List<AdminCustomerNote> = withContext(Dispatchers.IO) {
         val identity = if (customer.kind == "Registered") "customer_user_id=eq.${java.net.URLEncoder.encode(customer.id, "UTF-8")}" else "customer_phone=eq.${java.net.URLEncoder.encode(customer.phone, "UTF-8")}"
