@@ -22,9 +22,10 @@ export default async function AdminHome() {
     supabase.from("products").select("id,stock_quantity,is_active"),
   ]);
 
-  const loadError = productsError || ordersError || recentError || monthError || stockError;
+  let loadError = productsError || ordersError || recentError || monthError || stockError;
   type DashboardOrder = { status: string; payment_status: string; total_amount: number | null; placed_at: string };
   let monthRows = (monthOrders ?? []) as unknown as DashboardOrder[];
+  let paginationError = false;
   // Fetch in pages so stores with more than 1,000 recent orders are not silently truncated.
   if (!monthError && monthRows.length === 1000) {
     for (let offset = 1000; ; offset += 1000) {
@@ -34,12 +35,13 @@ export default async function AdminHome() {
         .gte("placed_at", since.toISOString())
         .order("placed_at", { ascending: true })
         .range(offset, offset + 999);
-      if (pageError) break;
+      if (pageError) { paginationError = true; break; }
       const rows = (page ?? []) as unknown as DashboardOrder[];
       monthRows = monthRows.concat(rows);
       if (rows.length < 1000) break;
     }
   }
+  if (paginationError) loadError = new Error("Could not load all recent orders.");
   const paidRows = monthRows.filter((order) => order.payment_status === "paid" && order.status !== "cancelled");
   const monthOrderValue = paidRows.reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
   const pendingOrders = monthRows.filter((order) =>
