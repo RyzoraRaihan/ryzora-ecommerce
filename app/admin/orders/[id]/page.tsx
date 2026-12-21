@@ -37,7 +37,10 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
   const processedRefundTotal = (refunds ?? [])
     .filter((refund) => refund.status === "processed")
     .reduce((sum, refund) => sum + Number(refund.amount || 0), 0);
-  const remainingRefundable = Math.max(Number(order.total_amount || 0) - processedRefundTotal, 0);
+  const pendingRefundReserved = (refunds ?? [])
+    .filter((refund) => refund.status === "pending")
+    .reduce((sum, refund) => sum + Number(refund.amount || 0), 0);
+  const remainingRefundable = Math.max(Number(order.total_amount || 0) - processedRefundTotal - pendingRefundReserved, 0);
   const canCreateRefund = !refundsError &&
     ["paid", "partially_refunded"].includes(order.payment_status) &&
     remainingRefundable > 0;
@@ -81,7 +84,8 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
         <div className={styles.refundHeader}><div><span>PAYMENT RECONCILIATION</span><h2>Refund ledger</h2></div><small>{refunds?.length ?? 0} record(s)</small></div>
         <div className={styles.refundTotals}>
           <div><span>Processed refunds</span><b>{money(processedRefundTotal)}</b></div>
-          <div><span>Remaining refundable</span><b>{money(remainingRefundable)}</b></div>
+          <div><span>Pending reserved</span><b>{money(pendingRefundReserved)}</b></div>
+          <div><span>Available to request</span><b>{money(remainingRefundable)}</b></div>
         </div>
         {refundsError ? <p className={styles.activityNote}>Refund records could not be loaded. Refresh or check the database migration.</p> : null}
         {refunds?.length ? <ol className={styles.refundList}>{refunds.map((refund) => <li key={refund.id}>
