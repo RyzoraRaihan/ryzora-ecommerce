@@ -34,6 +34,8 @@ data class AdminBanner(val id: String, val title: String, val subtitle: String, 
 
 data class AdminCoupon(val id: String, val code: String, val description: String, val discountType: String, val discountValue: Double, val minimumOrderAmount: Double, val maximumDiscount: Double?, val usageLimit: Int?, val usedCount: Int, val startsAt: String, val expiresAt: String, val active: Boolean)
 
+data class AdminCustomer(val id: String, val name: String, val phone: String, val kind: String, val joinedAt: String, val orderCount: Int, val totalSpent: Double, val lastOrderNumber: String, val tags: List<String>)
+
 class AdminRepository {
     private val baseUrl = BuildConfig.SUPABASE_URL.trimEnd('/')
     private val apiKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
@@ -243,6 +245,38 @@ class AdminRepository {
             .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
             .header("Content-Type", "application/json").header("Prefer", "return=representation").patch(payload).build()
         if (JSONArray(execute(req)).length() == 0) throw IOException("Product visibility was not updated.")
+    }
+
+
+    suspend fun loadCustomers(session: AdminSession): List<AdminCustomer> = withContext(Dispatchers.IO) {
+        val profiles = JSONArray(execute(request("/rest/v1/profiles?select=id,full_name,phone,created_at&order=created_at.desc&limit=1000", session.accessToken)))
+        val orders = JSONArray(execute(request("/rest/v1/orders?select=id,user_id,order_number,status,total_amount,placed_at,shipping_address&order=placed_at.desc&limit=5000", session.accessToken)))
+        val tagRows = JSONArray(execute(request("/rest/v1/customer_tags?select=customer_user_id,customer_phone,tag&limit=10000", session.accessToken)))
+        data class Row(val id: String, var name: String, var phone: String, val kind: String, var joined: String, var count: Int = 0, var spent: Double = 0.0, var last: String = "", val tags: MutableSet<String> = linkedSetOf())
+        val map = linkedMapOf<String, Row>()
+        for (i in 0 until profiles.length()) {
+            val p = profiles.getJSONObject(i); val id = p.optString("id")
+            map["user:" + id] = Row(id, p.optString("full_name").ifBlank { "Unnamed customer" }, p.optString("phone"), "Registered", p.optString("created_at"))
+        }
+        for (i in 0 until orders.length()) {
+            val o = orders.getJSONObject(i); val address = o.optJSONObject("shipping_address") ?: JSONObject()
+            val phone = address.optString("phone").trim()
+            val uid = o.optString("user_id").takeIf { it.isNotBlank() && it != "null" }
+            val key = if (uid != null) "user:" + uid else "guest:" + phone.ifBlank { o.optString("id") }
+            val c = map.getOrPut(key) { Row(key, address.optString("recipient_name").ifBlank { "Guest customer" }, phone, "Guest", o.optString("placed_at")) }
+            if (c.phone.isBlank()) c.phone = phone
+            if (c.name == "Unnamed customer" && address.optString("recipient_name").isNotBlank()) c.name = address.optString("recipient_name")
+            if (o.optString("status") != "cancelled") { c.count++; c.spent += o.optDouble("total_amount") }
+            if (c.last.isBlank()) c.last = o.optString("order_number")
+            val placed = o.optString("placed_at")
+            if (c.kind == "Guest" && (c.joined.isBlank() || placed < c.joined)) c.joined = placed
+        }
+        for (i in 0 until tagRows.length()) {
+            val t = tagRows.getJSONObject(i); val uid = t.optString("customer_user_id"); val phone = t.optString("customer_phone")
+            val key = if (uid.isNotBlank() && uid != "null") "user:" + uid else "guest:" + phone
+            map[key]?.tags?.add(t.optString("tag"))
+        }
+        map.values.map { c -> AdminCustomer(c.id, c.name, c.phone, c.kind, c.joined, c.count, c.spent, c.last, c.tags.toList()) }.sortedByDescending { it.totalSpent }
     }
 
     suspend fun loadOrders(session: AdminSession): List<AdminOrder> = withContext(Dispatchers.IO) {
