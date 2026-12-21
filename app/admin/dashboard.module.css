@@ -1,0 +1,28 @@
+.dashboardPage{min-width:0}
+.dashboardPage :global(.admin-overview-grid){grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dashboardPage :global(.admin-overview-grid .stat-card){min-width:0;min-height:122px;padding:18px;border:1px solid #303035;border-radius:11px;background:linear-gradient(145deg,#19191c,#131315)}
+.dashboardPage :global(.admin-overview-grid .stat-card span){color:#a5a5aa;font-size:9px;line-height:1.5}
+.dashboardPage :global(.admin-overview-grid .stat-card>b){display:block;margin:9px 0 7px;overflow-wrap:anywhere;color:#f3f3f1;font:800 clamp(20px,2vw,26px) Manrope,sans-serif}
+.dashboardPage :global(.admin-overview-grid .stat-card:nth-child(3)>b){color:#f0a477;font-size:clamp(16px,1.8vw,22px)}
+.dashboardPage :global(.admin-overview-grid .stat-card small){color:#85858d;font-size:9px}
+.dashboardPage :global(.admin-overview-grid .stat-card small a){color:#f0a477}
+.performancePanel{margin:18px 0;padding:20px!important;border:1px solid #303035!important;border-radius:12px!important;background:linear-gradient(145deg,#19191c,#121214)!important}
+.performancePanel :global(.panel-head){align-items:center}
+.performancePanel :global(.panel-head h2){margin-top:5px;color:#f1f1ef;font:800 16px Manrope,sans-serif}
+.performancePanel :global(.panel-head .eyebrow){color:#f07836;font-size:8px;letter-spacing:1.3px}
+.performanceTotal{color:#f0a477;font:800 17px Manrope,sans-serif}
+.revenueChart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;min-height:170px;margin-top:20px}
+.chartColumn{display:flex;min-width:0;flex-direction:column;align-items:center;gap:8px}
+.chartColumn>b{max-width:100%;overflow:hidden;color:#aaaab0;font-size:8px;text-overflow:ellipsis;white-space:nowrap}
+.chartTrack{display:flex;align-items:flex-end;justify-content:center;width:100%;height:105px;padding:0 15%;border-bottom:1px solid #3a3a40;background:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,#28282d 26px)}
+.chartTrack>span{display:block;width:100%;min-height:2px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#ff9b5d,#e56c2c);box-shadow:0 0 14px #f0783625}
+.chartColumn>small{color:#8e8e95;font-size:9px;text-transform:uppercase}
+.performanceFoot{display:flex;justify-content:space-between;gap:12px;margin-top:12px;padding-top:14px;border-top:1px solid #303035;color:#929299;font-size:10px}
+.performanceFoot>b{color:#eee;font-size:12px}
+.dashboardPage :global(.admin-quick-actions){margin:18px 0}
+.dashboardPage :global(.admin-quick-actions .panel-head h2){color:#eee}
+.dashboardPage :global(.admin-quick-actions .admin-shortcut-grid a){border:1px solid #303035;background:#171719;transition:border-color .15s,transform .15s}
+.dashboardPage :global(.admin-quick-actions .admin-shortcut-grid a:hover){transform:translateY(-2px);border-color:#8d5636}
+.dashboardPage :global(.admin-quick-actions .admin-shortcut-grid b){color:#f0a477}
+@media(max-width:900px){.dashboardPage :global(.admin-overview-grid){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.dashboardPage :global(.admin-overview-grid){gap:9px}.dashboardPage :global(.admin-overview-grid .stat-card){min-height:102px;padding:13px}.performancePanel{padding:14px!important}.revenueChart{gap:6px;min-height:145px}.chartTrack{height:88px;padding:0 18%}.chartColumn>b{font-size:7px}.performanceTotal{font-size:14px}.performanceFoot{font-size:9px}}
