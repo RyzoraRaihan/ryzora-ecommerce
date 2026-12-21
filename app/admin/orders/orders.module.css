@@ -4,7 +4,7 @@
 .orderStats b{display:block;overflow-wrap:anywhere;color:#f2f2f0;font:800 clamp(16px,1.7vw,22px) Manrope,sans-serif}
 .orderStats>div:last-child b{color:#f0a477;font-size:clamp(14px,1.5vw,19px)}
 .orderFilters{margin-bottom:16px;padding:16px}
-.filterForm{display:grid;grid-template-columns:minmax(190px,2fr) repeat(2,minmax(145px,1fr)) auto auto;align-items:end;gap:11px}
+.filterForm{display:grid;grid-template-columns:minmax(190px,2fr) repeat(2,minmax(145px,1fr)) repeat(2,minmax(135px,1fr)) auto auto;align-items:end;gap:11px}
 .filterForm label{display:grid;gap:7px;min-width:0;color:#b7b7bd;font-size:10px;font-weight:700}
 .filterForm input,.filterForm select{width:100%;min-height:40px;padding:0 11px;border:1px solid #3b3b42;border-radius:7px;background:#101012;color:#f2f2f0;font:inherit;font-size:11px;outline:none}
 .filterForm input:focus,.filterForm select:focus{border-color:#e9824b;box-shadow:0 0 0 2px #e9824b22}
@@ -20,7 +20,7 @@
 .orderTable :global(.status-form select){min-width:0;max-width:115px}
 .resultsHead{gap:12px}
 .resultsHead>span{color:#9999a1;font-size:9px}
-@media(max-width:1050px){.orderStats{grid-template-columns:repeat(3,minmax(0,1fr))}.filterForm{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1250px){.filterForm{grid-template-columns:repeat(3,minmax(0,1fr))}}\n@media(max-width:1050px){.orderStats{grid-template-columns:repeat(3,minmax(0,1fr))}.filterForm{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.orderStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.orderStats>div{padding:12px}.orderFilters{padding:12px}.filterForm{grid-template-columns:1fr}.filterForm button,.resetLink{width:100%}.resultsHead{align-items:flex-start;flex-direction:column;gap:5px}}
 
 .exportBar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 14px;padding:15px 17px;border:1px solid #393238;border-radius:10px;background:linear-gradient(115deg,#1b1919,#141416)}
