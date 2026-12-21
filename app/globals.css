@@ -1641,3 +1641,44 @@ body{background:#fff;color:var(--ryzora-charcoal);font-family:'DM Sans',Arial,sa
 .cart-delivery-progress>div{height:6px;background:#ececec;border-radius:99px;overflow:hidden}
 .cart-delivery-progress>div>span{display:block;height:100%;background:#f07836;border-radius:99px;transition:width .2s}
 @media(max-width:600px){.cart-item-thumb{width:64px;height:70px;flex-basis:64px}.cart-item{gap:9px}.cart-delivery-progress{margin-top:13px}}
+
+/* Checkout premium flow */
+.checkout-page{align-items:start;gap:38px}
+.checkout-intro{margin-bottom:25px}
+.checkout-intro>p:not(.eyebrow){max-width:620px;color:#aaaab0;font-size:13px;line-height:1.75}
+.checkout-steps{display:flex;align-items:center;gap:10px;margin:23px 0 26px;color:#85858b;font-size:10px}
+.checkout-steps span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.checkout-steps b{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;border:1px solid #4a4a50;font-size:10px}
+.checkout-steps .checkout-step-active{color:#f0eee9}
+.checkout-steps .checkout-step-active b{background:#e8e5df;border-color:#e8e5df;color:#111113}
+.checkout-steps i{height:1px;flex:1;background:#343439;min-width:12px}
+.checkout-form{padding:25px;background:#141416;border:1px solid #303035;border-radius:10px}
+.checkout-section-heading{display:flex;align-items:center;gap:13px;padding-bottom:17px;border-bottom:1px solid #303035;margin-bottom:4px}
+.checkout-section-heading>span{width:32px;height:32px;display:grid;place-items:center;background:#242428;color:#e8e5df;border-radius:50%;font-size:11px;font-weight:800}
+.checkout-section-heading h2{font-size:17px;letter-spacing:-.3px;margin:0 0 4px}
+.checkout-section-heading p{font-size:11px;color:#99999f;margin:0}
+.checkout-payment-heading{margin-top:14px}
+.checkout-form select{width:100%;border:1px solid #38383d;padding:13px;background:#0e0e10;color:#f3f3f1;border-radius:3px;outline:none}
+.checkout-form select:focus,.checkout-form textarea:focus{border-color:#d8d4cc}
+.checkout-form textarea{color:#f3f3f1}
+.checkout-form .button{width:100%;min-height:49px;margin-top:5px}
+.checkout-payment-hint{padding:13px 15px;border:1px solid #45433d;background:#1c1b18;color:#e3dfd5;font-size:11px;border-radius:5px}
+.order-summary{position:sticky;top:96px;border-radius:10px;padding:25px}
+.order-summary>.eyebrow{margin-bottom:8px}
+.order-summary h2{font-size:23px;margin-bottom:16px}
+.checkout-summary-item{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:11px;align-items:center;padding:12px 0;border-bottom:1px solid #303035}
+.checkout-summary-item img,.checkout-summary-placeholder{width:52px;height:52px;object-fit:contain;background:#202023;border-radius:6px;padding:3px}
+.checkout-summary-placeholder{display:grid;place-items:center;color:#e8e5df;font-weight:800}
+.checkout-summary-item>div{min-width:0;display:grid;gap:5px}
+.checkout-summary-item>div b{font-size:11px;line-height:1.45}
+.checkout-summary-item small{font-size:10px;color:#9d9da3}
+.checkout-summary-item>strong{font-size:11px;white-space:nowrap}
+.checkout-free-delivery{padding:14px;margin-top:15px;background:#1c1c1e;border:1px solid #36363a;border-radius:7px}
+.checkout-free-delivery>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#d6d6d8}
+.checkout-free-delivery>div:first-child b{color:#e8e5df}
+.checkout-progress-track{height:5px;background:#38383d;border-radius:99px;overflow:hidden;margin:10px 0}
+.checkout-progress-track span{display:block;height:100%;background:#e8e5df;border-radius:99px}
+.checkout-free-delivery p{font-size:10px;line-height:1.6;color:#a7a7ad;margin:0}
+.checkout-page .order-summary .summary-total:last-of-type{border-top:1px solid #303035;margin-top:8px}
+@media(max-width:850px){.order-summary{position:static;top:auto;grid-row:1}}
+@media(max-width:600px){.checkout-page{padding-top:35px;padding-bottom:55px}.checkout-form{padding:16px}.checkout-steps{gap:6px;font-size:9px}.checkout-steps span{gap:4px}.checkout-steps b{width:20px;height:20px}.checkout-section-heading h2{font-size:15px}.order-summary{padding:18px}}
