@@ -355,6 +355,24 @@ export async function createRefund(formData: FormData) {
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${orderId}`);
 }
+export async function reconcileLegacyCodPayment(formData: FormData) {
+  const supabase = await requireAdmin();
+  const orderId = String(formData.get("order_id") || "").trim();
+  const note = String(formData.get("admin_note") || "").trim();
+  if (!orderId || formData.get("confirm_cash_received") !== "on" || note.length < 5 || note.length > 1000) {
+    throw new Error("Confirm the cash was received and provide a reconciliation note (5–1000 characters).");
+  }
+  const { error } = await supabase.rpc("reconcile_legacy_cod_payment", {
+    p_order_id: orderId,
+    p_confirm_cash_received: true,
+    p_admin_note: note
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin");
+  revalidatePath("/admin/orders");
+  revalidatePath(`/admin/orders/${orderId}`);
+}
+
 export async function processRefund(formData: FormData) {
   const supabase = await requireAdmin();
   const refundId = String(formData.get("refund_id") || "").trim();
