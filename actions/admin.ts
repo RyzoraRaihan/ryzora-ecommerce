@@ -315,47 +315,34 @@ export async function updatePaymentStatus(formData: FormData) {
 
 export async function createRefund(formData: FormData) {
   const supabase = await requireAdmin();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/auth/login");
-
   const orderId = String(formData.get("order_id") || "").trim();
-  const amount = Number(formData.get("amount"));
+  const amountRaw = String(formData.get("amount") || "").trim();
+  const amount = Number(amountRaw);
   const method = String(formData.get("refund_method") || "").trim().toLowerCase();
   const reason = String(formData.get("reason") || "").trim();
   const notes = String(formData.get("notes") || "").trim() || null;
   const methods = ["bkash", "nagad", "rocket", "bank_transfer", "cash", "card", "other"];
 
-  if (!orderId || !Number.isFinite(amount) || amount <= 0 || !methods.includes(method) ||
+  if (!orderId || !/^\\d+(?:\\.\\d{1,2})?$/.test(amountRaw) ||
+      !Number.isFinite(amount) || amount <= 0 || !methods.includes(method) ||
       reason.length < 3 || reason.length > 500 || (notes && notes.length > 2000)) {
-    throw new Error("Please enter a valid refund amount, method and reason.");
+    throw new Error("Please enter a valid refund amount (up to 2 decimal places), method and reason.");
   }
 
-  const { data: order, error: orderError } = await supabase
-    .from("orders")
-    .select("id,currency,payment_status")
-    .eq("id", orderId)
-    .maybeSingle();
-  if (orderError) throw new Error(orderError.message);
-  if (!order) throw new Error("Order was not found.");
-  if (!["paid", "partially_refunded"].includes(order.payment_status)) {
-    throw new Error("Only paid or partially refunded orders can have a refund record.");
-  }
-
-  const { error } = await supabase.from("refunds").insert({
-    order_id: orderId,
-    amount,
-    currency: order.currency,
-    refund_method: method,
-    reason,
-    notes,
-    created_by: user.id,
-    status: "pending"
+  const { error } = await supabase.rpc("create_admin_refund_pending", {
+    p_order_id: orderId,
+    p_amount: amount,
+    p_refund_method: method,
+    p_reason: reason,
+    p_notes: notes
   });
   if (error) throw new Error(error.message);
 
+  revalidatePath("/admin");
+  revalidatePath("/admin/refunds");
+  revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${orderId}`);
 }
-
 export async function processRefund(formData: FormData) {
   const supabase = await requireAdmin();
   const refundId = String(formData.get("refund_id") || "").trim();
