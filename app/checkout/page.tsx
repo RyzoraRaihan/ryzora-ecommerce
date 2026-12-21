@@ -137,7 +137,25 @@ export default function Checkout() {
   }
 
   return (
-    <main className="container checkout-page">
+    <main className="container checkout-page checkout-result-page">\n      {placedOrder ? <section className="checkout-success">
+        <div className="checkout-success-mark">✓</div>
+        <p className="eyebrow">RYZORA · ORDER CONFIRMED</p>
+        <h1>Thank you for your order!</h1>
+        <p className="checkout-success-copy">আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে। অর্ডার নম্বরটি সংরক্ষণ করুন এবং অর্ডারের অবস্থা জানতে Track Order ব্যবহার করুন।</p>
+        <div className="checkout-order-number"><span>YOUR ORDER ID</span><strong>{placedOrder.order_number}</strong></div>
+        <div className="checkout-success-breakdown">
+          <div><span>Subtotal</span><b>{money(placedOrder.subtotal)}</b></div>
+          <div><span>Coupon discount</span><b>−{money(placedOrder.discount_amount)}</b></div>
+          <div><span>Delivery charge</span><b>{money(placedOrder.delivery_fee)}</b></div>
+          <div className="checkout-success-total"><span>Order total</span><b>{money(placedOrder.total_amount)}</b></div>
+        </div>
+        {emailMessage && <p className="checkout-email-status" role="status">{emailMessage}</p>}
+        <div className="checkout-success-actions">
+          <a className="button button-dark" href={`/track-order?order=${encodeURIComponent(placedOrder.order_number)}`}>Track this order</a>
+          <a className="checkout-secondary-link" href="/shop">Continue shopping</a>
+        </div>
+        <p className="checkout-support-note">প্রয়োজনে RYZORA Support: <a href="https://wa.me/8801886996632" target="_blank" rel="noreferrer">01886-996632</a></p>
+      </section> : <div className="checkout-page">
       <div>
         <div className="checkout-intro"><p className="eyebrow">RYZORA · SECURE CHECKOUT</p><h1>Delivery details</h1><p>আপনার সঠিক ডেলিভারি ঠিকানা দিন, যাতে অর্ডারটি দ্রুত ও নির্ভুলভাবে পৌঁছে দিতে পারি।</p><div className="checkout-steps"><span className="checkout-step-active"><b>1</b> Delivery</span><i/><span><b>2</b> Payment</span><i/><span><b>3</b> Confirmation</span></div></div>
         <div className="checkout-form"><div className="checkout-section-heading"><span>01</span><div><h2>Delivery information</h2><p>আপনার যোগাযোগ ও ঠিকানা লিখুন</p></div></div>
@@ -191,6 +209,6 @@ export default function Checkout() {
         <div className="summary-total"><span>Estimated total</span><b>{money(total + deliveryFee)}</b></div>
         {!items.length && <p className="muted">Your cart is empty. Add products to continue.</p>}
       </aside>
-    </main>
+</div>}\n    </main>
   );
 }
