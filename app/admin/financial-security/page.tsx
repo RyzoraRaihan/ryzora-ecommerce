@@ -110,7 +110,7 @@ export default async function FinancialSecurityPage({ searchParams }: { searchPa
   const findings = agedPending.length + failed.length + paymentMismatch.length + refundMismatch.length + highActivityActors.length + frequentChanges.length + repeatedFailureActors.length + unreviewedSecurityEvents.length;
   const dataLimited = audit.length === 500 || refunds.length === 500 || payments.length === 500 || securityEvents.length === 500;
   const displayTime = (value: string) => new Date(value).toLocaleString("en-BD", { dateStyle: "medium", timeStyle: "short" });
-  const severityFor = (event: SecurityEvent) => event.event_type === "payment_verification_failed" || event.event_type === "refund_processing_failed" ? "HIGH" : "MEDIUM";
+  const severityFor = (event: SecurityEvent) => { const age = now - new Date(event.created_at).getTime(); if (!acknowledgementByEvent.has(event.id) && age >= 15 * 60000) return "CRITICAL"; return event.event_type === "payment_verification_failed" || event.event_type === "refund_processing_failed" ? "HIGH" : "MEDIUM"; };
 
   return <div className={styles.page}>
     <div className="admin-heading"><div><p className="eyebrow">RYZORA CONTROL CENTRE</p><h1>Financial security</h1><p>Read-only monitoring for payment and refund integrity.</p></div><Link className="button button-light" href="/admin">Back to dashboard</Link></div>
@@ -126,7 +126,7 @@ export default async function FinancialSecurityPage({ searchParams }: { searchPa
         <div><span>High-activity actors · 15 min</span><b>{highActivityActors.length}</b></div>
         <div><span>Failed admin attempts · selected range</span><b>{recentSecurityEvents.length}</b></div>
         <div><span>Unreviewed failed attempts</span><b>{unreviewedSecurityEvents.length}</b></div>
-        <div><span>Unacknowledged critical alerts</span><b>{securityEvents.filter((event) => !acknowledgementByEvent.has(event.id) && now - new Date(event.created_at).getTime() >= 15 * 60000).length}</b></div>
+        <div><span>Critical alerts awaiting acknowledgement (15m+)</span><b>{securityEvents.filter((event) => !acknowledgementByEvent.has(event.id) && now - new Date(event.created_at).getTime() >= 15 * 60000).length}</b></div>
       </div>
       {dataLimited ? <p className={styles.note}>A query reached its 500-record display limit. Counts may be incomplete; review the underlying ledgers before treating this page as a full-period report.</p> : null}
       <section className="admin-panel">
@@ -156,10 +156,10 @@ export default async function FinancialSecurityPage({ searchParams }: { searchPa
         <div className="panel-head"><div><p className="eyebrow">FAILED ADMIN ATTEMPTS</p><h2>Rejected financial operations</h2></div><span>{securityEvents.length} events · selected date range</span></div>
         {repeatedFailureActors.length ? <p className={styles.note}>{repeatedFailureActors.length} admin actor(s) recorded 3 or more failed attempts in the last 15 minutes. Review the related orders.</p> : null}
         {securityEvents.length ? <div className={styles.reviewList}>{securityEvents.slice(0, 50).map((event) => { const review = reviewByEvent.get(event.id); return <article key={event.id}>
-          <div className={styles.reviewHeading}><div><b>{event.event_type.replaceAll("_", " ")}</b><small>Actor {event.actor_id} · {event.error_code ? `Database code ${event.error_code}` : "Database rejected request"} · {displayTime(event.created_at)}</small></div><span className={severityFor(event) === "HIGH" ? styles.highSeverity : styles.mediumSeverity}>{severityFor(event)}</span></div>
+          <div className={styles.reviewHeading}><div><b>{event.event_type.replaceAll("_", " ")}</b><small>Actor {event.actor_id} · {event.error_code ? `Database code ${event.error_code}` : "Database rejected request"} · {displayTime(event.created_at)}</small></div><span className={severityFor(event) === "CRITICAL" ? styles.criticalSeverity : severityFor(event) === "HIGH" ? styles.highSeverity : styles.mediumSeverity}>{severityFor(event)}</span></div>
           <div className={styles.reviewMeta}><Link href={`/admin/orders/${event.order_id}`}>Open related order</Link>{review ? <span className={review.status === "reviewed" ? styles.reviewed : styles.ignored}>{review.status.toUpperCase()} · {displayTime(review.reviewed_at)}</span> : <span className={styles.unreviewed}>UNREVIEWED</span>}</div>
           {review ? <p className={styles.reviewNote}>{review.review_note}<small>Created by {review.created_by} · Last updated by {review.last_updated_by || review.reviewed_by} · Initially reviewed by {review.reviewed_by} · {displayTime(review.reviewed_at)}</small></p> : null}
-          {now - new Date(event.created_at).getTime() >= 15 * 60000 && !acknowledgementByEvent.has(event.id) ? <p className={styles.escalation}>ESCALATED · Awaiting acknowledgement for 15+ minutes</p> : null}
+          {now - new Date(event.created_at).getTime() >= 15 * 60000 && !acknowledgementByEvent.has(event.id) ? <p className={styles.escalation}>CRITICAL ESCALATION · Acknowledgement overdue by 15+ minutes</p> : null}
           <div className={styles.ackRow}>{acknowledgementByEvent.get(event.id) ? <span className={styles.reviewed}>ACKNOWLEDGED · {displayTime(acknowledgementByEvent.get(event.id)!.acknowledged_at)} · {acknowledgementByEvent.get(event.id)!.acknowledged_by}</span> : <form action={acknowledgeFinancialSecurityEvent}><input type="hidden" name="event_id" value={event.id}/><button type="submit">Acknowledge alert</button></form>}</div>
           <form action={reviewFinancialSecurityEvent} className={styles.reviewForm}><input type="hidden" name="event_id" value={event.id}/><select name="status" defaultValue={review?.status || "reviewed"}><option value="reviewed">Mark reviewed</option><option value="ignored">Ignore with reason</option></select><input name="review_note" required minLength={3} maxLength={2000} defaultValue={review?.review_note || ""} placeholder="Admin review note (required)"/><button type="submit">Save review</button></form>
         </article>; })}</div> : <p className="empty-state">No failed financial admin RPC attempts were recorded in this date range.</p>}
