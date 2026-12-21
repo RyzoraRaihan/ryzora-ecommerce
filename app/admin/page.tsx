@@ -42,7 +42,7 @@ export default async function AdminHome() {
     }
   }
   if (paginationError) loadError = new Error("Could not load all recent orders.");
-  const paidRows = monthRows.filter((order) => order.payment_status === "paid" && order.status !== "cancelled");
+  const paidRows = monthRows.filter((order) => order.payment_status === "paid" && !["cancelled", "refunded"].includes(order.status));
   const paidOrderIds = paidRows.map((order) => order.id);
   const idBatches = Array.from({ length: Math.ceil(paidOrderIds.length / 100) }, (_, index) => paidOrderIds.slice(index * 100, (index + 1) * 100));
   const [itemBatches, costBatches] = await Promise.all([
@@ -106,7 +106,7 @@ export default async function AdminHome() {
           <div className="stats-grid admin-overview-grid">
             <div className="stat-card"><span>Total products</span><b>{products ?? 0}</b><small><Link href="/admin/products">Manage catalogue ↗</Link></small></div>
             <div className="stat-card"><span>All-time orders</span><b>{orders ?? 0}</b><small><Link href="/admin/orders">View orders ↗</Link></small></div>
-            <div className="stat-card"><span>30-day paid revenue</span><b>{money(monthOrderValue)}</b><small>Paid orders only · Excludes cancelled orders</small></div>
+            <div className="stat-card"><span>30-day paid revenue</span><b>{money(monthOrderValue)}</b><small>Paid orders only · Excludes cancelled / refunded</small></div>
             <div className="stat-card"><span>30-day gross profit (fully costed orders)</span><b>{fullyCostedPaidRows.length ? money(grossProfit) : "Not enough data"}</b><small>Calculated for {fullyCostedPaidRows.length} of {paidRows.length} paid orders with complete cost records</small></div>
             <div className="stat-card"><span>Pending fulfilment</span><b>{pendingOrders}</b><small><Link href="/admin/orders">Review queue ↗</Link></small></div>
             <div className="stat-card"><span>Low stock</span><b>{lowStock}</b><small><Link href="/admin/inventory">Stock at 1–5 units ↗</Link></small></div>
