@@ -1881,3 +1881,34 @@ body{background:#fff;color:var(--ryzora-charcoal);font-family:'DM Sans',Arial,sa
 .cart-empty .button{background:#f07836;color:white}
 @media(max-width:850px){.cart-layout{grid-template-columns:1fr}.cart-summary{position:static;top:auto}.cart-summary{grid-row:1}}
 @media(max-width:600px){.cart-page{padding-top:32px;padding-bottom:55px}.cart-page-heading{align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:20px}.cart-list-heading{display:none}.cart-item{grid-template-columns:64px minmax(0,1fr) auto;gap:10px;padding:13px 11px}.cart-item-thumb{width:64px;height:68px}.cart-item-copy{gap:5px}.cart-item-copy>a{font-size:11px}.quantity-control{grid-column:2;justify-self:start;height:32px}.quantity-control button{height:30px;width:31px}.quantity-control output{min-width:30px}.cart-line-total{grid-column:3;grid-row:2;font-size:11px;align-self:center}.remove-item{font-size:9px}.cart-list-footer{padding:13px 11px;font-size:9px}.cart-summary{padding:17px}.cart-summary h2{font-size:20px}.cart-empty{padding:40px 15px}}
+
+/* Premium support, trust and footer */
+.footer{margin-top:70px;background:#111113;border-top:1px solid #303035;color:#f0f0ee}
+.footer-trust-strip{background:#1a1a1d;border-bottom:1px solid #303035}
+.footer-trust-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding-top:22px;padding-bottom:22px}
+.footer-trust-grid>div{display:flex;align-items:center;gap:11px;min-width:0}
+.footer-trust-grid>div>span{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border:1px solid #45454b;border-radius:50%;color:#f07836;font-size:16px;font-weight:800}
+.footer-trust-grid p{display:grid;gap:4px;margin:0;min-width:0}
+.footer-trust-grid strong{font-size:11px;color:#f0f0ee}
+.footer-trust-grid small{font-size:9px;line-height:1.4;color:#99999f}
+.footer-inner{display:grid;grid-template-columns:minmax(230px,.85fr) minmax(0,1.5fr);column-gap:55px;row-gap:28px;padding-top:42px;padding-bottom:20px}
+.footer-brand-payment{display:grid;align-content:start;gap:24px}
+.footer-logo{display:block;width:150px;height:auto;max-height:48px;object-fit:contain;object-position:left center;background:#fff;padding:5px;border-radius:3px}
+.footer-tagline{margin:12px 0 5px;color:#f07836;font-size:11px;font-weight:700;letter-spacing:.4px}
+.footer-about{max-width:280px;margin:0;color:#a5a5ab;font-size:10px;line-height:1.8}
+.footer-payments{display:grid;gap:10px;justify-items:start}
+.footer-payment-title{font-size:9px;font-weight:800;letter-spacing:1.2px;color:#e5e5e2}
+.footer-payment-icons{max-width:260px;padding:7px;background:#fff;border-radius:4px}
+.footer-payment-methods-image{display:block;width:100%;height:auto;max-height:37px;object-fit:contain}
+.footer-payment-note{max-width:270px;color:#85858c;font-size:9px;line-height:1.6}
+.footer-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.footer-column{display:grid;align-content:start;justify-items:start;gap:12px}
+.footer-column h2{margin:0 0 5px;color:#f4f4f1;font-size:11px;letter-spacing:.3px}
+.footer-column>a{color:#a6a6ac;font-size:10px;line-height:1.5;transition:color .2s}
+.footer-column>a:hover{color:#f07836}
+.footer-contact small{margin-top:3px;color:#85858c;font-size:9px;line-height:1.6}
+.footer-bottom{grid-column:1/-1;display:flex;justify-content:space-between;gap:15px;padding-top:18px;border-top:1px solid #303035}
+.footer-copyright,.footer-bottom-note{color:#85858c;font-size:9px}
+.footer-bottom-note{color:#b0b0b4}
+@media(max-width:900px){.footer-inner{grid-template-columns:1fr;gap:32px}.footer-brand-payment{grid-template-columns:1fr 1fr;align-items:start}.footer-columns{gap:18px}}
+@media(max-width:600px){.footer{margin-top:45px}.footer-trust-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 12px;padding-top:18px;padding-bottom:18px}.footer-trust-grid>div{gap:8px}.footer-trust-grid>div>span{width:29px;height:29px;flex-basis:29px;font-size:13px}.footer-trust-grid strong{font-size:10px}.footer-trust-grid small{font-size:8px}.footer-inner{padding-top:30px;padding-bottom:16px;gap:25px}.footer-brand-payment{grid-template-columns:1fr;gap:18px}.footer-logo{width:135px}.footer-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 16px}.footer-contact{grid-column:1/-1}.footer-bottom{flex-direction:column;gap:8px}.footer-bottom-note{display:none}}
