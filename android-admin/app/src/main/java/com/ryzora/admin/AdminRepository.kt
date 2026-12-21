@@ -101,7 +101,7 @@ class AdminRepository {
             val req = Request.Builder().url("$baseUrl/rest/v1/$table?select=id$filter")
                 .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
                 .header("Prefer", "count=exact").header("Range", "0-0").build()
-            client.newCall(req).execute().use { response ->
+            return client.newCall(req).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("Could not load $table (${response.code}).")
                 response.header("Content-Range").orEmpty().substringAfter('/').toIntOrNull() ?: 0
             }
