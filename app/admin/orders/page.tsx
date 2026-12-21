@@ -14,7 +14,7 @@ export default async function OrdersAdmin({ searchParams }: { searchParams: Prom
   const q = (params.q ?? "").trim().replace(/[,%()]/g, " ");
   const status = params.status ?? "all";
   const payment = params.payment ?? "all";
-  const isValidDate = (value?: string) => !!value && /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && new Date(value).toISOString().slice(0, 10) === value;
+  const isValidDate = (value?: string) => !!value && /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(value).toISOString().slice(0, 10) === value;
   const from = isValidDate(params.from) ? params.from! : "";
   const to = isValidDate(params.to) ? params.to! : "";
   const supabase = await createClient();
