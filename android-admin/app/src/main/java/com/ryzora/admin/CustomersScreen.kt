@@ -1,6 +1,8 @@
 package com.ryzora.admin
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,7 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun CustomersScreen(customers: List<AdminCustomer>, loading: Boolean, error: String?, onRefresh: () -> Unit, onSetTag: (AdminCustomer, String, Boolean) -> Unit, notesCustomer: AdminCustomer?, notes: List<AdminCustomerNote>, onOpenNotes: (AdminCustomer) -> Unit, onAddNote: (AdminCustomer, String) -> Unit, onDeleteNote: (AdminCustomer, String) -> Unit, onCloseNotes: () -> Unit, modifier: Modifier = Modifier) {
+fun CustomersScreen(customers: List<AdminCustomer>, loading: Boolean, error: String?, onRefresh: () -> Unit, onSetTag: (AdminCustomer, String, Boolean) -> Unit, notesCustomer: AdminCustomer?, notes: List<AdminCustomerNote>, onOpenNotes: (AdminCustomer) -> Unit, onAddNote: (AdminCustomer, String) -> Unit, onDeleteNote: (AdminCustomer, String) -> Unit, onCloseNotes: () -> Unit, profile: AdminCustomerProfile?, onOpenProfile: (AdminCustomer) -> Unit, onCloseProfile: () -> Unit, modifier: Modifier = Modifier) {
     var search by remember { mutableStateOf("") }
     var type by remember { mutableStateOf("All") }
     var segment by remember { mutableStateOf("All") }
@@ -57,6 +59,7 @@ fun CustomersScreen(customers: List<AdminCustomer>, loading: Boolean, error: Str
                         }
                         if (customer.lastOrderNumber.isNotBlank()) Text("Latest order: " + customer.lastOrderNumber, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
                         if (customer.tags.isNotEmpty()) Text("Tags: " + customer.tags.joinToString(), style = MaterialTheme.typography.bodySmall, color = Color(0xFF8A5B3B))
+                        TextButton(onClick = { onOpenProfile(customer) }) { Text("Profile & orders") }
                         TextButton(onClick = { tagCustomer = customer }) { Text("Manage tags") }
                             TextButton(onClick = { onOpenNotes(customer) }) { Text("Private notes") }
                     }
@@ -64,6 +67,51 @@ fun CustomersScreen(customers: List<AdminCustomer>, loading: Boolean, error: Str
             }
             if (filtered.isEmpty() && !loading) item { Text("No customers match these filters.", color = Color.Gray, modifier = Modifier.padding(12.dp)) }
         }
+    }
+    profile?.let { data ->
+        val customer = data.customer
+        AlertDialog(
+            onDismissRequest = onCloseProfile,
+            title = { Text("Customer profile") },
+            text = {
+                Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text(customer.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(if (customer.kind == "Registered") "Registered customer" else "Guest customer", color = Color(0xFFB8794A))
+                    Text("Phone: " + customer.phone.ifBlank { "Not provided" })
+                    if (data.email.isNotBlank()) Text("Email: " + data.email)
+                    Text("Customer since: " + customer.joinedAt.take(10).ifBlank { "Unknown" })
+                    HorizontalDivider()
+                    Text("Purchase summary", fontWeight = FontWeight.Bold)
+                    Text("Orders: " + data.orders.count { it.status != "cancelled" })
+                    Text("Lifetime value: ৳" + "%,.2f".format(data.lifetimeValue))
+                    Text("Average order: ৳" + "%,.2f".format(data.averageOrder))
+                    HorizontalDivider()
+                    Text("Purchase history", fontWeight = FontWeight.Bold)
+                    if (data.orders.isEmpty()) Text("No orders found for this customer.", color = Color.Gray)
+                    data.orders.forEach { order ->
+                        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFDFA))) {
+                            Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(order.number.ifBlank { "Order" }, fontWeight = FontWeight.Bold)
+                                Text(order.placedAt.take(16).replace("T", " "))
+                                Text("Status: " + order.status + " · Payment: " + order.paymentStatus)
+                                Text("Method: " + order.paymentMethod.ifBlank { "Unknown" })
+                                Text("Total: ৳" + "%,.2f".format(order.total), fontWeight = FontWeight.Bold)
+                                if (order.recipient.isNotBlank()) Text("Recipient: " + order.recipient)
+                                if (order.phone.isNotBlank()) Text("Phone: " + order.phone)
+                                if (order.street.isNotBlank() || order.district.isNotBlank() || order.upazila.isNotBlank()) {
+                                    Text("Delivery: " + listOf(order.street, order.upazila, order.district).filter { it.isNotBlank() }.joinToString(", "))
+                                }
+                                if (order.items.isNotEmpty()) {
+                                    Text("Items", fontWeight = FontWeight.SemiBold)
+                                    order.items.forEach { item -> Text(item.name + " ×" + item.quantity + "  ৳" + "%,.2f".format(item.lineTotal), style = MaterialTheme.typography.bodySmall) }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = onCloseProfile) { Text("Close") } }
+        )
     }
     notesCustomer?.let { customer ->
         var draft by remember(customer.id) { mutableStateOf("") }
