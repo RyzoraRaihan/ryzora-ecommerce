@@ -13,6 +13,14 @@ export default function CustomerNotes({ notes, customerUserId, customerPhone, re
   returnPath: string;
 }) {
   const [value, setValue] = useState("");
+  const [search, setSearch] = useState("");
+  const [period, setPeriod] = useState("all");
+  const filteredNotes = notes.filter((note) => {
+    const matchesSearch = note.note.toLowerCase().includes(search.trim().toLowerCase());
+    const age = Date.now() - new Date(note.created_at).getTime();
+    const matchesPeriod = period === "all" || (period === "7" && age <= 7 * 86400000) || (period === "30" && age <= 30 * 86400000);
+    return matchesSearch && matchesPeriod;
+  });
   return (
     <section className={styles.notesPanel}>
       <div className={styles.notesHeading}>
@@ -34,7 +42,7 @@ export default function CustomerNotes({ notes, customerUserId, customerPhone, re
             <p>{note.note}</p>
             {note.updated_at !== note.created_at && <small>Updated {new Date(note.updated_at).toLocaleString("en-BD", { dateStyle: "medium", timeStyle: "short" })}</small>}
           </article>
-        )) : <div className={styles.notesEmpty}>No internal notes yet. Add the first note above.</div>}
+        )) : <div className={styles.notesEmpty}>{notes.length ? "No notes match this search or date filter." : "No internal notes yet. Add the first note above."}</div>}
       </div>
     </section>
   );
