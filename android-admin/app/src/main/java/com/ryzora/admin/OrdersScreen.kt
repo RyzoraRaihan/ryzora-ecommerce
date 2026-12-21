@@ -1,6 +1,7 @@
 package com.ryzora.admin
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +23,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,14 +38,15 @@ fun OrdersScreen(
     loading: Boolean,
     error: String?,
     onRefresh: () -> Unit,
-    onUpdateStatus: (String, String) -> Unit
+    onUpdateStatus: (String, String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     var filter by remember { mutableStateOf("all") }
     val visibleOrders = remember(orders, filter) {
         if (filter == "all") orders else orders.filter { it.status == filter }
     }
     LazyColumn(
-        Modifier.fillMaxSize().padding(horizontal = 16.dp),
+        modifier.fillMaxSize().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
@@ -55,7 +58,7 @@ fun OrdersScreen(
                     }
                     OutlinedButton(onClick = onRefresh, enabled = !loading) { Text("Refresh") }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("all", "pending", "confirmed", "processing", "shipped", "delivered", "cancelled").forEach { value ->
                         if (filter == value) Button(onClick = { filter = value }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp)) { Text(value.replaceFirstChar { it.uppercase() }) }
                         else OutlinedButton(onClick = { filter = value }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp)) { Text(value.replaceFirstChar { it.uppercase() }) }
