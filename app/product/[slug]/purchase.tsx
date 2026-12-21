@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { trackMetaEvent } from "@/components/meta-pixel";
 import { useRouter } from "next/navigation";
-type Item={id:string;name:string;price:number;slug:string};
+type Item={id:string;name:string;price:number;slug:string;image?:string|null};
 export function AddToCart({product,disabled}:{product:Item;disabled:boolean}) {
  const [added,setAdded]=useState(false);
  const router=useRouter();
