@@ -3350,3 +3350,23 @@ body{background:#f2ede5;color:#382b25}
   .category-admin-card{padding:13px}
   .category-admin-grid h2,.category-admin-list>h2{font-size:16px}
 }
+
+
+/* Admin mobile shell: keep account and sign-out access available on small screens. */
+@media(max-width:900px){
+ .admin-sidebar-bottom{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:9px 2px 0;border-top:1px solid #29292e}
+ .admin-sidebar-bottom .admin-store-link{display:none}
+ .admin-sidebar-bottom .admin-account{flex:1;min-width:0;gap:8px;padding:0;border:0}
+ .admin-sidebar-bottom .admin-avatar{width:27px;height:27px;flex-basis:27px;font-size:10px}
+ .admin-sidebar-bottom .admin-account-copy b{font-size:9px}
+ .admin-sidebar-bottom .admin-account-copy small{max-width:min(48vw,260px);font-size:8px}
+ .admin-sidebar-bottom form{flex:0 0 auto}
+ .admin-sidebar-bottom .admin-signout{width:auto;min-height:34px;padding:0 10px;border:1px solid #493426;border-radius:7px;background:#211914;color:#f0a477;font-size:9px}
+ .admin-sidebar-bottom .admin-signout:hover{border-color:#895637;background:#2a1e17;color:#ffc09a}
+}
+@media(max-width:560px){
+ .admin-sidebar-bottom{margin-top:8px;padding-top:8px}
+ .admin-sidebar-bottom .admin-account-copy small{max-width:46vw}
+ .admin-sidebar-bottom .admin-signout{min-height:32px;padding:0 9px}
+}
+@media(prefers-reduced-motion:reduce){.admin-nav-link,.admin-notification-bell{transition:none}}
