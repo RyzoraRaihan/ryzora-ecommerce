@@ -62,6 +62,7 @@ class AdminViewModel : ViewModel() {
     var customers by mutableStateOf<List<AdminCustomer>>(emptyList()); private set
     var customerNotes by mutableStateOf<List<AdminCustomerNote>>(emptyList()); private set
     var notesCustomer by mutableStateOf<AdminCustomer?>(null); private set
+    var profileCustomer by mutableStateOf<AdminCustomerProfile?>(null); private set
     var productsLoading by mutableStateOf(false); private set
     var productsError by mutableStateOf<String?>(null); private set
     var busy by mutableStateOf(false); private set
@@ -138,6 +139,17 @@ class AdminViewModel : ViewModel() {
             finally { productsLoading = false }
         }
     }
+
+    fun openCustomerProfile(customer: AdminCustomer) {
+        val active = session ?: return
+        productsLoading = true; productsError = null
+        viewModelScope.launch {
+            try { profileCustomer = repository.loadCustomerProfile(active, customer) }
+            catch (e: Exception) { productsError = e.message ?: "Could not load customer profile." }
+            finally { productsLoading = false }
+        }
+    }
+    fun closeCustomerProfile() { profileCustomer = null }
 
     fun openCustomerNotes(customer: AdminCustomer) {
         val active = session ?: return
@@ -369,7 +381,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
         else if (selected == "Categories") CategoriesScreen(vm.categories, vm.productsLoading, vm.productsError, { vm.loadCategories() }, { vm.saveCategory(it) }, { vm.deleteCategory(it) }, Modifier.padding(padding))
         else if (selected == "Hero banners") BannersScreen(vm.banners, vm.productsLoading, vm.productsError, { vm.loadBanners() }, { vm.saveBanner(it) }, { vm.deleteBanner(it) }, Modifier.padding(padding))
         else if (selected == "Coupons") CouponsScreen(vm.coupons, vm.productsLoading, vm.productsError, { vm.loadCoupons() }, { vm.createCoupon(it) }, { id, active -> vm.setCouponActive(id, active) }, { vm.deleteCoupon(it) }, Modifier.padding(padding))
-        else if (selected == "Customers") CustomersScreen(vm.customers, vm.productsLoading, vm.productsError, { vm.loadCustomers() }, { customer, tag, enabled -> vm.setCustomerTag(customer, tag, enabled) }, vm.notesCustomer, vm.customerNotes, { vm.openCustomerNotes(it) }, { customer, note -> vm.addCustomerNote(customer, note) }, { customer, noteId -> vm.deleteCustomerNote(customer, noteId) }, { vm.closeCustomerNotes() }, Modifier.padding(padding))
+        else if (selected == "Customers") CustomersScreen(vm.customers, vm.productsLoading, vm.productsError, { vm.loadCustomers() }, { customer, tag, enabled -> vm.setCustomerTag(customer, tag, enabled) }, vm.notesCustomer, vm.customerNotes, { vm.openCustomerNotes(it) }, { customer, note -> vm.addCustomerNote(customer, note) }, { customer, noteId -> vm.deleteCustomerNote(customer, noteId) }, { vm.closeCustomerNotes() }, vm.profileCustomer, { vm.openCustomerProfile(it) }, { vm.closeCustomerProfile() }, Modifier.padding(padding))
         else FeaturePlaceholder(selected, Modifier.padding(padding))
     }
 }
