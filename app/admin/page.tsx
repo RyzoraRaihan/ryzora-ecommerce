@@ -18,7 +18,7 @@ export default async function AdminHome() {
     supabase.from("products").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id,order_number,status,total_amount,placed_at,shipping_address").order("placed_at", { ascending: false }).limit(8),
-    supabase.from("orders").select("status,total_amount").gte("placed_at", since.toISOString()).limit(5000),
+    supabase.from("orders").select("status,total_amount,placed_at").gte("placed_at", since.toISOString()).limit(5000),
     supabase.from("products").select("id,stock_quantity,is_active"),
   ]);
 
