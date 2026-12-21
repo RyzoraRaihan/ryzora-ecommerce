@@ -11,5 +11,5 @@ export default async function EditProduct({ params }: { params: Promise<{ id: st
     supabase.from("categories").select("id,name").order("sort_order")
   ]);
   if (!data) notFound();
-  return <><div className="admin-heading"><div><p className="eyebrow">CATALOGUE</p><h1>Edit product</h1></div><Link href="/admin/products">← Back to products</Link></div><div className="admin-panel form-panel"><ProductForm product={data} categories={categories ?? []}/></div></>;
+  return <><div className="admin-heading"><div><p className="eyebrow">CATALOGUE</p><h1>Edit product</h1></div><Link href="/admin/products">← Back to products</Link></div><div className="admin-panel form-panel admin-product-editor"><ProductForm product={data} categories={categories ?? []}/></div></>;
 }
