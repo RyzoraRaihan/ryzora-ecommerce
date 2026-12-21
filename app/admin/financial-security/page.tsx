@@ -59,7 +59,7 @@ export default async function FinancialSecurityPage({ searchParams }: { searchPa
         .in("event_id", securityEvents.map((event) => event.id))
     : { data: [], error: null };
   const eventReviews = (reviewsResult.data ?? []) as EventReview[];
-  const reviewByEvent = new Map(eventReviews.map((review) => [review.event_id, review]));
+  const reviewByEvent = new Map(eventReviews.map((review) => [review.event_id, review]));\n  const unreviewedSecurityEvents = securityEvents.filter((event) => !reviewByEvent.has(event.id));
   const loadError = auditResult.error || refundsResult.error || paymentsResult.error || securityEventsResult.error || reviewsResult.error;
   const orderBatches = await Promise.all(Array.from({ length: Math.ceil(orderIds.length / 100) }, (_, i) =>
     supabase.from("orders").select("id,order_number,currency,total_amount,status,payment_status")
@@ -101,7 +101,7 @@ export default async function FinancialSecurityPage({ searchParams }: { searchPa
     if (now - new Date(event.created_at).getTime() <= 15 * 60000) actorFailureCounts.set(event.actor_id, (actorFailureCounts.get(event.actor_id) ?? 0) + 1);
   }
   const repeatedFailureActors = [...actorFailureCounts.entries()].filter(([, count]) => count >= 3);
-  const findings = agedPending.length + failed.length + paymentMismatch.length + refundMismatch.length + highActivityActors.length + frequentChanges.length + repeatedFailureActors.length;
+  const findings = agedPending.length + failed.length + paymentMismatch.length + refundMismatch.length + highActivityActors.length + frequentChanges.length + repeatedFailureActors.length + unreviewedSecurityEvents.length;
   const dataLimited = audit.length === 500 || refunds.length === 500 || payments.length === 500 || securityEvents.length === 500;
   const displayTime = (value: string) => new Date(value).toLocaleString("en-BD", { dateStyle: "medium", timeStyle: "short" });
   const severityFor = (event: SecurityEvent) => event.event_type === "payment_verification_failed" || event.event_type === "refund_processing_failed" ? "HIGH" : "MEDIUM";
@@ -110,7 +110,7 @@ export default async function FinancialSecurityPage({ searchParams }: { searchPa
     <div className="admin-heading"><div><p className="eyebrow">RYZORA CONTROL CENTRE</p><h1>Financial security</h1><p>Read-only monitoring for payment and refund integrity.</p></div><Link className="button button-light" href="/admin">Back to dashboard</Link></div>
     {loadError || orderError ? <div className="admin-panel" role="alert"><p className="empty-state">Security monitoring data could not be fully loaded. No partial result is presented as complete. Check Admin database permissions and refresh.</p></div> : <>
       <form className={styles.dateFilter} method="get"><label>From <input type="date" name="from" defaultValue={validFrom || fromDate.toISOString().slice(0,10)} /></label><label>To <input type="date" name="to" defaultValue={validTo || toDate.toISOString().slice(0,10)} /></label><button type="submit">Apply date range</button><Link href="/admin/financial-security">Reset · 7 days</Link></form>
-      <div className={styles.statusBanner}><span className={findings ? styles.warningDot : styles.okDot}/><div><b>{findings ? `${findings} monitoring signal(s) need review` : "No current monitoring signals"}</b><small>Rules inspect recorded ledger data only. They do not detect failed database requests that were never logged.</small></div></div>
+      <div className={styles.statusBanner}><span className={findings ? styles.warningDot : styles.okDot}/><div><b>{findings ? `${findings} monitoring signal(s) need review` : "No monitoring signals in the selected date range"}</b><small>Rules inspect recorded ledger data only. They do not detect failed database requests that were never logged.</small></div></div>
       <div className={styles.metrics}>
         <div><span>Audit events · 7 days</span><b>{audit.length}</b></div>
         <div><span>Pending refunds · 24h+</span><b>{agedPending.length}</b></div>
@@ -118,7 +118,7 @@ export default async function FinancialSecurityPage({ searchParams }: { searchPa
         <div><span>Payment amount/currency flags</span><b>{paymentMismatch.length}</b></div>
         <div><span>Processed refund currency flags</span><b>{refundMismatch.length}</b></div>
         <div><span>High-activity actors · 15 min</span><b>{highActivityActors.length}</b></div>
-        <div><span>Failed admin attempts · 7 days</span><b>{recentSecurityEvents.length}</b></div>
+        <div><span>Failed admin attempts · selected range</span><b>{recentSecurityEvents.length}</b></div>\n        <div><span>Unreviewed failed attempts</span><b>{unreviewedSecurityEvents.length}</b></div>
       </div>
       {dataLimited ? <p className={styles.note}>A query reached its 500-record display limit. Counts may be incomplete; review the underlying ledgers before treating this page as a full-period report.</p> : null}
       <section className="admin-panel">
