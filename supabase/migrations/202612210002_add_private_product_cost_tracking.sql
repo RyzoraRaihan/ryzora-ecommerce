@@ -61,3 +61,5 @@ create trigger order_items_snapshot_cost
 
 comment on table public.product_costs is 'Private admin-only purchase cost per product. Never exposed in storefront product data.';
 comment on table public.order_item_costs is 'Private immutable purchase-cost snapshots for order items created after cost tracking is enabled.';
+
+revoke all on function public.snapshot_order_item_cost() from public, anon, authenticated;
