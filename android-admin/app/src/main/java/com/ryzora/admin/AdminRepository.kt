@@ -155,7 +155,7 @@ class AdminRepository {
             val review = reviewById[id]
             FinancialSecurityEvent(id, row.optString("event_type"), row.optString("order_id"), row.optString("refund_id").takeIf { it.isNotBlank() }, row.optString("actor_id"), row.optString("error_code").takeIf { it.isNotBlank() }, created, severity, ackById[id], review?.first, review?.second)
         }
-        val notifications = JSONArray(execute(request("/rest/v1/financial_security_notifications?select=id&order=created_at.desc&limit=50", session.accessToken)))
+        val notifications = JSONArray(execute(request("/rest/v1/financial_security_unread_notifications?select=id&order=created_at.desc&limit=50", session.accessToken)))
         FinancialSecurityData(mapped, notifications.length(), agedPending, failed.length(), audit.length())
     }
 
