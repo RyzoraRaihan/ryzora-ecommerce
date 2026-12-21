@@ -85,12 +85,14 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
         </div>
         {refundsError ? <p className={styles.activityNote}>Refund records could not be loaded. Refresh or check the database migration.</p> : null}
         {refunds?.length ? <ol className={styles.refundList}>{refunds.map((refund) => <li key={refund.id}>
-          <div className={styles.refundRecordTop}><b>{money(refund.amount)} · {refund.refund_method.replaceAll("_"," ")}</b><span className={refund.status === "processed" ? styles.refundProcessed : styles.refundPending}>{refund.status}</span></div>
+          <div className={styles.refundRecordTop}><b>{money(refund.amount)} · {refund.refund_method.replaceAll("_"," ")}</b><span className={refund.status === "processed" ? styles.refundProcessed : refund.status === "failed" ? styles.refundFailed : refund.status === "cancelled" ? styles.refundCancelled : styles.refundPending}>{refund.status}</span></div>
           <p>{refund.reason}</p>
           <time>{new Date(refund.created_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</time>
           {refund.provider_reference ? <small>Transaction: {refund.provider_reference}</small> : null}
           {refund.processed_at ? <small>Verified: {new Date(refund.processed_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</small> : null}
-          {refund.notes ? <small>Note: {refund.notes}</small> : null}\n          {refund.failure_reason ? <small>Failure reason: {refund.failure_reason}</small> : null}\n          {refund.failed_at ? <small>Failed: {new Date(refund.failed_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</small> : null}
+          {refund.notes ? <small>Note: {refund.notes}</small> : null}
+          {refund.failure_reason ? <small>Failure reason: {refund.failure_reason}</small> : null}
+          {refund.failed_at ? <small>Failed: {new Date(refund.failed_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</small> : null}
           {refund.status === "pending" ? <>
             <form action={processRefund} className={styles.refundProcessForm}>
               <input type="hidden" name="refund_id" value={refund.id}/><input type="hidden" name="order_id" value={order.id}/>
