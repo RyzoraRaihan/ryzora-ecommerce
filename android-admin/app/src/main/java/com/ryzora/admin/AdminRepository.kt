@@ -100,7 +100,7 @@ class AdminRepository {
         require(category.slug.matches(Regex("[a-z0-9]+(?:-[a-z0-9]+)*"))) { "Enter a valid URL slug." }
         require(category.sortOrder >= 0) { "Display order cannot be negative." }
         val payload = JSONObject().put("name", category.name.trim()).put("slug", category.slug)
-            .put("description", category.description.ifBlank { JSONObject.NULL })
+            .put("description", if (category.description.isBlank()) JSONObject.NULL else category.description)
             .put("sort_order", category.sortOrder).put("is_active", category.active)
         val url = if (category.id.isBlank()) "$baseUrl/rest/v1/categories" else "$baseUrl/rest/v1/categories?id=eq.${category.id}"
         val builder = Request.Builder().url(url).header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
@@ -138,8 +138,8 @@ class AdminRepository {
             .put("price", product.price).put("compare_at_price", product.compareAtPrice ?: JSONObject.NULL)
             .put("stock_quantity", product.stock)
             .put("category_id", product.categoryId ?: JSONObject.NULL)
-            .put("short_description", product.shortDescription.ifBlank { JSONObject.NULL })
-            .put("description", product.description.ifBlank { JSONObject.NULL })
+            .put("short_description", if (product.shortDescription.isBlank()) JSONObject.NULL else product.shortDescription)
+            .put("description", if (product.description.isBlank()) JSONObject.NULL else product.description)
             .put("is_active", product.active).put("is_featured", product.featured)
         val url = if (product.id.isBlank()) "$baseUrl/rest/v1/products" else "$baseUrl/rest/v1/products?id=eq.${product.id}"
         val builder = Request.Builder().url(url).header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
