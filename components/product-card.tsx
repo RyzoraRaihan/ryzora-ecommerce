@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Product } from "@/lib/types";
 import { money } from "@/lib/types";
 import Link from "next/link";
@@ -8,7 +9,7 @@ export function ProductCard({ product }: { product: Product }) {
   const imageAlt = primaryImage?.alt_text?.trim() || `${product.name} product image - RYZORA Bangladesh`;
   return <article className="product-card">
     <Link href={`/product/${product.slug}`} className="product-image">
-      {image ? <img src={image} alt={imageAlt} loading="lazy" decoding="async" /> : <div className="image-placeholder">R</div>}
+      {image ? <Image src={image} alt={imageAlt} width={600} height={600} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" quality={75} loading="lazy" /> : <div className="image-placeholder">R</div>}
       {product.compare_at_price !== null && product.compare_at_price > product.price ? <span className="tag sale-tag">Flash Sale</span> : product.is_featured && <span className="tag">Featured</span>}
     </Link>
     <div className="product-info"><p className="eyebrow">{product.sku ?? "RYZORA SELECT"}</p><Link href={`/product/${product.slug}`}><h3>{product.name}</h3></Link>
