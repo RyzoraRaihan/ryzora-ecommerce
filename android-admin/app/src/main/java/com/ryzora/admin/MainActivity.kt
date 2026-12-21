@@ -99,6 +99,26 @@ class AdminViewModel : ViewModel() {
         }
     }
 
+    fun processRefund(id: String, reference: String) {
+        val active = session ?: return
+        viewModelScope.launch {
+            productsLoading = true; productsError = null
+            try { repository.processRefund(active, id, reference); refunds = repository.loadRefunds(active) }
+            catch (e: Exception) { productsError = e.message ?: "Could not process refund." }
+            finally { productsLoading = false }
+        }
+    }
+
+    fun setRefundOutcome(id: String, outcome: String, reason: String = "") {
+        val active = session ?: return
+        viewModelScope.launch {
+            productsLoading = true; productsError = null
+            try { repository.setRefundOutcome(active, id, outcome, reason); refunds = repository.loadRefunds(active) }
+            catch (e: Exception) { productsError = e.message ?: "Could not update refund." }
+            finally { productsLoading = false }
+        }
+    }
+
     fun loadOrders() {
         val active = session ?: return
         viewModelScope.launch {
@@ -388,7 +408,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
     ) { padding ->
         if (selected == "Overview") DashboardContent(vm, session, Modifier.padding(padding))
         else if (selected == "Orders") OrdersScreen(vm.orders, vm.ordersLoading, vm.ordersError, { vm.loadOrders() }, { id, status -> vm.updateOrderStatus(id, status) }, Modifier.padding(padding))
-        else if (selected == "Refunds") RefundsScreen(vm.refunds, vm.productsLoading, vm.productsError, { vm.loadRefunds() }, Modifier.padding(padding))
+        else if (selected == "Refunds") RefundsScreen(vm.refunds, vm.productsLoading, vm.productsError, { vm.loadRefunds() }, { id, reference -> vm.processRefund(id, reference) }, { id, outcome, reason -> vm.setRefundOutcome(id, outcome, reason) }, Modifier.padding(padding))
         else if (selected == "Products") ProductsScreen(vm.products, vm.categories, vm.productsLoading, vm.productsError, { vm.loadProducts() }, { vm.saveProduct(it) }, { id, active -> vm.setProductVisibility(id, active) }, Modifier.padding(padding))
         else if (selected == "Inventory") InventoryScreen(vm.products, vm.productsLoading, vm.productsError, { vm.loadProducts() }, { selected = "Products" }, Modifier.padding(padding))
         else if (selected == "Categories") CategoriesScreen(vm.categories, vm.productsLoading, vm.productsError, { vm.loadCategories() }, { vm.saveCategory(it) }, { vm.deleteCategory(it) }, Modifier.padding(padding))
