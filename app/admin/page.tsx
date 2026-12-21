@@ -24,7 +24,7 @@ export default async function AdminHome() {
     supabase.from("refunds").select("id,order_id,amount,status,created_at").order("created_at", { ascending: false }).limit(1000),
   ]);
 
-  let loadError = productsError || ordersError || recentError || monthError || stockError || refundError;
+  let loadError: { message: string } | null = productsError || ordersError || recentError || monthError || stockError || refundError;
   type DashboardOrder = { id: string; status: string; payment_status: string; total_amount: number | null; subtotal: number | null; discount_amount: number | null; placed_at: string };
   let monthRows = (monthOrders ?? []) as unknown as DashboardOrder[];
   let paginationError = false;
