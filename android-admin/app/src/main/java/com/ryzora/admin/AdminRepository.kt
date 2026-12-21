@@ -111,7 +111,7 @@ class AdminRepository {
         }
         val products = count("products")
         val orders = count("orders")
-        val customers = count("customers")
+        val customers = count("user_roles", "&role=eq.customer")
         val lowStock = count("products", "&is_active=eq.true&stock_quantity=lte.5")
         val rows = JSONArray(execute(request("/rest/v1/orders?select=order_number,status,total_amount&order=placed_at.desc&limit=6", session.accessToken)))
         val recent = (0 until rows.length()).map { index ->
