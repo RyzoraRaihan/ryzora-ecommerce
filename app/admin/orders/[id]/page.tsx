@@ -32,7 +32,7 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
     .order("changed_at", { ascending: true });
   const { data: paymentRefundAudit, error: paymentRefundAuditError } = await supabase
     .from("payment_refund_audit")
-    .select("id,entity_type,entity_id,action,actor_role,old_values,new_values,created_at")
+    .select("id,entity_type,entity_id,action,actor_id,actor_role,old_values,new_values,created_at")
     .eq("order_id", id)
     .order("created_at", { ascending: false })
     .limit(100);
@@ -178,6 +178,7 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
         {paymentRefundAuditError ? <p className={styles.activityNote}>Audit history could not be loaded. Check that the payment/refund audit migration is applied and Admin read access is available.</p> : paymentRefundAudit?.length ? <ol className={styles.refundList}>{paymentRefundAudit.map((event) => <li key={event.id}>
           <div className={styles.refundRecordTop}><b>{event.entity_type === "payment" ? "Payment" : "Refund"} · {event.action.toLowerCase()}</b><span className={styles.refundPending}>{event.actor_role || "system / service"}</span></div>
           <time>{new Date(event.created_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</time>
+          <small>Actor ID: {event.actor_id || "Not available (service / system context)"}</small>
           <details><summary>View recorded change</summary>
             {event.old_values ? <><small>Before</small><pre>{JSON.stringify(event.old_values,null,2)}</pre></> : null}
             {event.new_values ? <><small>After</small><pre>{JSON.stringify(event.new_values,null,2)}</pre></> : null}
