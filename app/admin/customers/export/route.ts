@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
-  const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle();
+  const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle();
   if (role?.role !== "admin") return new Response("Forbidden", { status: 403 });
 
   const params = new URL(request.url).searchParams;
