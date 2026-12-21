@@ -66,7 +66,7 @@ export default async function ProductPage({ params }: { params: Promise<{slug:st
   };
   return <main className="container detail-page">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema).replace(/</g, "\\u003c") }} />
-    <div className="detail-image">{image ? <img src={image} alt={imageAlt}/> : <div className="image-placeholder">R</div>}</div>
+    <div className="detail-image">{image ? <img src={image} alt={imageAlt} loading="eager" fetchPriority="high" decoding="async"/> : <div className="image-placeholder">R</div>}</div>
     <div className="detail-copy"><p className="eyebrow">RYZORA COLLECTION</p><h1>{product.name}</h1><div className="detail-price-row"><p className="detail-price">{money(product.price)}</p>{product.compare_at_price && product.compare_at_price > product.price && <><del>{money(product.compare_at_price)}</del><span className="tag sale-tag">Flash Sale</span></>}</div><p>{product.short_description || product.description || "A quality pick from RYZORA."}</p><p className={product.stock_quantity>0?"stock":"out-stock"}>{product.stock_quantity>0?`${product.stock_quantity} available`:"Currently unavailable"}</p><AddToCart product={{id:product.id,name:product.name,price:product.price,slug:product.slug}} disabled={product.stock_quantity<1}/><div className="detail-description">{product.description}</div></div>
   </main>;
 }
