@@ -7,7 +7,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -29,17 +28,6 @@ fun CustomersScreen(customers: List<AdminCustomer>, loading: Boolean, error: Str
     var sortBy by remember { mutableStateOf("Spend") }
     val context = LocalContext.current
     val tagOptions = listOf("VIP", "PRIORITY", "FOLLOW_UP", "WHOLESALE")
-    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri: Uri? ->
-        if (uri != null) {
-            try {
-                val header = "Name,Type,Phone,Orders,Total Spent,Latest Order,Tags"
-                val lines = filtered.map { customer ->
-                    listOf(customer.name, customer.kind, customer.phone, customer.orderCount.toString(), customer.totalSpent.toString(), customer.lastOrderNumber, customer.tags.joinToString(";")).joinToString(",") { it.replace(",", " ").replace("\n", " ") }
-                }
-                context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write(header + "\n" + lines.joinToString("\n")) }
-            } catch (e: Exception) { android.widget.Toast.makeText(context, e.message ?: "Export failed", android.widget.Toast.LENGTH_LONG).show() }
-        }
-    }
     val filtered = customers.filter { c ->
         (type == "All" || c.kind == type) &&
         (segment == "All" || (segment == "Repeat" && c.orderCount > 1) || (segment == "No orders" && c.orderCount == 0) || (segment == "Active" && c.orderCount > 0)) &&
@@ -50,6 +38,21 @@ fun CustomersScreen(customers: List<AdminCustomer>, loading: Boolean, error: Str
         "Name" -> list.sortedBy { it.name.lowercase() }
         else -> list.sortedByDescending { it.totalSpent }
     } }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri: Uri? ->
+        if (uri != null) {
+            try {
+                val header = "Name,Type,Phone,Orders,Total Spent,Latest Order,Tags"
+                val lines = filtered.map { customer ->
+                    listOf(customer.name, customer.kind, customer.phone, customer.orderCount.toString(), customer.totalSpent.toString(), customer.lastOrderNumber, customer.tags.joinToString(";"))
+                        .joinToString(",") { value -> "\"" + value.replace("\"", "\"\"").replace("\n", " ") + "\"" }
+                }
+                context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write("\uFEFF" + header + "\n" + lines.joinToString("\n")) }
+                    ?: error("Unable to write CSV file.")
+            } catch (e: Exception) {
+                android.widget.Toast.makeText(context, e.message ?: "Export failed", android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+    }
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Column { Text("Customers", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold); Text(customers.size.toString() + " customer profiles", color = Color.Gray) }
