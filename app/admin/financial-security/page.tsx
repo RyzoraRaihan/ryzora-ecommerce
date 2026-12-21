@@ -15,6 +15,7 @@ type OrderRow = { id: string; order_number: string; currency: string; total_amou
 type SecurityEvent = { id: string; event_type: string; order_id: string; refund_id: string | null; actor_id: string; error_code: string | null; created_at: string };
 type EventReview = { event_id: string; status: "reviewed" | "ignored"; review_note: string; reviewed_by: string; reviewed_at: string; last_updated_by: string | null; created_by: string };
 type EventAcknowledgement = { event_id: string; acknowledged_by: string; acknowledged_at: string };
+type SecurityNotification = { id: string; event_id: string; event_type: string; order_id: string; refund_id: string | null; severity: "high" | "medium"; title: string; summary: string; created_at: string };
 
 export default async function FinancialSecurityPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
   const params = await searchParams;
@@ -30,8 +31,9 @@ export default async function FinancialSecurityPage({ searchParams }: { searchPa
   const fromIso = fromDate.toISOString();
   const toIso = toDate.toISOString();
   const now = Date.now();
+  const dailyFromIso = new Date(now - 24 * 3600000).toISOString();
   const supabase = await createClient();
-  const [auditResult, refundsResult, paymentsResult, securityEventsResult] = await Promise.all([
+  const [auditResult, refundsResult, paymentsResult, securityEventsResult, notificationsResult, dailyEventsResult, dailyAuditResult, dailyFailedRefundsResult, allPendingRefundsResult] = await Promise.all([
     supabase.from("payment_refund_audit")
       .select("id,entity_type,entity_id,order_id,action,actor_id,actor_role,old_values,new_values,created_at")
       .gte("created_at", fromIso).lte("created_at", toIso)
@@ -49,11 +51,38 @@ export default async function FinancialSecurityPage({ searchParams }: { searchPa
       .select("id,event_type,order_id,refund_id,actor_id,error_code,created_at")
       .gte("created_at", fromIso).lte("created_at", toIso)
       .order("created_at", { ascending: false }).limit(500),
+    supabase.from("financial_security_notifications")
+      .select("id,event_id,event_type,order_id,refund_id,severity,title,summary,created_at")
+      .gte("created_at", fromIso).lte("created_at", toIso)
+      .order("created_at", { ascending: false }).limit(50),
+    supabase.from("financial_security_events")
+      .select("id,event_type,order_id,refund_id,actor_id,error_code,created_at")
+      .gte("created_at", dailyFromIso).order("created_at", { ascending: false }).limit(500),
+    supabase.from("payment_refund_audit")
+      .select("id,created_at").gte("created_at", dailyFromIso)
+      .order("created_at", { ascending: false }).limit(500),
+    supabase.from("refunds")
+      .select("id,order_id,amount,currency,status,created_at").eq("status", "failed")
+      .gte("created_at", dailyFromIso).order("created_at", { ascending: false }).limit(500),
+    supabase.from("refunds")
+      .select("id,order_id,amount,currency,status,created_at").eq("status", "pending")
+      .order("created_at", { ascending: false }).limit(500),
   ]);
   const audit = (auditResult.data ?? []) as AuditEvent[];
   const refunds = (refundsResult.data ?? []) as RefundRow[];
   const payments = (paymentsResult.data ?? []) as PaymentRow[];
   const securityEvents = (securityEventsResult.data ?? []) as SecurityEvent[];
+  const notifications = (notificationsResult.data ?? []) as SecurityNotification[];
+  const dailySecurityEvents = (dailyEventsResult.data ?? []) as SecurityEvent[];
+  const dailyAudit = dailyAuditResult.data ?? [];
+  const dailyFailedRefunds = dailyFailedRefundsResult.data ?? [];
+  const allPendingRefunds = (allPendingRefundsResult.data ?? []) as RefundRow[];
+  const dailyAcknowledgementsResult = dailySecurityEvents.length
+    ? await supabase.from("financial_security_event_acknowledgements").select("event_id").in("event_id", dailySecurityEvents.map((event) => event.id))
+    : { data: [], error: null };
+  const dailyAcknowledgedIds = new Set((dailyAcknowledgementsResult.data ?? []).map((row: { event_id: string }) => row.event_id));
+  const dailyCriticalAwaiting = dailySecurityEvents.filter((event) => !dailyAcknowledgedIds.has(event.id) && now - new Date(event.created_at).getTime() >= 15 * 60000);
+  const dailyAgedPending = allPendingRefunds.filter((refund) => now - new Date(refund.created_at).getTime() > 24 * 3600000);
   const reviewsResult = securityEvents.length
     ? await supabase.from("financial_security_event_reviews")
         .select("event_id,status,review_note,reviewed_by,reviewed_at,last_updated_by,created_by")
@@ -65,7 +94,7 @@ export default async function FinancialSecurityPage({ searchParams }: { searchPa
   const eventReviews = (reviewsResult.data ?? []) as EventReview[];
   const reviewByEvent = new Map(eventReviews.map((review) => [review.event_id, review]));
   const unreviewedSecurityEvents = securityEvents.filter((event) => !reviewByEvent.has(event.id));
-  const loadError = auditResult.error || refundsResult.error || paymentsResult.error || securityEventsResult.error || reviewsResult.error || acknowledgementResult.error;
+  const loadError = auditResult.error || refundsResult.error || paymentsResult.error || securityEventsResult.error || notificationsResult.error || dailyEventsResult.error || dailyAuditResult.error || dailyFailedRefundsResult.error || allPendingRefundsResult.error || dailyAcknowledgementsResult.error || reviewsResult.error || acknowledgementResult.error;
   const orderIds = [...new Set([...refunds.map((r) => r.order_id), ...payments.map((p) => p.order_id), ...audit.map((e) => e.order_id), ...securityEvents.map((e) => e.order_id)])];
   const orderBatches = await Promise.all(Array.from({ length: Math.ceil(orderIds.length / 100) }, (_, i) =>
     supabase.from("orders").select("id,order_number,currency,total_amount,status,payment_status")
@@ -128,6 +157,17 @@ export default async function FinancialSecurityPage({ searchParams }: { searchPa
         <div><span>Unreviewed failed attempts</span><b>{unreviewedSecurityEvents.length}</b></div>
         <div><span>Critical alerts awaiting acknowledgement (15m+)</span><b>{securityEvents.filter((event) => !acknowledgementByEvent.has(event.id) && now - new Date(event.created_at).getTime() >= 15 * 60000).length}</b></div>
       </div>
+      <section className="admin-panel">
+        <div className="panel-head"><div><p className="eyebrow">DAILY SECURITY REPORT</p><h2>Last 24 hours</h2></div><span>Rolling 24-hour snapshot</span></div>
+        <div className={styles.dailyReport}>
+          <div><span>New security alerts</span><b>{dailySecurityEvents.length}</b></div>
+          <div><span>Critical · unacknowledged 15m+</span><b>{dailyCriticalAwaiting.length}</b></div>
+          <div><span>Failed refunds</span><b>{dailyFailedRefunds.length}</b></div>
+          <div><span>Payment/refund ledger activity</span><b>{dailyAudit.length}</b></div>
+          <div><span>Pending refunds · older than 24h</span><b>{dailyAgedPending.length}</b></div>
+        </div>
+        {dailySecurityEvents.length === 500 || dailyAudit.length === 500 || dailyFailedRefunds.length === 500 || allPendingRefunds.length === 500 ? <p className={styles.note}>Daily report reached a 500-row query cap. Counts may be incomplete; inspect the underlying records before relying on this snapshot.</p> : <p className={styles.reportFootnote}>Generated from recorded database events and ledger rows. This is an on-demand report, not a scheduled email.</p>}
+      </section>
       {dataLimited ? <p className={styles.note}>A query reached its 500-record display limit. Counts may be incomplete; review the underlying ledgers before treating this page as a full-period report.</p> : null}
       <section className="admin-panel">
         <div className="panel-head"><div><p className="eyebrow">REVIEW QUEUE</p><h2>Monitoring signals</h2></div><span>Evidence-based checks</span></div>
@@ -152,7 +192,18 @@ export default async function FinancialSecurityPage({ searchParams }: { searchPa
           </article>
         </div>
       </section>
-            <section className="admin-panel">
+      <section className="admin-panel">
+        <div className="panel-head"><div><p className="eyebrow">IN-APP NOTIFICATIONS</p><h2>Financial security alerts</h2></div><span>{notifications.length} · selected date range</span></div>
+        {notifications.length ? <div className={styles.notificationList}>{notifications.map((notification) => {
+          const ack = acknowledgementByEvent.get(notification.event_id);
+          return <article key={notification.id}>
+            <div className={styles.notificationTop}><b>{notification.title}</b><span className={notification.severity === "high" ? styles.highSeverity : styles.mediumSeverity}>{notification.severity.toUpperCase()}</span></div>
+            <p>{notification.summary}</p>
+            <div className={styles.notificationMeta}><time>{displayTime(notification.created_at)}</time><Link href={`/admin/orders/${notification.order_id}`}>Open order</Link>{ack ? <span className={styles.reviewed}>ACKNOWLEDGED</span> : <span className={styles.unreviewed}>ACTION REQUIRED</span>}</div>
+          </article>;
+        })}</div> : <p className="empty-state">No financial security notifications in the selected date range.</p>}
+      </section>
+      <section className="admin-panel">
         <div className="panel-head"><div><p className="eyebrow">FAILED ADMIN ATTEMPTS</p><h2>Rejected financial operations</h2></div><span>{securityEvents.length} events · selected date range</span></div>
         {repeatedFailureActors.length ? <p className={styles.note}>{repeatedFailureActors.length} admin actor(s) recorded 3 or more failed attempts in the last 15 minutes. Review the related orders.</p> : null}
         {securityEvents.length ? <div className={styles.reviewList}>{securityEvents.slice(0, 50).map((event) => { const review = reviewByEvent.get(event.id); return <article key={event.id}>
