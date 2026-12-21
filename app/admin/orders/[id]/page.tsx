@@ -11,13 +11,22 @@ const statuses=["pending","confirmed","processing","shipped","delivered","cancel
 export default async function AdminOrderDetail({params}:{params:Promise<{id:string}>}) {
   const {id}=await params;
   const supabase=await createClient();
-  const {data:order,error}=await supabase.from("orders").select("id,order_number,status,payment_status,payment_method,payment_reference,subtotal,discount_amount,delivery_fee,total_amount,currency,shipping_address,customer_note,placed_at,order_items(id,product_name,sku,unit_price,quantity,line_total)").eq("id",id).maybeSingle();
+  const {data:order,error}=await supabase.from("orders").select("id,order_number,status,payment_status,payment_method,payment_reference,subtotal,discount_amount,delivery_fee,total_amount,currency,shipping_address,customer_note,placed_at,updated_at,order_items(id,product_name,sku,unit_price,quantity,line_total)").eq("id",id).maybeSingle();
   if(error||!order) notFound();
   const address=order.shipping_address as {recipient_name?:string;phone?:string;street_address?:string;district?:string;upazila?:string;thana?:string;division?:string};
   return <div className="admin-order-detail">
     <div className="admin-heading"><div><div className={styles.invoiceBrand}>RYZORA<small>Smart Choice. Better Life.</small></div><p className="eyebrow">ORDER FULFILMENT · ORDER INVOICE</p><h1>{order.order_number}</h1><p>Placed {new Date(order.placed_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</p></div><div className={styles.invoiceActions}><Link href="/admin/orders" className="button button-light">← All orders</Link><PrintInvoiceButton/></div></div>
     <div className={styles.invoiceMeta}><div><span>Order status</span><b>{order.status}</b></div><div><span>Payment status</span><b>{order.payment_status}</b></div><div><span>Payment method</span><b>{order.payment_method==="COD"?"Cash on Delivery":order.payment_method||"—"}</b></div></div>
     <p className={styles.invoiceNotice}><b>Invoice copy:</b> Use Print / Save PDF to create a customer-ready order summary. Payment and fulfilment status are shown as currently recorded in the order.</p>
+    <section className={styles.activityPanel} aria-label="Order activity overview">
+      <div className={styles.activityHeading}><h2>Order activity</h2><span>Current record</span></div>
+      <ol className={styles.activityList}>
+        <li><span className={styles.activityDot}/> <div><b>Order placed</b><time dateTime={order.placed_at}>{new Date(order.placed_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</time></div></li>
+        <li><span className={styles.activityDot}/> <div><b>Last record update</b><time dateTime={order.updated_at}>{new Date(order.updated_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</time></div></li>
+        <li><span className={styles.activityDotCurrent}/> <div><b>Current fulfilment status</b><time>{order.status.replaceAll("_"," ")}</time></div></li>
+      </ol>
+      <p className={styles.activityNote}>This overview uses the order’s existing timestamps and current status. Earlier status changes are not available in the current database.</p>
+    </section>
     <div className="admin-order-grid">
       <section className={"admin-panel order-detail-panel "+styles.invoiceTable}><h2>Order items</h2><div className="table-wrap"><table><thead><tr><th>Product</th><th>SKU</th><th>Unit price</th><th>Qty</th><th>Total</th></tr></thead><tbody>{(order.order_items??[]).map(item=><tr key={item.id}><td>{item.product_name}</td><td>{item.sku||"—"}</td><td>{money(item.unit_price)}</td><td>{item.quantity}</td><td>{money(item.line_total)}</td></tr>)}</tbody></table></div>
       <div className="order-price-breakdown"><div><span>Subtotal</span><b>{money(order.subtotal)}</b></div><div><span>Discount</span><b>− {money(order.discount_amount)}</b></div><div><span>Delivery fee</span><b>{money(order.delivery_fee)}</b></div><div className="order-grand-total"><span>Grand total</span><b>{money(order.total_amount)}</b></div></div></section>
