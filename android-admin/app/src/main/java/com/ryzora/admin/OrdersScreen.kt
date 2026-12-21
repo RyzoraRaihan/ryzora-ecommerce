@@ -55,7 +55,6 @@ fun OrdersScreen(
                     }
                     OutlinedButton(onClick = onRefresh, enabled = !loading) { Text("Refresh") }
                 }
-                androidx.compose.foundation.horizontalScroll(rememberScrollState())
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("all", "pending", "confirmed", "processing", "shipped", "delivered", "cancelled").forEach { value ->
                         if (filter == value) Button(onClick = { filter = value }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp)) { Text(value.replaceFirstChar { it.uppercase() }) }
