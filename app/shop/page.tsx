@@ -35,7 +35,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const products = (data ?? []) as Product[];
   const cats = (categories ?? []) as Category[];
   return <main className="shop-page container">
-    <div className="shop-heading"><div><p className="eyebrow">THE RYZORA COLLECTION</p><h1>Shop all products</h1><p>Find the right everyday tech, accessories and smart essentials.</p></div><span className="shop-count">{products.length} products shown</span></div>
+    <div className="shop-heading"><div><p className="eyebrow">THE RYZORA COLLECTION</p><h1>Shop all products</h1><p>Find the right everyday tech, accessories and smart essentials.</p></div><span className="shop-count">{products.length} {products.length === 1 ? "product" : "products"} found</span></div>
     <form className="shop-filters" action="/shop" method="get">
       <label className="shop-filter-search"><span>Search</span><input type="search" name="q" defaultValue={q} placeholder="Search by product name..." /></label>
       <label><span>Category</span><select name="category" defaultValue={categorySlug}><option value="">All categories</option>{cats.map((cat) => <option key={cat.id} value={cat.slug}>{cat.name}</option>)}</select></label>
@@ -45,7 +45,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <button className="button shop-filter-submit" type="submit">Apply filters</button>
       {(q || categorySlug || params.min || params.max || sort !== "newest") && <Link className="shop-clear" href="/shop">Clear all</Link>}
     </form>
-    {selectedCategory && <p className="shop-active-filter">Category: <strong>{selectedCategory.name}</strong></p>}
+    {(selectedCategory || q || minPrice !== null || maxPrice !== null) && <div className="shop-active-filter" aria-live="polite"><span>Active filters</span>{selectedCategory && <strong>{selectedCategory.name}</strong>}{q && <strong>Search: “{q}”</strong>}{minPrice !== null && <strong>From ৳{minPrice.toLocaleString("en-BD")}</strong>}{maxPrice !== null && <strong>Up to ৳{maxPrice.toLocaleString("en-BD")}</strong>}</div>}
     {products.length ? <div className="product-grid shop-product-grid">{products.map((product) => <ProductCard key={product.id} product={product}/>)}</div> : <div className="shop-empty"><strong>No products found</strong><p>Try another search or clear the filters to browse all products.</p><Link className="button" href="/shop">View all products</Link></div>}
   </main>;
 }
