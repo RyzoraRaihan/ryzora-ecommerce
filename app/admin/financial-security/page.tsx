@@ -11,11 +11,12 @@ type AuditEvent = {
 type RefundRow = { id: string; order_id: string; amount: number | string; currency: string; status: string; created_at: string };
 type PaymentRow = { id: string; order_id: string; amount: number | string; currency: string; status: string; provider: string; created_at: string };
 type OrderRow = { id: string; order_number: string; currency: string; total_amount: number | string; status: string; payment_status: string };
+type SecurityEvent = { id: string; event_type: string; order_id: string; refund_id: string | null; actor_id: string; error_code: string | null; created_at: string };
 
 export default async function FinancialSecurityPage() {
   const supabase = await createClient();
   const now = Date.now();
-  const [auditResult, refundsResult, paymentsResult] = await Promise.all([
+  const [auditResult, refundsResult, paymentsResult, securityEventsResult] = await Promise.all([
     supabase.from("payment_refund_audit")
       .select("id,entity_type,entity_id,order_id,action,actor_id,actor_role,old_values,new_values,created_at")
       .gte("created_at", new Date(now - 7 * 86400000).toISOString())
@@ -27,12 +28,16 @@ export default async function FinancialSecurityPage() {
     supabase.from("payments")
       .select("id,order_id,amount,currency,status,provider,created_at")
       .eq("status", "successful").order("created_at", { ascending: false }).limit(500),
+    supabase.from("financial_security_events")
+      .select("id,event_type,order_id,refund_id,actor_id,error_code,created_at")
+      .gte("created_at", new Date(now - 7 * 86400000).toISOString())
+      .order("created_at", { ascending: false }).limit(500),
   ]);
-  const loadError = auditResult.error || refundsResult.error || paymentsResult.error;
+  const loadError = auditResult.error || refundsResult.error || paymentsResult.error || securityEventsResult.error;
   const audit = (auditResult.data ?? []) as AuditEvent[];
   const refunds = (refundsResult.data ?? []) as RefundRow[];
-  const payments = (paymentsResult.data ?? []) as PaymentRow[];
-  const orderIds = [...new Set([...refunds.map((r) => r.order_id), ...payments.map((p) => p.order_id), ...audit.map((e) => e.order_id)])];
+  const payments = (paymentsResult.data ?? []) as PaymentRow[];\n  const securityEvents = (securityEventsResult.data ?? []) as SecurityEvent[];
+  const orderIds = [...new Set([...refunds.map((r) => r.order_id), ...payments.map((p) => p.order_id), ...audit.map((e) => e.order_id), ...securityEvents.map((e) => e.order_id)])];
   const orderBatches = await Promise.all(Array.from({ length: Math.ceil(orderIds.length / 100) }, (_, i) =>
     supabase.from("orders").select("id,order_number,currency,total_amount,status,payment_status")
       .in("id", orderIds.slice(i * 100, (i + 1) * 100))
@@ -67,8 +72,14 @@ export default async function FinancialSecurityPage() {
     }
   }
   const frequentChanges = [...entityCounts.entries()].filter(([, count]) => count >= 4);
-  const findings = agedPending.length + failed.length + paymentMismatch.length + refundMismatch.length + highActivityActors.length + frequentChanges.length;
-  const dataLimited = audit.length === 500 || refunds.length === 500 || payments.length === 500;
+  const recentSecurityEvents = securityEvents.filter((event) => now - new Date(event.created_at).getTime() <= 7 * 86400000);
+  const actorFailureCounts = new Map<string, number>();
+  for (const event of securityEvents) {
+    if (now - new Date(event.created_at).getTime() <= 15 * 60000) actorFailureCounts.set(event.actor_id, (actorFailureCounts.get(event.actor_id) ?? 0) + 1);
+  }
+  const repeatedFailureActors = [...actorFailureCounts.entries()].filter(([, count]) => count >= 3);
+  const findings = agedPending.length + failed.length + paymentMismatch.length + refundMismatch.length + highActivityActors.length + frequentChanges.length + repeatedFailureActors.length;
+  const dataLimited = audit.length === 500 || refunds.length === 500 || payments.length === 500 || securityEvents.length === 500;
   const displayTime = (value: string) => new Date(value).toLocaleString("en-BD", { dateStyle: "medium", timeStyle: "short" });
 
   return <div className={styles.page}>
@@ -81,7 +92,7 @@ export default async function FinancialSecurityPage() {
         <div><span>Failed refunds · 7 days</span><b>{failed.length}</b></div>
         <div><span>Payment amount/currency flags</span><b>{paymentMismatch.length}</b></div>
         <div><span>Processed refund currency flags</span><b>{refundMismatch.length}</b></div>
-        <div><span>High-activity actors · 15 min</span><b>{highActivityActors.length}</b></div>
+        <div><span>High-activity actors · 15 min</span><b>{highActivityActors.length}</b></div>\n        <div><span>Failed admin attempts · 7 days</span><b>{recentSecurityEvents.length}</b></div>
       </div>
       {dataLimited ? <p className={styles.note}>A query reached its 500-record display limit. Counts may be incomplete; review the underlying ledgers before treating this page as a full-period report.</p> : null}
       <section className="admin-panel">
@@ -106,6 +117,11 @@ export default async function FinancialSecurityPage() {
             {frequentChanges.length ? frequentChanges.map(([key, count]) => { const [kind, id] = key.split(":"); const event = audit.find((item) => item.entity_type === kind && item.entity_id === id); return <Link key={key} href={event ? `/admin/orders/${event.order_id}` : "/admin/orders"}><span>{kind} · {id.slice(0, 8)}</span><small>{count} events in 24 hours</small></Link>; }) : <small>No repeated ledger-record changes found.</small>}
           </article>
         </div>
+      </section>
+      <section className="admin-panel">
+        <div className="panel-head"><div><p className="eyebrow">FAILED ADMIN ATTEMPTS</p><h2>Rejected financial operations</h2></div><span>Last 7 days · latest 500</span></div>
+        {repeatedFailureActors.length ? <p className={styles.note}>{repeatedFailureActors.length} admin actor(s) recorded 3 or more failed attempts in the last 15 minutes. Review the related orders.</p> : null}
+        {securityEvents.length ? <div className={styles.eventList}>{securityEvents.slice(0, 30).map((event) => <Link key={event.id} href={`/admin/orders/${event.order_id}`}><div><b>{event.event_type.replaceAll("_", " ")}</b><small>Actor {event.actor_id} · {event.error_code ? `Database code ${event.error_code}` : "Database rejected request"}</small></div><time>{displayTime(event.created_at)}</time></Link>)}</div> : <p className="empty-state">No failed financial admin RPC attempts have been recorded. Events are created when payment verification or refund outcome RPCs return a database error.</p>}
       </section>
       <section className="admin-panel">
         <div className="panel-head"><div><p className="eyebrow">AUDIT LOG</p><h2>Latest financial events</h2></div><span>Last 7 days · latest 500</span></div>
