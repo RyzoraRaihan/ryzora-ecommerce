@@ -15,6 +15,7 @@ const items = [
   { href: "/admin/coupons", label: "Coupons", icon: "%", description: "Discount campaigns", group: "GROWTH" },
   { href: "/admin/customers", label: "Customers", icon: "♙", description: "Buyer relationships", group: "GROWTH" },
   { href: "/admin/reports", label: "Analytics", icon: "▥", description: "Sales insights", group: "INSIGHTS" },
+  { href: "/admin/financial-security", label: "Financial security", icon: "◇", description: "Payment risk monitoring", group: "INSIGHTS" },
   { href: "/admin/settings", label: "Settings", icon: "⚙", description: "Store configuration", group: "INSIGHTS" },
 ];
 
