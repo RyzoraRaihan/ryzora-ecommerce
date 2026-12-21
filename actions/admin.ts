@@ -26,7 +26,7 @@ export async function saveProduct(formData:FormData) {
  const compareAtPrice=compareAtRaw?Number(compareAtRaw):null;
  if(!name||!slug||!Number.isFinite(price)||price<0||(costPrice!==null&&(!Number.isFinite(costPrice)||costPrice<0))||!Number.isInteger(stock)||stock<0||(compareAtPrice!==null&&(!Number.isFinite(compareAtPrice)||compareAtPrice<=price))) throw new Error("Please check product details. Compare-at price must be greater than the sale price.");
  const categoryId=String(formData.get("category_id")||"")||null;
- const payload={name,slug,category_id:categoryId,price,cost_price:costPrice,compare_at_price:compareAtPrice,stock_quantity:stock,sku:String(formData.get("sku")||"")||null,short_description:String(formData.get("short_description")||"")||null,description:String(formData.get("description")||"")||null,is_active:formData.get("is_active")==="on",is_featured:formData.get("is_featured")==="on"};
+ const payload={name,slug,category_id:categoryId,price,compare_at_price:compareAtPrice,stock_quantity:stock,sku:String(formData.get("sku")||"")||null,short_description:String(formData.get("short_description")||"")||null,description:String(formData.get("description")||"")||null,is_active:formData.get("is_active")==="on",is_featured:formData.get("is_featured")==="on"};
  let productId=id;
  if(id) {
    const result=await supabase.from("products").update(payload).eq("id",id).select("id").single();
@@ -36,6 +36,16 @@ export async function saveProduct(formData:FormData) {
    const result=await supabase.from("products").insert(payload).select("id").single();
    if(result.error) throw new Error(result.error.message);
    productId=result.data.id;
+ }
+ if (costPrice === null) {
+   const { error: costDeleteError } = await supabase.from("product_costs").delete().eq("product_id", productId);
+   if (costDeleteError) throw new Error(costDeleteError.message);
+ } else {
+   const { error: costSaveError } = await supabase.from("product_costs").upsert(
+     { product_id: productId, cost_price: costPrice, updated_at: new Date().toISOString() },
+     { onConflict: "product_id" }
+   );
+   if (costSaveError) throw new Error(costSaveError.message);
  }
  if(image instanceof File && image.size>0) {
    const extByType:Record<string,string>={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"};
