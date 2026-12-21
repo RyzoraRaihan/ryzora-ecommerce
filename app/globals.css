@@ -45,7 +45,7 @@ body{background:#0b0b0d;color:#f2f2f0}
 .image-placeholder{background:#222226;color:#d8d4cc}
 .tag{background:#e8e5df;color:#141416}
 .sale-tag{background:#f1e5df;color:#7a3025}
-.product-info h3{color:#000000}
+.product-info h3{color:#f1f1ef}
 .price-row{color:#f4f4f2}
 .price-row del{color:#929297}
 .stock{color:#b8c8b7}
@@ -2012,7 +2012,7 @@ body{background:#fff;color:var(--ryzora-charcoal);font-family:'DM Sans',Arial,sa
 .gallery-thumb:hover{transform:translateY(-2px);border-color:#f07836}
 .detail-copy{min-width:0}
 .detail-copy>.eyebrow{color:#f07836;letter-spacing:1.5px;font-weight:800}
-.detail-copy h1{color:#f3f3f1;font-size:clamp(27px,3vw,39px);line-height:1.16;letter-spacing:-1.25px;margin:8px 0 12px}
+.detail-copy h1{color:#000000;background:#ffffff;display:table;max-width:100%;padding:10px 14px;border-radius:7px;font-size:clamp(27px,3vw,39px);line-height:1.16;letter-spacing:-1.25px;margin:8px 0 12px}
 .detail-copy>p:not(.eyebrow){color:#b7b7bc;line-height:1.8;font-size:13px}
 .detail-copy>.product-save-actions{margin:13px 0 19px}
 .detail-price-panel{margin:17px 0 16px;padding:17px 18px;border:1px solid #333338;border-radius:9px;background:linear-gradient(120deg,#19191c,#141416)}
