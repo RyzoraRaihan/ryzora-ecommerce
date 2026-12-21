@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 const items = [
   { href: "/admin", label: "Overview", icon: "◫", description: "Store performance", exact: true, group: "STORE" },
   { href: "/admin/orders", label: "Orders", icon: "▤", description: "Customer purchases", group: "STORE" },
+  { href: "/admin/refunds", label: "Refunds", icon: "↶", description: "Refund reconciliation", group: "STORE" },
   { href: "/admin/products", label: "Products", icon: "▣", description: "Product catalogue", group: "CATALOGUE" },
   { href: "/admin/inventory", label: "Inventory", icon: "▦", description: "Stock control", group: "CATALOGUE" },
   { href: "/admin/categories", label: "Categories", icon: "▧", description: "Product organization", group: "CATALOGUE" },
