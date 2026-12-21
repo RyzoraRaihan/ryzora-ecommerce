@@ -16,7 +16,7 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
   if(error||!order) notFound();
   const { data: refunds, error: refundsError } = await supabase
     .from("refunds")
-    .select("id,amount,currency,refund_method,provider_reference,reason,notes,status,created_at,processed_at,failure_reason,failed_at")
+    .select("id,payment_id,amount,currency,refund_method,provider_reference,reason,notes,status,created_at,processed_at,failure_reason,failed_at")
     .eq("order_id", id)
     .order("created_at", { ascending: false });
   const { data: paymentRows, error: paymentsError } = await supabase
@@ -46,6 +46,7 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
   const successfulPaymentRows = (paymentRows ?? []).filter((payment) => payment.status === "successful");
   const successfulPaymentTotal = successfulPaymentRows.reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
   const paymentCurrencyMismatch = (paymentRows ?? []).some((payment) => payment.currency !== order.currency);
+  const paymentById = new Map((paymentRows ?? []).map((payment) => [payment.id, payment]));
 
   const pendingRefundReserved = (refunds ?? [])
     .filter((refund) => refund.status === "pending")
@@ -121,6 +122,7 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
           <div className={styles.refundRecordTop}><b>{money(refund.amount)} · {refund.refund_method.replaceAll("_"," ")}</b><span className={refund.status === "processed" ? styles.refundProcessed : refund.status === "failed" ? styles.refundFailed : refund.status === "cancelled" ? styles.refundCancelled : styles.refundPending}>{refund.status}</span></div>
           <p>{refund.reason}</p>
           <time>{new Date(refund.created_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</time>
+          {refund.payment_id ? <small>Linked payment: {paymentById.get(refund.payment_id)?.provider_transaction_id || refund.payment_id}</small> : <small>Payment link: not recorded · Order-level refund</small>}
           {refund.provider_reference ? <small>Transaction: {refund.provider_reference}</small> : null}
           {refund.processed_at ? <small>Verified: {new Date(refund.processed_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</small> : null}
           {refund.notes ? <small>Note: {refund.notes}</small> : null}
