@@ -50,7 +50,7 @@ export default async function AdminHome() {
   if (!refundError && refundRows.length === 1000) {
     for (let offset = 1000; ; offset += 1000) {
       const { data: page, error: pageError } = await supabase
-        .from("refunds").select("id,amount,status,created_at")
+        .from("refunds").select("id,order_id,amount,status,created_at")
         .order("created_at", { ascending: false }).range(offset, offset + 999);
       if (pageError) { refundPaginationError = true; break; }
       const rows = (page ?? []) as unknown as DashboardRefund[];
@@ -66,7 +66,19 @@ export default async function AdminHome() {
     : { data: [], error: null };
   if (refundOrdersError) loadError = refundOrdersError;
   const refundOrderNumbers = new Map((refundOrders ?? []).map((order) => [order.id, order.order_number]));
-  const paidRows = monthRows.filter((order) => order.payment_status === "paid" && !["cancelled", "refunded"].includes(order.status));
+  const paidRows = monthRows.filter((order) =>
+    ["paid", "partially_refunded", "refunded"].includes(order.payment_status) && order.status !== "cancelled"
+  );
+  const processedRefundByOrder = new Map<string, number>();
+  for (const refund of refundRows) {
+    if (refund.status !== "processed") continue;
+    processedRefundByOrder.set(
+      refund.order_id,
+      (processedRefundByOrder.get(refund.order_id) ?? 0) + Number(refund.amount || 0)
+    );
+  }
+  const netRevenueForOrder = (order: DashboardOrder) =>
+    Math.max(Number(order.total_amount || 0) - (processedRefundByOrder.get(order.id) ?? 0), 0);
   const paidOrderIds = paidRows.map((order) => order.id);
   const idBatches = Array.from({ length: Math.ceil(paidOrderIds.length / 100) }, (_, index) => paidOrderIds.slice(index * 100, (index + 1) * 100));
   const [itemBatches, costBatches] = await Promise.all([
@@ -94,7 +106,7 @@ export default async function AdminHome() {
     const cost = items.reduce((itemSum, item) => itemSum + (costByItem.get(item.id) ?? 0) * Number(item.quantity || 0), 0);
     return sum + (Number(order.subtotal || 0) - Number(order.discount_amount || 0) - cost);
   }, 0);
-  const monthOrderValue = paidRows.reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
+  const monthOrderValue = paidRows.reduce((sum, order) => sum + netRevenueForOrder(order), 0);
   const pendingOrders = monthRows.filter((order) =>
     ["pending", "confirmed", "processing"].includes(order.status)
   ).length;
@@ -104,7 +116,7 @@ export default async function AdminHome() {
   const trend = Array.from({ length: 7 }, (_, index) => {
     const day = new Date(); day.setHours(0, 0, 0, 0); day.setDate(day.getDate() - (6 - index));
     const next = new Date(day); next.setDate(next.getDate() + 1);
-    const value = paidRows.filter((order) => new Date(order.placed_at) >= day && new Date(order.placed_at) < next).reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
+    const value = paidRows.filter((order) => new Date(order.placed_at) >= day && new Date(order.placed_at) < next).reduce((sum, order) => sum + netRevenueForOrder(order), 0);
     return { label: day.toLocaleDateString("en-BD", { weekday: "short" }), value };
   });
   const maxTrend = Math.max(...trend.map((day) => day.value), 1);
@@ -134,8 +146,8 @@ export default async function AdminHome() {
           <div className="stats-grid admin-overview-grid">
             <div className="stat-card"><span>Total products</span><b>{products ?? 0}</b><small><Link href="/admin/products">Manage catalogue ↗</Link></small></div>
             <div className="stat-card"><span>All-time orders</span><b>{orders ?? 0}</b><small><Link href="/admin/orders">View orders ↗</Link></small></div>
-            <div className="stat-card"><span>30-day paid revenue</span><b>{money(monthOrderValue)}</b><small>Paid orders only · Excludes cancelled / refunded</small></div>
-            <div className="stat-card"><span>30-day gross profit (fully costed orders)</span><b>{fullyCostedPaidRows.length ? money(grossProfit) : "Not enough data"}</b><small>Calculated for {fullyCostedPaidRows.length} of {paidRows.length} paid orders with complete cost records</small></div>
+            <div className="stat-card"><span>30-day net paid revenue</span><b>{money(monthOrderValue)}</b><small>Paid, partial & refunded orders · Processed refunds deducted</small></div>
+            <div className="stat-card"><span>30-day gross profit before refunds (fully costed orders)</span><b>{fullyCostedPaidRows.length ? money(grossProfit) : "Not enough data"}</b><small>Calculated for {fullyCostedPaidRows.length} of {paidRows.length} paid orders with complete cost records</small></div>
             <div className="stat-card"><span>Pending fulfilment</span><b>{pendingOrders}</b><small><Link href="/admin/orders">Review queue ↗</Link></small></div>
             <div className="stat-card"><span>Low stock</span><b>{lowStock}</b><small><Link href="/admin/inventory">Stock at 1–5 units ↗</Link></small></div>
             <div className="stat-card"><span>Out of stock</span><b>{outOfStock}</b><small><Link href="/admin/inventory">Review inventory ↗</Link></small></div>
@@ -145,9 +157,9 @@ export default async function AdminHome() {
           </div>
 
           <section className={"admin-panel "+styles.performancePanel}>
-            <div className="panel-head"><div><p className="eyebrow">LAST 7 DAYS</p><h2>Paid revenue performance</h2></div><span className={styles.performanceTotal}>{money(trend.reduce((sum, day) => sum + day.value, 0))}</span></div>
-            <div className={styles.revenueChart} role="img" aria-label="Daily order value for the last seven days">{trend.map((day) => <div className={styles.chartColumn} key={day.label}><b>{day.value ? money(day.value) : "—"}</b><div className={styles.chartTrack}><span style={{height:`${Math.max(day.value ? 8 : 2, day.value/maxTrend*100)}%`}}/></div><small>{day.label}</small></div>)}</div>
-            <div className={styles.performanceFoot}><span>Average paid order value (30 days)</span><b>{money(averageOrderValue)}</b></div>
+            <div className="panel-head"><div><p className="eyebrow">LAST 7 DAYS</p><h2>Net paid revenue performance</h2></div><span className={styles.performanceTotal}>{money(trend.reduce((sum, day) => sum + day.value, 0))}</span></div>
+            <div className={styles.revenueChart} role="img" aria-label="Daily net paid revenue for the last seven days">{trend.map((day) => <div className={styles.chartColumn} key={day.label}><b>{day.value ? money(day.value) : "—"}</b><div className={styles.chartTrack}><span style={{height:`${Math.max(day.value ? 8 : 2, day.value/maxTrend*100)}%`}}/></div><small>{day.label}</small></div>)}</div>
+            <div className={styles.performanceFoot}><span>Average net revenue per paid order (30 days)</span><b>{money(averageOrderValue)}</b></div>
           </section>
 
           <section className="admin-panel admin-quick-actions">
@@ -163,7 +175,7 @@ export default async function AdminHome() {
           <div className="admin-panel">
             <div className="panel-head">
               <div><p className="eyebrow">REFUND ACTIVITY</p><h2>Latest refunds</h2></div>
-              <Link href="/admin/orders">Manage orders ↗</Link>
+              <Link href="/admin/orders">Manage refunds ↗</Link>
             </div>
             <div className="table-wrap">
               <table>
