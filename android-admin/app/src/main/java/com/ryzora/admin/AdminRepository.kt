@@ -9,11 +9,20 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
+import java.net.URLEncoder
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 data class AdminSession(val accessToken: String, val refreshToken: String, val userId: String, val email: String)
 data class DashboardData(val productCount: Int = 0, val orderCount: Int = 0, val customerCount: Int = 0, val lowStockCount: Int = 0, val recentOrders: List<RecentOrder> = emptyList())
 data class RecentOrder(val number: String, val status: String, val total: String)
+data class DailySales(val label: String, val revenue: Double, val orderCount: Int)
+data class SalesStatusCount(val status: String, val count: Int)
+data class SalesReport(val todayRevenue: Double = 0.0, val todayOrders: Int = 0, val sevenDayRevenue: Double = 0.0, val sevenDayOrders: Int = 0, val averageOrderValue: Double = 0.0, val daily: List<DailySales> = emptyList(), val statuses: List<SalesStatusCount> = emptyList())
 
 data class AdminCategory(val id: String, val name: String, val slug: String = "", val description: String = "", val sortOrder: Int = 0, val active: Boolean = true)
 data class AdminProduct(val id: String, val name: String, val slug: String, val sku: String, val price: Double, val compareAtPrice: Double?, val stock: Int, val categoryId: String?, val shortDescription: String, val description: String, val active: Boolean, val featured: Boolean)
@@ -106,6 +115,35 @@ class AdminRepository {
         DashboardData(products, orders, customers, lowStock, recent)
     }
 
+    suspend fun loadSalesReport(session: AdminSession): SalesReport = withContext(Dispatchers.IO) {
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        val firstDay = today.minusDays(6)
+        val since = firstDay.atStartOfDay(zone).toOffsetDateTime().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+        val encodedSince = URLEncoder.encode(since, "UTF-8")
+        val rows = JSONArray(execute(request(
+            "/rest/v1/orders?select=status,total_amount,placed_at&placed_at=gte." + encodedSince + "&order=placed_at.asc&limit=5000",
+            session.accessToken
+        )))
+        data class Row(val status: String, val amount: Double, val day: LocalDate)
+        val parsed = (0 until rows.length()).mapNotNull { index ->
+            val row = rows.getJSONObject(index)
+            val day = runCatching { OffsetDateTime.parse(row.optString("placed_at")).atZoneSameInstant(zone).toLocalDate() }.getOrNull()
+                ?: return@mapNotNull null
+            Row(row.optString("status", "pending").lowercase(Locale.ROOT), row.optDouble("total_amount", 0.0), day)
+        }
+        val valid = parsed.filter { it.status != "cancelled" }
+        val todayRows = valid.filter { it.day == today }
+        val daily = (0L..6L).map { offset ->
+            val date = firstDay.plusDays(offset)
+            val dayRows = valid.filter { it.day == date }
+            DailySales(date.format(DateTimeFormatter.ofPattern("EEE d", Locale("en", "BD"))), dayRows.sumOf { it.amount }, dayRows.size)
+        }
+        val statusOrder = listOf("pending", "confirmed", "processing", "shipped", "delivered", "cancelled")
+        val statuses = statusOrder.map { value -> SalesStatusCount(value, parsed.count { it.status == value }) }
+        val total = valid.sumOf { it.amount }
+        SalesReport(todayRows.sumOf { it.amount }, todayRows.size, total, valid.size, if (valid.isEmpty()) 0.0 else total / valid.size, daily, statuses)
+    }
     suspend fun loadCategories(session: AdminSession): List<AdminCategory> = withContext(Dispatchers.IO) {
         val rows = JSONArray(execute(request("/rest/v1/categories?select=id,name,slug,description,sort_order,is_active&order=sort_order.asc", session.accessToken)))
         (0 until rows.length()).map { i -> rows.getJSONObject(i).let { AdminCategory(it.optString("id"), it.optString("name"), it.optString("slug"), it.optString("description"), it.optInt("sort_order"), it.optBoolean("is_active", true)) } }
