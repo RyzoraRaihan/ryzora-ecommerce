@@ -59,6 +59,7 @@ class AdminViewModel : ViewModel() {
     var categories by mutableStateOf<List<AdminCategory>>(emptyList()); private set
     var banners by mutableStateOf<List<AdminBanner>>(emptyList()); private set
     var coupons by mutableStateOf<List<AdminCoupon>>(emptyList()); private set
+    var customers by mutableStateOf<List<AdminCustomer>>(emptyList()); private set
     var productsLoading by mutableStateOf(false); private set
     var productsError by mutableStateOf<String?>(null); private set
     var busy by mutableStateOf(false); private set
@@ -132,6 +133,16 @@ class AdminViewModel : ViewModel() {
             productsLoading = true; productsError = null
             try { repository.deleteCategory(active, id); categories = repository.loadCategories(active) }
             catch (e: Exception) { productsError = e.message ?: "Could not delete category." }
+            finally { productsLoading = false }
+        }
+    }
+
+    fun loadCustomers() {
+        val active = session ?: return
+        viewModelScope.launch {
+            productsLoading = true; productsError = null
+            try { customers = repository.loadCustomers(active) }
+            catch (e: Exception) { productsError = e.message ?: "Could not load customers." }
             finally { productsLoading = false }
         }
     }
@@ -238,7 +249,7 @@ class AdminViewModel : ViewModel() {
         }
     }
 
-    fun signOut() { session = null; dashboard = null; orders = emptyList(); products = emptyList(); categories = emptyList(); banners = emptyList(); coupons = emptyList(); error = null; ordersError = null; productsError = null }
+    fun signOut() { session = null; dashboard = null; orders = emptyList(); products = emptyList(); categories = emptyList(); banners = emptyList(); coupons = emptyList(); customers = emptyList(); error = null; ordersError = null; productsError = null }
 }
 
 @Composable
@@ -282,6 +293,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
         if (selected == "Categories" && vm.categories.isEmpty()) vm.loadCategories()
         if (selected == "Hero banners" && vm.banners.isEmpty()) vm.loadBanners()
         if (selected == "Coupons" && vm.coupons.isEmpty()) vm.loadCoupons()
+        if (selected == "Customers" && vm.customers.isEmpty()) vm.loadCustomers()
     }
     val destinations = listOf("Overview", "Orders", "Refunds", "Products", "Inventory", "Categories", "Hero banners", "Coupons", "Customers", "Analytics", "Financial security", "Settings")
     Scaffold(
@@ -315,6 +327,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
         else if (selected == "Categories") CategoriesScreen(vm.categories, vm.productsLoading, vm.productsError, { vm.loadCategories() }, { vm.saveCategory(it) }, { vm.deleteCategory(it) }, Modifier.padding(padding))
         else if (selected == "Hero banners") BannersScreen(vm.banners, vm.productsLoading, vm.productsError, { vm.loadBanners() }, { vm.saveBanner(it) }, { vm.deleteBanner(it) }, Modifier.padding(padding))
         else if (selected == "Coupons") CouponsScreen(vm.coupons, vm.productsLoading, vm.productsError, { vm.loadCoupons() }, { vm.createCoupon(it) }, { id, active -> vm.setCouponActive(id, active) }, { vm.deleteCoupon(it) }, Modifier.padding(padding))
+        else if (selected == "Customers") CustomersScreen(vm.customers, vm.productsLoading, vm.productsError, { vm.loadCustomers() }, Modifier.padding(padding))
         else FeaturePlaceholder(selected, Modifier.padding(padding))
     }
 }
