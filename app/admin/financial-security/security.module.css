@@ -31,3 +31,5 @@
 .highSeverity,.mediumSeverity,.reviewed,.ignored,.unreviewed{padding:4px 7px;border-radius:5px;font-size:8px;font-weight:800;letter-spacing:.4px;white-space:nowrap}.highSeverity{background:#42251f;color:#ffb08d}.mediumSeverity{background:#3a3020;color:#e8c17c}.reviewed{background:#202a25;color:#a8c5b5}.ignored{background:#29272d;color:#c2b3ce}.unreviewed{background:#35241c;color:#f0a477}
 .reviewMeta{align-items:center;margin-top:12px}.reviewMeta a{color:#e4a06d;font-size:10px;text-decoration:none}.reviewNote{margin:10px 0;padding:9px 10px;border-left:2px solid #777;background:#202024;color:#d2d2d2;font-size:10px}.reviewForm{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px;margin-top:12px}
 @media(max-width:600px){.reviewForm{grid-template-columns:1fr}.dateFilter{align-items:stretch}.dateFilter label,.dateFilter input{width:100%}.reviewHeading{align-items:flex-start}}
+
+.flag{border:1px solid #6b4934}
