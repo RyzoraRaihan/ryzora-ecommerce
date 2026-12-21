@@ -57,7 +57,7 @@ fun BannersScreen(
         var subtitle by remember(current?.id) { mutableStateOf(current?.subtitle.orEmpty()) }
         var imageUrl by remember(current?.id) { mutableStateOf(current?.imageUrl.orEmpty()) }
         var linkUrl by remember(current?.id) { mutableStateOf(current?.linkUrl.orEmpty()) }
-        var position by remember(current?.id) { mutableStateOf((current?.sortOrder ?: banners.size.coerceAtMost(4)).toString()) }
+        var position by remember(current?.id) { mutableStateOf(((current?.sortOrder?.plus(1)) ?: (banners.size + 1).coerceAtMost(5)).toString()) }
         var active by remember(current?.id) { mutableStateOf(current?.active ?: true) }
         AlertDialog(onDismissRequest = { showEditor = false }, title = { Text(if (current == null) "Add banner" else "Edit banner") },
             text = {
