@@ -91,8 +91,8 @@ class AdminRepository {
     }
 
     suspend fun loadCategories(session: AdminSession): List<AdminCategory> = withContext(Dispatchers.IO) {
-        val rows = JSONArray(execute(request("/rest/v1/categories?select=id,name&order=sort_order.asc", session.accessToken)))
-        (0 until rows.length()).map { i -> rows.getJSONObject(i).let { AdminCategory(it.optString("id"), it.optString("name")) } }
+        val rows = JSONArray(execute(request("/rest/v1/categories?select=id,name,slug,description,sort_order,is_active&order=sort_order.asc", session.accessToken)))
+        (0 until rows.length()).map { i -> rows.getJSONObject(i).let { AdminCategory(it.optString("id"), it.optString("name"), it.optString("slug"), it.optString("description"), it.optInt("sort_order"), it.optBoolean("is_active", true)) } }
     }
 
     suspend fun saveCategory(session: AdminSession, category: AdminCategory) = withContext(Dispatchers.IO) {
