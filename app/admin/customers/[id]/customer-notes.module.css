@@ -6,7 +6,7 @@
 .notesHeading>span{padding:6px 9px;border:1px solid #39393f;border-radius:6px;color:#d7d7da;font-size:9px;font-weight:750;white-space:nowrap}
 .noteForm{display:grid;gap:9px;padding:15px;border:1px solid #34343a;border-radius:9px;background:#151518}
 .noteForm>label{color:#d7d7da;font-size:10px;font-weight:750}
-.noteForm textarea{width:100%;min-height:100px;resize:vertical;padding:12px;border:1px solid #3a3a40;border-radius:7px;outline:none;background:#101012;color:#f1f1ef;font:400 11px/1.6 inherit}
+.noteForm textarea{width:100%;min-height:100px;resize:vertical;padding:12px;border:1px solid #3a3a40;border-radius:7px;outline:none;background:#101012;color:#f1f1ef;font-family:inherit;font-size:11px;line-height:1.6}
 .noteForm textarea:focus{border-color:#b9774e;box-shadow:0 0 0 2px #b9774e22}
 .noteFormFooter{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .noteFormFooter small{color:#85858d;font-size:8px}
