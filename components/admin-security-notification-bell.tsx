@@ -79,6 +79,28 @@ export default function AdminSecurityNotificationBell({
     };
   }, [soundEnabled]);
 
+  useEffect(() => () => {
+    if (audioContextRef.current) void audioContextRef.current.close();
+  }, []);
+
+  const toggleSound = async () => {
+    if (soundEnabled) {
+      setSoundEnabled(false);
+      return;
+    }
+    try {
+      const AudioContextClass = window.AudioContext;
+      if (!AudioContextClass) return;
+      if (!audioContextRef.current || audioContextRef.current.state === "closed") {
+        audioContextRef.current = new AudioContextClass();
+      }
+      await audioContextRef.current.resume();
+      setSoundEnabled(audioContextRef.current.state === "running");
+    } catch {
+      setSoundEnabled(false);
+    }
+  };
+
   return (
     <div className="admin-notification-tools">
       <Link
