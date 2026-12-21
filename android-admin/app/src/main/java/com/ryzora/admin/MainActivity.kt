@@ -57,6 +57,7 @@ class AdminViewModel : ViewModel() {
     var ordersError by mutableStateOf<String?>(null); private set
     var products by mutableStateOf<List<AdminProduct>>(emptyList()); private set
     var categories by mutableStateOf<List<AdminCategory>>(emptyList()); private set
+    var banners by mutableStateOf<List<AdminBanner>>(emptyList()); private set
     var productsLoading by mutableStateOf(false); private set
     var productsError by mutableStateOf<String?>(null); private set
     var busy by mutableStateOf(false); private set
@@ -134,6 +135,36 @@ class AdminViewModel : ViewModel() {
         }
     }
 
+    fun loadBanners() {
+        val active = session ?: return
+        viewModelScope.launch {
+            productsLoading = true; productsError = null
+            try { banners = repository.loadBanners(active) }
+            catch (e: Exception) { productsError = e.message ?: "Could not load banners." }
+            finally { productsLoading = false }
+        }
+    }
+
+    fun saveBanner(banner: AdminBanner) {
+        val active = session ?: return
+        viewModelScope.launch {
+            productsLoading = true; productsError = null
+            try { repository.saveBanner(active, banner); banners = repository.loadBanners(active) }
+            catch (e: Exception) { productsError = e.message ?: "Could not save banner." }
+            finally { productsLoading = false }
+        }
+    }
+
+    fun deleteBanner(id: String) {
+        val active = session ?: return
+        viewModelScope.launch {
+            productsLoading = true; productsError = null
+            try { repository.deleteBanner(active, id); banners = repository.loadBanners(active) }
+            catch (e: Exception) { productsError = e.message ?: "Could not delete banner." }
+            finally { productsLoading = false }
+        }
+    }
+
     fun loadProducts() {
         val active = session ?: return
         viewModelScope.launch {
@@ -166,7 +197,7 @@ class AdminViewModel : ViewModel() {
         }
     }
 
-    fun signOut() { session = null; dashboard = null; orders = emptyList(); products = emptyList(); categories = emptyList(); error = null; ordersError = null; productsError = null }
+    fun signOut() { session = null; dashboard = null; orders = emptyList(); products = emptyList(); categories = emptyList(); banners = emptyList(); error = null; ordersError = null; productsError = null }
 }
 
 @Composable
@@ -208,6 +239,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
         if (selected == "Orders" && vm.orders.isEmpty()) vm.loadOrders()
         if ((selected == "Products" || selected == "Inventory") && vm.products.isEmpty()) vm.loadProducts()
         if (selected == "Categories" && vm.categories.isEmpty()) vm.loadCategories()
+        if (selected == "Hero banners" && vm.banners.isEmpty()) vm.loadBanners()
     }
     val destinations = listOf("Overview", "Orders", "Refunds", "Products", "Inventory", "Categories", "Hero banners", "Coupons", "Customers", "Analytics", "Financial security", "Settings")
     Scaffold(
@@ -239,6 +271,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
         else if (selected == "Products") ProductsScreen(vm.products, vm.categories, vm.productsLoading, vm.productsError, { vm.loadProducts() }, { vm.saveProduct(it) }, { id, active -> vm.setProductVisibility(id, active) }, Modifier.padding(padding))
         else if (selected == "Inventory") InventoryScreen(vm.products, vm.productsLoading, vm.productsError, { vm.loadProducts() }, { selected = "Products" }, Modifier.padding(padding))
         else if (selected == "Categories") CategoriesScreen(vm.categories, vm.productsLoading, vm.productsError, { vm.loadCategories() }, { vm.saveCategory(it) }, { vm.deleteCategory(it) }, Modifier.padding(padding))
+        else if (selected == "Hero banners") BannersScreen(vm.banners, vm.productsLoading, vm.productsError, { vm.loadBanners() }, { vm.saveBanner(it) }, { vm.deleteBanner(it) }, Modifier.padding(padding))
         else FeaturePlaceholder(selected, Modifier.padding(padding))
     }
 }
