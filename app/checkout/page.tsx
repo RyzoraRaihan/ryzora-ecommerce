@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 import { money } from "@/lib/types";
 import { trackMetaEvent } from "@/components/meta-pixel";
 
-type CartItem = { id: string; name: string; price: number; quantity: number };
+type CartItem = { id: string; name: string; price: number; quantity: number; image?: string | null };
 type Division = { division: string; divisionbn: string };
 type District = { district: string; upazilla: string[] };
 
@@ -138,8 +139,8 @@ export default function Checkout() {
   return (
     <main className="container checkout-page">
       <div>
-        <div className="checkout-intro"><p className="eyebrow">SECURE CHECKOUT</p><h1>Delivery details</h1><p>আপনার সঠিক ডেলিভারি ঠিকানা দিন, যাতে অর্ডারটি দ্রুত ও নির্ভুলভাবে পৌঁছে দিতে পারি।</p></div>
-        <div className="checkout-form">
+        <div className="checkout-intro"><p className="eyebrow">RYZORA · SECURE CHECKOUT</p><h1>Delivery details</h1><p>আপনার সঠিক ডেলিভারি ঠিকানা দিন, যাতে অর্ডারটি দ্রুত ও নির্ভুলভাবে পৌঁছে দিতে পারি।</p><div className="checkout-steps"><span className="checkout-step-active"><b>1</b> Delivery</span><i/><span><b>2</b> Payment</span><i/><span><b>3</b> Confirmation</span></div></div>
+        <div className="checkout-form"><div className="checkout-section-heading"><span>01</span><div><h2>Delivery information</h2><p>আপনার যোগাযোগ ও ঠিকানা লিখুন</p></div></div>
           <label>Recipient name<input value={name} onChange={e => setName(e.target.value)} required autoComplete="name" /></label>
           <label>Mobile number<input value={phone} onChange={e => setPhone(e.target.value)} required inputMode="tel" autoComplete="tel" /></label>
           <label>Email address (required for order confirmation & invoice)<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" autoComplete="email" required /></label>
@@ -150,7 +151,7 @@ export default function Checkout() {
           {locationsLoading && <p className="muted">Loading districts and upazilas…</p>}
           {locationError && <p className="muted" role="alert">{locationError}</p>}
           <label>Order note (optional)<textarea value={note} onChange={e => setNote(e.target.value)} /></label>
-          <label>Payment method
+          <div className="checkout-section-heading checkout-payment-heading"><span>02</span><div><h2>Payment method</h2><p>আপনার পছন্দের পেমেন্ট পদ্ধতি বেছে নিন</p></div></div><label>Payment method
             <select value={paymentMethod} onChange={e => { setPaymentMethod(e.target.value); setPaymentReference(""); }}>
               <option value="cod">Cash on Delivery</option>
               <option value="bkash">bKash (Manual)</option>
@@ -166,7 +167,7 @@ export default function Checkout() {
           </div>}
           <label>Coupon code (optional)<input value={couponCode} onChange={e => setCouponCode(e.target.value.toUpperCase())} placeholder="Enter coupon code" autoCapitalize="characters" /></label>
           <p className="muted">Coupon validity and discount are securely checked when you place the order.</p>
-          <div className="cod-note">{paymentMethod === "cod" ? "Cash on Delivery · BDT" : `${paymentMethod.toUpperCase()} · Manual verification required`}</div>
+          <div className="checkout-payment-hint">{paymentMethod === "cod" ? "Cash on Delivery · অর্ডার হাতে পেয়ে পেমেন্ট করুন" : `${paymentMethod.toUpperCase()} · Manual verification required`}</div>
           <button className="button button-dark" disabled={busy || !items.length || !name.trim() || !phone.trim() || !email.trim() || !address.trim() || !division.trim() || !district.trim() || !upazila.trim() || (upazila === "Chattogram Sadar" && !thana.trim()) || (paymentMethod !== "cod" && paymentReference.trim().length < 4)} onClick={placeOrder}>
             {busy ? "Placing order…" : "Place order"}
           </button>
@@ -182,11 +183,11 @@ export default function Checkout() {
         </div>
       </div>
       <aside className="order-summary">
-        <h2>Your order</h2>
-        {items.map(item => <div className="summary-row" key={item.id}><span>{item.name} × {item.quantity}</span><b>{money(item.price * item.quantity)}</b></div>)}
+        <p className="eyebrow">ORDER SUMMARY</p><h2>Your order</h2>
+        {items.map(item => <div className="checkout-summary-item" key={item.id}>{item.image ? <Image src={item.image} alt={item.name} width={64} height={64} sizes="52px"/> : <span className="checkout-summary-placeholder">R</span>}<div><b>{item.name}</b><small>Qty: {item.quantity}</small></div><strong>{money(item.price * item.quantity)}</strong></div>)}
         <div className="summary-total"><span>Subtotal</span><b>{money(total)}</b></div>
         <div className="summary-row"><span>Delivery ({isDhaka ? "Inside Dhaka" : district.trim() ? "Outside Dhaka" : "Select district"})</span><b>{qualifiesForFreeDelivery ? "FREE" : money(deliveryFee)}</b></div>
-        {qualifiesForFreeDelivery ? <p className="muted">Congratulations! Your order qualifies for free delivery.</p> : total > 0 ? <p className="muted">Add {money(remainingForFreeDelivery)} more to unlock free delivery on ৳1,000+ orders.</p> : <p className="muted">Enjoy free delivery when your order reaches ৳1,000.</p>}
+        <div className="checkout-free-delivery"><div><span>{qualifiesForFreeDelivery ? "Free delivery unlocked" : "Free delivery progress"}</span><b>{qualifiesForFreeDelivery ? "100%" : `${Math.min(100, Math.round(total / 1000 * 100))}%`}</b></div><div className="checkout-progress-track"><span style={{width:`${Math.min(100,total/1000*100)}%`}}/></div><p>{qualifiesForFreeDelivery ? "Congratulations! Your order qualifies for free delivery." : total > 0 ? `আর ${money(remainingForFreeDelivery)} টাকার পণ্য নিলেই ডেলিভারি ফ্রি।` : "৳১,০০০ বা তার বেশি অর্ডারে ডেলিভারি ফ্রি।"}</p></div>
         <div className="summary-total"><span>Estimated total</span><b>{money(total + deliveryFee)}</b></div>
         {!items.length && <p className="muted">Your cart is empty. Add products to continue.</p>}
       </aside>
