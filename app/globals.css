@@ -3103,3 +3103,53 @@ body{background:#f2ede5;color:#382b25}
  .closing-cta h2{font-size:29px}
 }
 @media(prefers-reduced-motion:reduce){.home-categories .category-card,.home-categories .category-thumb img,.flash-sale-section .product-card,.closing-cta .button{transition:none}}
+
+
+/* RYZORA shop - premium discovery and filter experience */
+.shop-page{padding-top:46px;padding-bottom:82px}
+.shop-heading{align-items:center;padding:27px 30px;border:1px solid #e5dacf;border-radius:13px;background:linear-gradient(120deg,#fffdfa,#f1e7dd);box-shadow:0 8px 25px #382b2508}
+.shop-heading h1{margin:4px 0 9px;color:#382b25;font-size:clamp(30px,4vw,43px);letter-spacing:-1.4px}
+.shop-heading .eyebrow{color:#a7653b;letter-spacing:1.6px}
+.shop-heading p:not(.eyebrow){color:#78695f;font-size:12px;line-height:1.7}
+.shop-count{flex-shrink:0;padding:9px 13px;border:1px solid #dfcdbd;border-radius:30px;background:#fffaf5;color:#80563c;font-size:10px;font-weight:800}
+.shop-filters{display:grid;grid-template-columns:minmax(190px,1.7fr) repeat(3,minmax(105px,.8fr)) minmax(145px,1fr) auto auto;align-items:end;gap:10px;padding:22px 0 19px}
+.shop-filters label{gap:7px}
+.shop-filters label span{color:#806d5e;font-size:9px;letter-spacing:.8px}
+.shop-filters input,.shop-filters select{height:45px;border:1px solid #ddcfc2;border-radius:7px;background:#fffdfa;color:#382b25;padding:0 11px;font-size:11px;color-scheme:light;transition:border-color .18s,box-shadow .18s}
+.shop-filters input::placeholder{color:#a99a8e}
+.shop-filters input:focus,.shop-filters select:focus{outline:0;border-color:#b8794a;box-shadow:0 0 0 3px #b8794a1c}
+.shop-filter-submit{height:45px;padding:0 16px;border-radius:7px;background:#382b25;color:#fffaf5;font-size:10px;white-space:nowrap;transition:background .2s,transform .2s}
+.shop-filter-submit:hover{background:#a7653b;transform:translateY(-1px)}
+.shop-clear{align-self:center;margin-bottom:2px;color:#a7653b;font-size:10px;font-weight:800;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.shop-active-filter{gap:7px;margin:0 0 18px;color:#88796e;font-size:10px}
+.shop-active-filter>span{color:#806d5e;letter-spacing:.7px}
+.shop-active-filter strong{padding:7px 10px;border:1px solid #e2d4c7;border-radius:6px;background:#fffdfa;color:#72513b;font-size:10px;font-weight:700}
+.shop-product-grid{gap:17px}
+.shop-product-grid .product-card{border:1px solid #e5dacf;border-radius:10px;overflow:hidden;background:#fffdfa;box-shadow:0 5px 16px #382b2508;transition:transform .2s,border-color .2s,box-shadow .2s}
+.shop-product-grid .product-card:hover{transform:translateY(-4px);border-color:#c99b79;box-shadow:0 14px 28px #382b2514}
+.shop-product-grid .product-image{background:#f7f2eb}
+.shop-product-grid .product-info h3{color:#382b25}
+.shop-product-grid .price-row{color:#8e5838}
+.shop-product-grid .price-row del{color:#958477}
+.shop-product-grid .stock{color:#54765b}
+.shop-empty{padding:65px 20px;border:1px dashed #d8c9bb;border-radius:12px;background:#fffdfa}
+.shop-empty strong{color:#382b25}
+.shop-empty p{color:#78695f}
+.shop-empty .button{background:#382b25;color:#fffaf5}
+.shop-empty .button:hover{background:#a7653b}
+@media(max-width:1100px){.shop-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.shop-filters .shop-filter-search{grid-column:span 2}.shop-filter-submit{grid-column:span 1}.shop-clear{justify-self:start}}
+@media(max-width:760px){
+ .shop-page{padding-top:26px;padding-bottom:55px}
+ .shop-heading{align-items:flex-start;flex-direction:column;gap:10px;padding:20px 17px;border-radius:10px}
+ .shop-heading h1{font-size:31px}
+ .shop-count{padding:7px 11px}
+ .shop-filters{grid-template-columns:1fr 1fr;gap:10px;padding:16px 0}
+ .shop-filters .shop-filter-search{grid-column:1/-1}
+ .shop-filters label span{font-size:8px}
+ .shop-filters input,.shop-filters select{height:43px;font-size:11px}
+ .shop-filter-submit{grid-column:1/-1;height:44px}
+ .shop-clear{grid-column:1/-1;justify-self:center}
+ .shop-active-filter{gap:6px}
+ .shop-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+@media(max-width:380px){.shop-filters{grid-template-columns:1fr}.shop-filters .shop-filter-search,.shop-filter-submit,.shop-clear{grid-column:auto}.shop-clear{justify-self:start}}
