@@ -3397,3 +3397,19 @@ body{background:#f2ede5;color:#382b25}
 #main-content:focus {
   outline: none;
 }
+
+/* RYZORA storefront product cards: enforce the warm light card surface across all product sections. */
+.product-card,
+.flash-sale-section .product-card,
+.latest-section .product-card,
+.latest-product-grid .product-card,
+.shop-product-grid .product-card {
+  background: #fffdfa !important;
+  border-color: #e5dacf;
+}
+.product-card .product-info {
+  background: #fffdfa !important;
+}
+.product-card .product-info h3 { color: #382b25 !important; }
+.product-card .price-row { color: #8e5838 !important; }
+.product-card .price-row del { color: #958477 !important; }
