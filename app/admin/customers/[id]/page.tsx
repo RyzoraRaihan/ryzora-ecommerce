@@ -46,19 +46,20 @@ export default async function AdminCustomerDetail({ params, searchParams }: { pa
   }
 
   const { data: orders, error } = await ordersQuery;
-  if (error || !orders?.length) notFound();
-  const firstAddress = orders[0].shipping_address as Address | null;
+  if (error) notFound();
+  const customerOrders = orders ?? [];
+  const firstAddress = customerOrders[0]?.shipping_address as Address | null;
   if (kind === "Guest") {
     customerName = firstAddress?.recipient_name || "Guest customer";
     customerPhone = customerPhone || firstAddress?.phone || "";
     customerEmail = firstAddress?.email || "";
-    customerSince = orders.reduce((earliest, order) => !earliest || new Date(order.placed_at) < new Date(earliest) ? order.placed_at : earliest, null as string | null);
+    customerSince = customerOrders.reduce((earliest, order) => !earliest || new Date(order.placed_at) < new Date(earliest) ? order.placed_at : earliest, null as string | null);
   }
-  const validOrders = orders.filter((order) => order.status !== "cancelled");
+  const validOrders = customerOrders.filter((order) => order.status !== "cancelled");
   const lifetimeValue = validOrders.reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
   const averageOrder = validOrders.length ? lifetimeValue / validOrders.length : 0;
-  const lastOrder = orders[0];
-  const firstPurchaseAt = orders.reduce((earliest, order) => !earliest || new Date(order.placed_at) < new Date(earliest) ? order.placed_at : earliest, null as string | null);
+  const lastOrder = customerOrders[0];
+  const firstPurchaseAt = customerOrders.reduce((earliest, order) => !earliest || new Date(order.placed_at) < new Date(earliest) ? order.placed_at : earliest, null as string | null);
   const daysSinceLastPurchase = lastOrder ? Math.max(0, Math.floor((Date.now() - new Date(lastOrder.placed_at).getTime()) / 86400000)) : null;
   const purchaseSpanDays = firstPurchaseAt && lastOrder ? Math.max(1, Math.ceil((new Date(lastOrder.placed_at).getTime() - new Date(firstPurchaseAt).getTime()) / 86400000)) : 0;
   const averageDaysBetweenOrders = validOrders.length > 1 ? Math.round(purchaseSpanDays / (validOrders.length - 1)) : null;
@@ -97,7 +98,7 @@ export default async function AdminCustomerDetail({ params, searchParams }: { pa
 
       <div className={styles.metricGrid}>
         <article><span>Lifetime order value</span><b>{money(lifetimeValue)}</b><small>Excludes cancelled orders</small></article>
-        <article><span>Successful order count</span><b>{validOrders.length}</b><small>{orders.length} total records found</small></article>
+        <article><span>Successful order count</span><b>{validOrders.length}</b><small>{customerOrders.length} total records found</small></article>
         <article><span>Average order value</span><b>{money(averageOrder)}</b><small>Based on non-cancelled orders</small></article>
         <article><span>Latest purchase</span><b>{lastOrder ? new Date(lastOrder.placed_at).toLocaleDateString("en-BD") : "—"}</b><small>{lastOrder?.order_number || "No order reference"}</small></article>
       </div>
@@ -113,9 +114,9 @@ export default async function AdminCustomerDetail({ params, searchParams }: { pa
       </section>
 
       <section className={styles.historyPanel}>
-        <div className={styles.sectionHeading}><div><p className="eyebrow">PURCHASE RECORD</p><h2>Purchase history</h2><small>Latest orders first · Maximum 100 records</small></div><span>{orders.length} orders</span></div>
+        <div className={styles.sectionHeading}><div><p className="eyebrow">PURCHASE RECORD</p><h2>Purchase history</h2><small>Latest orders first · Maximum 100 records</small></div><span>{customerOrders.length} orders</span></div>
         <div className={styles.historyList}>
-          {orders.map((order) => {
+          {customerOrders.length === 0 ? <div className={styles.emptyHistory}><span>NO PURCHASES YET</span><b>This customer has no order history.</b><small>Customer profile is available. Purchase records will appear here after the first order.</small></div> : customerOrders.map((order) => {
             const address = order.shipping_address as Address | null;
             const items = order.order_items ?? [];
             const itemCount = items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
