@@ -648,3 +648,17 @@ export async function bulkAddCustomerTag(formData: FormData) {
   revalidatePath("/admin/customers");
   redirect("/admin/customers");
 }
+
+
+export async function reviewFinancialSecurityEvent(formData: FormData) {
+  const supabase = await requireAdmin();
+  const eventId = String(formData.get("event_id") || "").trim();
+  const status = String(formData.get("status") || "").trim();
+  const note = String(formData.get("review_note") || "").trim();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(eventId) || !["reviewed", "ignored"].includes(status) || note.length < 3 || note.length > 2000) throw new Error("Choose a valid review outcome and enter a note between 3 and 2,000 characters.");
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Admin session expired. Sign in again.");
+  const { error } = await supabase.from("financial_security_event_reviews").upsert({ event_id: eventId, status, review_note: note, reviewed_by: user.id, reviewed_at: new Date().toISOString(), updated_at: new Date().toISOString() }, { onConflict: "event_id" });
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/financial-security");
+}
