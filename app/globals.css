@@ -3029,3 +3029,77 @@ body{background:#f2ede5;color:#382b25}
  .checkout-result-page{padding:25px 13px 48px}
  .checkout-success{padding:24px 16px;border-radius:12px}
 }
+
+
+/* RYZORA homepage - promotional hierarchy and shopping confidence */
+.benefits{position:relative;z-index:1;background:#fffdfa;border-top:1px solid #eee5dc;border-bottom:1px solid #e8ded4}
+.benefit-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0}
+.benefit-grid>div{min-height:82px;display:flex;align-items:center;gap:13px;padding:17px 20px;border-right:1px solid #eee5dc}
+.benefit-grid>div:last-child{border-right:0}
+.benefit-grid>div>b{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#f1e4d8;color:#a7653b;font-size:10px}
+.benefit-grid>div>span{max-width:145px;color:#59483d;font-size:11px;font-weight:750;line-height:1.55}
+.home-categories{padding-top:75px;padding-bottom:72px}
+.home-categories .section-head,.flash-sale-section .section-head,.latest-section .section-head{align-items:end;gap:20px;margin-bottom:27px}
+.home-categories .section-head h2,.flash-sale-section .section-head h2,.latest-section .section-head h2{margin:0;color:#382b25;font-size:clamp(25px,3vw,34px);letter-spacing:-1px}
+.section-subtitle{margin:8px 0 0;color:#88796e;font-size:12px;line-height:1.7}
+.home-categories .section-aside,.flash-sale-section .section-aside{color:#927e6d;font-size:10px;letter-spacing:.2px}
+.home-categories .category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.home-categories .category-card{position:relative;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;gap:13px;padding:11px;border:1px solid #e9ded3;border-radius:12px;background:#fffdfa;box-shadow:0 5px 18px #382b2508;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.home-categories .category-card:hover{transform:translateY(-4px);border-color:#c99b79;background:#fffdfa;box-shadow:0 12px 25px #382b2512}
+.home-categories .category-card-active{border-color:#b8794a;background:#f8f0e8}
+.home-categories .category-thumb{display:grid;place-items:center;width:100%;aspect-ratio:1.45/1;overflow:hidden;border-radius:8px;background:#f4ede5}
+.home-categories .category-thumb img{width:100%;height:100%;object-fit:cover;transition:transform .3s ease}
+.home-categories .category-card:hover .category-thumb img{transform:scale(1.045)}
+.home-categories .category-card>b{padding:0 5px 5px;color:#49372c;font:750 13px Manrope,sans-serif;line-height:1.4}
+.flash-sale-section{position:relative;overflow:hidden;background:linear-gradient(135deg,#382b25 0%,#4a3529 60%,#382b25 100%);padding-top:68px;padding-bottom:72px}
+.flash-sale-section:before{content:"";position:absolute;top:-120px;right:-100px;width:340px;height:340px;border:1px solid #ffffff12;border-radius:50%;pointer-events:none}
+.flash-sale-section:after{content:"";position:absolute;top:-70px;right:-50px;width:240px;height:240px;border:1px solid #ffffff0d;border-radius:50%;pointer-events:none}
+.flash-sale-section .container{position:relative;z-index:1}
+.flash-sale-section .section-head h2{color:#fffaf5}
+.flash-sale-section .section-head .eyebrow{color:#e2b28d}
+.flash-sale-section .section-subtitle,.flash-sale-section .section-aside{color:#d4c2b4}
+.flash-sale-section .product-card{overflow:hidden;border-color:#6a5141;background:#fffdfa;box-shadow:0 10px 24px #1b100b26}
+.flash-sale-section .product-card:hover{transform:translateY(-5px);box-shadow:0 16px 32px #160d092f}
+.flash-sale-section .product-image{background:#f3ece4}
+.flash-sale-section .product-info{padding:16px}
+.flash-sale-section .product-info h3{color:#382b25}
+.flash-sale-section .price-row{color:#8e5838}
+.latest-section{padding-top:72px;padding-bottom:72px;background:#f2ede5}
+.latest-section .section-head h2{color:#382b25}
+.latest-section .latest-more{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid #d9c7b7;border-radius:7px;color:#895b3d;font-size:10px;font-weight:800;white-space:nowrap;transition:background .2s,border-color .2s}
+.latest-section .latest-more:hover{background:#fffdfa;border-color:#b8794a}
+.latest-product-grid{gap:17px}
+.latest-product-grid .product-card{border-radius:10px;overflow:hidden;background:#fffdfa}
+.latest-product-grid .product-image{height:clamp(170px,19vw,225px)}
+.closing-cta.container{position:relative;overflow:hidden;isolation:isolate;min-height:210px;margin-top:64px;margin-bottom:64px;padding:38px clamp(24px,5vw,58px);border:1px solid #594438;border-radius:13px;background:linear-gradient(115deg,#382b25 0%,#4a3529 100%);box-shadow:0 15px 35px #382b2515}
+.closing-cta:after{content:"";position:absolute;z-index:-1;right:8%;top:-105px;width:280px;height:280px;border:1px solid #ffffff16;border-radius:50%;box-shadow:0 0 0 38px #ffffff06,0 0 0 76px #ffffff04}
+.closing-cta .eyebrow{color:#e2b28d}
+.closing-cta h2{color:#fffaf5;font-size:clamp(27px,4vw,38px);line-height:1.13;letter-spacing:-1px}
+.closing-cta .button{position:relative;z-index:1;min-height:46px;border-radius:7px;background:#f2ede5;color:#382b25;font-size:11px;transition:transform .2s,background .2s}
+.closing-cta .button:hover{transform:translateY(-2px);background:#fff}
+@media(max-width:850px){
+ .benefit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .benefit-grid>div:nth-child(2){border-right:0}
+ .benefit-grid>div:nth-child(-n+2){border-bottom:1px solid #eee5dc}
+ .home-categories .category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .flash-sale-section,.latest-section{padding-top:52px;padding-bottom:55px}
+}
+@media(max-width:600px){
+ .benefit-grid>div{min-height:68px;padding:12px 10px;gap:9px}
+ .benefit-grid>div>b{width:29px;height:29px;flex-basis:29px;font-size:9px}
+ .benefit-grid>div>span{font-size:9px}
+ .home-categories{padding-top:48px;padding-bottom:48px}
+ .home-categories .section-head,.flash-sale-section .section-head,.latest-section .section-head{align-items:flex-start;margin-bottom:20px}
+ .home-categories .section-aside,.flash-sale-section .section-aside{display:none}
+ .home-categories .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .home-categories .category-card{gap:9px;padding:8px;border-radius:9px}
+ .home-categories .category-thumb{aspect-ratio:1.35/1}
+ .home-categories .category-card>b{font-size:11px;padding:0 3px 3px}
+ .flash-sale-section,.latest-section{padding-top:45px;padding-bottom:48px}
+ .latest-section .latest-more{padding:8px 10px;font-size:9px}
+ .latest-product-grid{gap:10px}
+ .latest-product-grid .product-image{height:155px}
+ .closing-cta.container{min-height:0;align-items:flex-start;flex-direction:column;gap:20px;margin-top:42px;margin-bottom:42px;padding:27px 22px;border-radius:10px}
+ .closing-cta h2{font-size:29px}
+}
+@media(prefers-reduced-motion:reduce){.home-categories .category-card,.home-categories .category-thumb img,.flash-sale-section .product-card,.closing-cta .button{transition:none}}
