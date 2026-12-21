@@ -1078,7 +1078,7 @@ body{background:#fff;color:#171717}
 .showcase-dots button{width:7px;height:7px;padding:0;border:0;border-radius:20px;background:#ffffff80;cursor:pointer}
 .showcase-dots button[aria-current=true]{width:22px;background:#fff}
 .showcase-arrows{position:absolute;right:14px;bottom:12px;display:flex;gap:6px}
-.showcase-arrows button{width:30px;height:30px;border:0;border-radius:50%;background:#fff;color:#171717;font-size:20px;cursor:pointer}
+.showcase-arrows button{width:30px;height:30px;border:0;border-radius:50%;background:#fff;color:#171717;font-size:16px;cursor:pointer}.showcase-arrows button:focus-visible,.showcase-dots button:focus-visible{outline:2px solid #f07836;outline-offset:3px}
 .showcase-promos{display:grid;grid-template-rows:1fr 1fr;gap:18px;min-height:0}
 .showcase-promo{position:relative;overflow:hidden;border-radius:17px;min-height:0;background:#f1f1f1}
 .showcase-promo img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
