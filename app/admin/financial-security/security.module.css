@@ -51,3 +51,30 @@
 .notificationMeta a{color:#e4a06d;text-decoration:none}
 @media(max-width:760px){.dailyReport{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.dailyReport{gap:7px}.dailyReport>div{padding:10px}.dailyReport b{font-size:19px}.notificationMeta{align-items:flex-start}}
+
+
+/* Financial security monitoring polish. Existing monitoring and review actions remain unchanged. */
+.page{padding-bottom:24px}
+.page :global(.admin-heading){gap:16px;align-items:center}
+.page :global(.admin-heading>div>p:last-child){max-width:680px;line-height:1.6}
+.page :global(.admin-panel){min-width:0;margin-bottom:16px!important;border:1px solid #303035!important;border-radius:12px!important;background:linear-gradient(145deg,#19191c,#121214)!important}
+.page :global(.panel-head){gap:12px;flex-wrap:wrap;padding-bottom:13px;border-bottom:1px solid #ffffff0d}
+.page :global(.panel-head h2){letter-spacing:-.025em}
+.dateFilter{box-shadow:0 8px 24px #00000012}
+.dateFilter input,.reviewForm input,.reviewForm select{min-height:38px;transition:border-color .18s ease,box-shadow .18s ease}
+.dateFilter input:focus-visible,.reviewForm input:focus-visible,.reviewForm select:focus-visible{outline:none;border-color:#c58a5c;box-shadow:0 0 0 3px #c58a5c24}
+.dateFilter button,.reviewForm button,.ackRow button{min-height:36px;transition:filter .18s ease,transform .18s ease,background .18s ease}
+.dateFilter button:hover,.reviewForm button:hover,.ackRow button:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.dateFilter button:focus-visible,.reviewForm button:focus-visible,.ackRow button:focus-visible{outline:2px solid #d49a6c;outline-offset:3px}
+.statusBanner,.metrics>div,.dailyReport>div,.findings article,.reviewList article,.notificationList article{box-shadow:0 6px 18px #0000000c}
+.metrics>div,.dailyReport>div{transition:border-color .18s ease,transform .18s ease}
+.metrics>div:hover,.dailyReport>div:hover{border-color:#5a4639;transform:translateY(-1px)}
+.findings article,.reviewList article,.notificationList article{transition:border-color .18s ease}
+.findings article:hover,.reviewList article:hover,.notificationList article:hover{border-color:#51443d}
+.findings article>a,.eventList>a,.notificationMeta a,.reviewMeta a{transition:color .16s ease}
+.reviewForm{align-items:stretch}
+.reviewForm input,.reviewForm select{box-sizing:border-box;width:100%}
+.eventList>a:focus-visible,.findings article>a:focus-visible,.notificationMeta a:focus-visible,.reviewMeta a:focus-visible{outline:2px solid #d49a6c;outline-offset:3px;border-radius:4px}
+@media(max-width:760px){.dailyReport{grid-template-columns:repeat(2,minmax(0,1fr))}.page :global(.admin-heading){align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){.dateFilter{gap:9px}.dateFilter button{width:100%}.dateFilter>a{padding:4px 0}.statusBanner{align-items:flex-start;padding:13px}.reviewHeading,.reviewMeta{flex-wrap:wrap}.ackRow{justify-content:flex-start}.ackRow button{width:100%}}
+@media(prefers-reduced-motion:reduce){.metrics>div,.dailyReport>div,.findings article,.reviewList article,.notificationList article,.dateFilter button,.reviewForm button,.ackRow button{transition:none!important}.metrics>div:hover,.dailyReport>div:hover,.dateFilter button:hover,.reviewForm button:hover,.ackRow button:hover{transform:none}}
