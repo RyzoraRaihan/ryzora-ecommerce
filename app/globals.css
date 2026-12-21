@@ -1573,3 +1573,5 @@ body{background:#fff;color:var(--ryzora-charcoal);font-family:'DM Sans',Arial,sa
 .product-assurances small{font-size:9px;color:#888;line-height:1.4}
 .product-assurances a{color:#d9652b;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:600px){.product-assurances{grid-template-columns:1fr;gap:12px}.product-assurances strong{font-size:11px}.product-assurances small{font-size:10px}}
+
+@media(min-width:761px){.shop-filters label:nth-of-type(2),.shop-filters label:nth-of-type(3){min-width:120px;flex:.75}}
