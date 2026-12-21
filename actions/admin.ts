@@ -358,6 +358,8 @@ export async function processRefund(formData: FormData) {
   });
   if (error) throw new Error(error.message);
 
+  revalidatePath("/admin");
+  revalidatePath("/admin/refunds");
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${orderId}`);
 }
@@ -378,6 +380,8 @@ export async function setRefundOutcome(formData: FormData) {
     p_reason: outcome === "failed" ? reason : null
   });
   if (error) throw new Error(error.message);
+  revalidatePath("/admin");
+  revalidatePath("/admin/refunds");
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${orderId}`);
 }
