@@ -60,3 +60,5 @@
 .insightGrid article small{color:#85858d;font-size:8px;line-height:1.55}
 @media(max-width:900px){.insightGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.insightsPanel{padding:13px}.insightGrid{gap:8px}.insightGrid article{min-height:100px;padding:11px}.insightGrid article>b{font-size:13px}}
+
+.emptyHistory{display:grid;justify-items:center;gap:8px;padding:34px 18px;border:1px dashed #414148;border-radius:9px;background:#141416;text-align:center}.emptyHistory>span{color:#e99560;font-size:8px;font-weight:850;letter-spacing:1.5px}.emptyHistory>b{color:#eeeeec;font:750 13px Manrope,sans-serif}.emptyHistory>small{max-width:340px;color:#85858d;font-size:9px;line-height:1.6}
