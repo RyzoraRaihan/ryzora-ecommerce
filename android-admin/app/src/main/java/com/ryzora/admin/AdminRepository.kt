@@ -23,7 +23,7 @@ class AdminRepository {
 
     private fun request(path: String, token: String? = null, body: String? = null): Request {
         val builder = Request.Builder().url("$baseUrl$path").header("apikey", apiKey).header("Accept", "application/json")
-        builder.header("Authorization", "Bearer ${token ?: apiKey}")
+        if (token != null) builder.header("Authorization", "Bearer $token")
         if (body != null) builder.post(body.toRequestBody(jsonType)).header("Content-Type", "application/json") else builder.get()
         return builder.build()
     }
