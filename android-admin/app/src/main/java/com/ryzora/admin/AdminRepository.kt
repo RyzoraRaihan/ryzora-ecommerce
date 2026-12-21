@@ -15,6 +15,9 @@ data class AdminSession(val accessToken: String, val refreshToken: String, val u
 data class DashboardData(val productCount: Int = 0, val orderCount: Int = 0, val customerCount: Int = 0, val lowStockCount: Int = 0, val recentOrders: List<RecentOrder> = emptyList())
 data class RecentOrder(val number: String, val status: String, val total: String)
 
+data class AdminCategory(val id: String, val name: String)
+data class AdminProduct(val id: String, val name: String, val slug: String, val sku: String, val price: Double, val compareAtPrice: Double?, val stock: Int, val categoryId: String?, val shortDescription: String, val description: String, val active: Boolean, val featured: Boolean)
+
 data class AdminOrder(
     val id: String,
     val number: String,
@@ -86,6 +89,53 @@ class AdminRepository {
         }
         DashboardData(products, orders, customers, lowStock, recent)
     }
+
+    suspend fun loadCategories(session: AdminSession): List<AdminCategory> = withContext(Dispatchers.IO) {
+        val rows = JSONArray(execute(request("/rest/v1/categories?select=id,name&order=sort_order.asc", session.accessToken)))
+        (0 until rows.length()).map { i -> rows.getJSONObject(i).let { AdminCategory(it.optString("id"), it.optString("name")) } }
+    }
+
+    suspend fun loadProducts(session: AdminSession): List<AdminProduct> = withContext(Dispatchers.IO) {
+        val rows = JSONArray(execute(request("/rest/v1/products?select=id,name,slug,sku,price,compare_at_price,stock_quantity,category_id,short_description,description,is_active,is_featured&order=created_at.desc&limit=500", session.accessToken)))
+        (0 until rows.length()).map { i ->
+            val row = rows.getJSONObject(i)
+            AdminProduct(row.optString("id"), row.optString("name"), row.optString("slug"), row.optString("sku"),
+                row.optDouble("price"), if (row.isNull("compare_at_price")) null else row.optDouble("compare_at_price"),
+                row.optInt("stock_quantity"), if (row.isNull("category_id")) null else row.optString("category_id"),
+                row.optString("short_description"), row.optString("description"), row.optBoolean("is_active", true), row.optBoolean("is_featured"))
+        }
+    }
+
+    suspend fun saveProduct(session: AdminSession, product: AdminProduct) = withContext(Dispatchers.IO) {
+        require(product.name.isNotBlank() && product.slug.matches(Regex("[a-z0-9]+(?:-[a-z0-9]+)*"))) { "Enter a product name and valid URL slug." }
+        require(product.price >= 0 && product.stock >= 0) { "Price and stock cannot be negative." }
+        require(product.compareAtPrice == null || product.compareAtPrice > product.price) { "Compare-at price must be greater than sale price." }
+        val payload = JSONObject()
+            .put("name", product.name.trim()).put("slug", product.slug)
+            .put("sku", product.sku.ifBlank { JSONObject.NULL })
+            .put("price", product.price).put("compare_at_price", product.compareAtPrice ?: JSONObject.NULL)
+            .put("stock_quantity", product.stock)
+            .put("category_id", product.categoryId ?: JSONObject.NULL)
+            .put("short_description", product.shortDescription.ifBlank { JSONObject.NULL })
+            .put("description", product.description.ifBlank { JSONObject.NULL })
+            .put("is_active", product.active).put("is_featured", product.featured)
+        val url = if (product.id.isBlank()) "$baseUrl/rest/v1/products" else "$baseUrl/rest/v1/products?id=eq.${product.id}"
+        val builder = Request.Builder().url(url).header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
+            .header("Content-Type", "application/json").header("Prefer", "return=representation")
+        val req = if (product.id.isBlank()) builder.post(payload.toString().toRequestBody(jsonType)).build()
+                  else builder.patch(payload.toString().toRequestBody(jsonType)).build()
+        val saved = JSONArray(execute(req))
+        if (saved.length() == 0) throw IOException("Product was not saved. Check admin permissions and refresh.")
+    }
+
+    suspend fun setProductVisibility(session: AdminSession, productId: String, active: Boolean) = withContext(Dispatchers.IO) {
+        val payload = JSONObject().put("is_active", active).toString().toRequestBody(jsonType)
+        val req = Request.Builder().url("$baseUrl/rest/v1/products?id=eq.$productId")
+            .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
+            .header("Content-Type", "application/json").header("Prefer", "return=representation").patch(payload).build()
+        if (JSONArray(execute(req)).length() == 0) throw IOException("Product visibility was not updated.")
+    }
+
     suspend fun loadOrders(session: AdminSession): List<AdminOrder> = withContext(Dispatchers.IO) {
         val rows = JSONArray(execute(request(
             "/rest/v1/orders?select=id,order_number,status,payment_status,payment_method,total_amount,placed_at,shipping_address&order=placed_at.desc&limit=100",
