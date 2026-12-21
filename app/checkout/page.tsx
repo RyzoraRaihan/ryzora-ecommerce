@@ -6,6 +6,7 @@ import { money } from "@/lib/types";
 import { trackMetaEvent } from "@/components/meta-pixel";
 
 type CartItem = { id: string; name: string; price: number; quantity: number; image?: string | null };
+type PlacedOrder = { order_number: string; subtotal: number; discount_amount: number; delivery_fee: number; total_amount: number; coupon_code?: string | null; payment_method: string; payment_status: "unpaid" | "pending"; payment_reference: string | null };
 type Division = { division: string; divisionbn: string };
 type District = { district: string; upazilla: string[] };
 
@@ -29,7 +30,7 @@ export default function Checkout() {
   const [paymentReference, setPaymentReference] = useState("");
   const [message, setMessage] = useState("");
   const [emailMessage, setEmailMessage] = useState("");
-  const [placedOrder, setPlacedOrder] = useState<{ order_number: string; subtotal: number; discount_amount: number; delivery_fee: number; total_amount: number; coupon_code?: string | null } | null>(null);
+  const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
   const [deliverySettings, setDeliverySettings] = useState({ inside_dhaka_delivery_fee: 100, outside_dhaka_delivery_fee: 130 });
   const [busy, setBusy] = useState(false);
   const [checkoutTracked, setCheckoutTracked] = useState(false);
@@ -121,7 +122,7 @@ export default function Checkout() {
       }
       localStorage.removeItem("ryzora-cart");
       setItems([]);
-      setPlacedOrder(data.order);
+      setPlacedOrder({ ...data.order, payment_method: paymentMethod, payment_status: paymentMethod === "cod" ? "unpaid" : "pending", payment_reference: paymentMethod === "cod" ? null : paymentReference.trim() });
       setMessage(`Order placed successfully: ${data.order.order_number}`);
 
       if (email.trim()) {
@@ -143,6 +144,13 @@ export default function Checkout() {
         <h1>Thank you for your order!</h1>
         <p className="checkout-success-copy">আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে। অর্ডার নম্বরটি সংরক্ষণ করুন এবং অর্ডারের অবস্থা জানতে Track Order ব্যবহার করুন।</p>
         <div className="checkout-order-number"><span>YOUR ORDER ID</span><strong>{placedOrder.order_number}</strong></div>
+        <div className="checkout-payment-confirmation" role="status">
+          <div><span>Payment method</span><strong>{placedOrder.payment_method.toUpperCase()}</strong></div>
+          <div><span>Payment status</span><strong>{placedOrder.payment_status === "pending" ? "Pending admin verification" : "Cash on Delivery · Unpaid"}</strong></div>
+          {placedOrder.payment_reference && <div><span>Submitted transaction ID</span><strong>••••{placedOrder.payment_reference.slice(-4)}</strong></div>}
+          {placedOrder.payment_status === "pending" && <p>আপনার Transaction ID অর্ডারের সঙ্গে সংরক্ষণ করা হয়েছে। Admin যাচাই না করা পর্যন্ত পেমেন্ট Paid হিসেবে গণ্য হবে না।</p>}
+          {placedOrder.payment_method === "cod" && <p>পণ্য হাতে পাওয়ার পর Cash on Delivery পেমেন্ট করুন।</p>}
+        </div>
         <div className="checkout-success-breakdown">
           <div><span>Subtotal</span><b>{money(placedOrder.subtotal)}</b></div>
           <div><span>Coupon discount</span><b>−{money(placedOrder.discount_amount)}</b></div>
