@@ -86,6 +86,7 @@ fun ProductsScreen(
                         Column(Modifier.weight(1f)) {
                             Text(product.name, fontWeight = FontWeight.Bold)
                             Text(product.sku.ifBlank { "No SKU" }, color = Color.Gray, style = MaterialTheme.typography.bodySmall)
+                            Text(product.costPrice?.let { "Private cost ৳${"%,.2f".format(it)}" } ?: "Private cost not set", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
                         }
                         Text("৳${"%,.2f".format(product.price)}", fontWeight = FontWeight.Bold, color = Color(0xFF382B25))
                     }
@@ -117,6 +118,7 @@ private fun ProductEditorDialog(
     var sku by remember(product?.id) { mutableStateOf(product?.sku.orEmpty()) }
     var price by remember(product?.id) { mutableStateOf(product?.price?.toString().orEmpty()) }
     var compare by remember(product?.id) { mutableStateOf(product?.compareAtPrice?.toString().orEmpty()) }
+    var cost by remember(product?.id) { mutableStateOf(product?.costPrice?.toString().orEmpty()) }
     var stock by remember(product?.id) { mutableStateOf(product?.stock?.toString() ?: "0") }
     var shortDescription by remember(product?.id) { mutableStateOf(product?.shortDescription.orEmpty()) }
     var description by remember(product?.id) { mutableStateOf(product?.description.orEmpty()) }
@@ -138,6 +140,7 @@ private fun ProductEditorDialog(
                     OutlinedTextField(stock, { stock = it }, label = { Text("Stock") }, modifier = Modifier.weight(1f), singleLine = true)
                 }
                 OutlinedTextField(compare, { compare = it }, label = { Text("Compare-at price (optional)") }, singleLine = true)
+                OutlinedTextField(cost, { cost = it }, label = { Text("Private product cost ৳ (optional)") }, supportingText = { Text("Admin-only purchase cost. Never shown to storefront customers.") }, singleLine = true)
                 androidx.compose.foundation.layout.Box {
                     OutlinedButton(onClick = { categoryExpanded = true }, modifier = Modifier.fillMaxWidth()) {
                         Text(categories.firstOrNull { it.id == categoryId }?.name ?: "Uncategorised")
@@ -159,15 +162,17 @@ private fun ProductEditorDialog(
                 val p = price.toDoubleOrNull()
                 val s = stock.toIntOrNull()
                 val cp = compare.toDoubleOrNull()
+                val costValue = cost.toDoubleOrNull()
                 validation = when {
                     name.isBlank() -> "Product name is required."
                     !slug.matches(Regex("[a-z0-9]+(?:-[a-z0-9]+)*")) -> "Enter a valid URL slug."
                     p == null || p < 0 -> "Enter a valid sale price."
                     s == null || s < 0 -> "Enter a valid stock quantity."
                     compare.isNotBlank() && (cp == null || cp <= p) -> "Compare-at price must be greater than sale price."
+                    cost.isNotBlank() && (costValue == null || costValue < 0) -> "Enter a valid private product cost."
                     else -> null
                 }
-                if (validation == null) onSave(AdminProduct(product?.id.orEmpty(), name.trim(), slug, sku.trim(), p!!, cp, s!!, categoryId.ifBlank { null }, shortDescription.trim(), description.trim(), active, featured))
+                if (validation == null) onSave(AdminProduct(product?.id.orEmpty(), name.trim(), slug, sku.trim(), p!!, cp, s!!, categoryId.ifBlank { null }, shortDescription.trim(), description.trim(), active, featured, costValue))
             }) { Text("Save product") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
