@@ -83,15 +83,24 @@ export default async function AdminHome() {
       : Math.max(Number(order.total_amount || 0) - (processedRefundByOrder.get(order.id) ?? 0), 0);
   const paidOrderIds = paidRows.map((order) => order.id);
   const idBatches = Array.from({ length: Math.ceil(paidOrderIds.length / 100) }, (_, index) => paidOrderIds.slice(index * 100, (index + 1) * 100));
-  const [itemBatches, costBatches] = await Promise.all([
+  const [itemBatches, costBatches, paymentBatches] = await Promise.all([
     Promise.all(idBatches.map((ids) => supabase.from("order_items").select("id,order_id,quantity").in("order_id", ids))),
     Promise.all(idBatches.map((ids) => supabase.from("order_item_costs").select("order_item_id,order_id,unit_cost").in("order_id", ids))),
+    Promise.all(idBatches.map((ids) => supabase.from("payments").select("order_id,amount,currency,status").in("order_id", ids))),
   ]);
   const itemQueryError = itemBatches.find((batch) => batch.error)?.error;
   const costQueryError = costBatches.find((batch) => batch.error)?.error;
-  if (itemQueryError || costQueryError) loadError = itemQueryError || costQueryError;
+  const paymentQueryError = paymentBatches.find((batch) => batch.error)?.error;
+  if (itemQueryError || costQueryError || paymentQueryError) loadError = itemQueryError || costQueryError || paymentQueryError;
   const orderItems = itemBatches.flatMap((batch) => batch.data ?? []);
   const itemCosts = costBatches.flatMap((batch) => batch.data ?? []);
+  const paymentRows = paymentBatches.flatMap((batch) => batch.data ?? []);
+  const successfulPaymentOrderIds = new Set(paymentRows.filter((payment) =>
+    payment.status === "successful"
+  ).map((payment) => payment.order_id));
+  const paidOrdersWithoutPaymentLedger = paidRows.filter((order) =>
+    !successfulPaymentOrderIds.has(order.id)
+  ).length;
   const costByItem = new Map(itemCosts.map((cost) => [cost.order_item_id, Number(cost.unit_cost)]));
   const itemsByOrder = new Map<string, typeof orderItems>();
   for (const item of orderItems) {
@@ -156,6 +165,7 @@ export default async function AdminHome() {
             <div className="stat-card"><span>Pending refunds</span><b>{pendingRefunds.length}</b><small><Link href="/admin/refunds">Review refunds ↗</Link></small></div>
             <div className="stat-card"><span>Failed refunds</span><b>{failedRefunds.length}</b><small><Link href="/admin/refunds?status=failed">Review failures ↗</Link></small></div>
             <div className="stat-card"><span>Total refunded</span><b>{money(processedRefundTotal)}</b><small>{processedRefunds.length} successfully processed refunds · all time</small></div>
+            <div className="stat-card"><span>Paid orders without payment ledger</span><b>{paidOrdersWithoutPaymentLedger}</b><small>Last 30 days · Review captured payment records</small></div>
           </div>
 
           <section className={"admin-panel "+styles.performancePanel}>
