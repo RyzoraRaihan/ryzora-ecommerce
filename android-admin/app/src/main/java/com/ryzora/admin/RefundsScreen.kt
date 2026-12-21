@@ -12,9 +12,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun RefundsScreen(refunds: List<AdminRefund>, loading: Boolean, error: String?, onRefresh: () -> Unit, modifier: Modifier = Modifier) {
+fun RefundsScreen(refunds: List<AdminRefund>, loading: Boolean, error: String?, onRefresh: () -> Unit, onProcess: (String, String) -> Unit, onOutcome: (String, String, String) -> Unit, modifier: Modifier = Modifier) {
     var status by remember { mutableStateOf("All") }
     var search by remember { mutableStateOf("") }
+    var actionRefund by remember { mutableStateOf<AdminRefund?>(null) }
+    var actionType by remember { mutableStateOf("") }
+    var providerReference by remember { mutableStateOf("") }
+    var failureReason by remember { mutableStateOf("") }
     val filtered = refunds.filter { refund ->
         (status == "All" || refund.status.equals(status, true)) &&
         (search.isBlank() || listOf(refund.orderNumber, refund.customerName, refund.customerPhone, refund.reference, refund.reason).any { it.contains(search, true) })
@@ -64,11 +68,49 @@ fun RefundsScreen(refunds: List<AdminRefund>, loading: Boolean, error: String?, 
                         Text("Created: " + refund.createdAt.take(16).replace("T", " "), style = MaterialTheme.typography.labelSmall, color = Color.Gray)
                         if (refund.processedAt.isNotBlank()) Text("Processed: " + refund.processedAt.take(16).replace("T", " "), style = MaterialTheme.typography.labelSmall, color = Color.Gray)
                         if (refund.failureReason.isNotBlank()) Text("Failure: " + refund.failureReason, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        if (refund.status == "pending") {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = { actionRefund = refund; actionType = "process"; providerReference = "" }, enabled = !loading, modifier = Modifier.weight(1f)) { Text("Verify & Process") }
+                                OutlinedButton(onClick = { actionRefund = refund; actionType = "failed"; failureReason = "" }, enabled = !loading) { Text("Mark Failed") }
+                                TextButton(onClick = { actionRefund = refund; actionType = "cancelled" }, enabled = !loading) { Text("Cancel") }
+                            }
+                        }
                     }
                 }
             }
             if (filtered.isEmpty() && !loading) item { Text("No refunds match these filters.", color = Color.Gray, modifier = Modifier.padding(12.dp)) }
         }
+    }
+    val target = actionRefund
+    if (target != null) {
+        AlertDialog(
+            onDismissRequest = { if (!loading) { actionRefund = null; actionType = "" } },
+            title = { Text(when (actionType) { "process" -> "Verify refund"; "failed" -> "Mark refund failed"; else -> "Cancel refund" }) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(target.orderNumber + " · ৳" + "%,.2f".format(target.amount))
+                    when (actionType) {
+                        "process" -> {
+                            Text("Confirm that the refund has actually been sent. Enter the provider transaction reference to update the financial ledger.")
+                            OutlinedTextField(providerReference, { providerReference = it }, label = { Text("Refund transaction reference") }, singleLine = true)
+                        }
+                        "failed" -> OutlinedTextField(failureReason, { failureReason = it }, label = { Text("Failure reason") }, minLines = 2)
+                        else -> Text("This will cancel the pending refund and release its reserved refundable balance. This action cannot be undone.")
+                    }
+                }
+            },
+            confirmButton = {
+                Button(enabled = !loading && when (actionType) { "process" -> providerReference.trim().length in 4..128; "failed" -> failureReason.trim().length in 3..1000; else -> true }, onClick = {
+                    when (actionType) {
+                        "process" -> onProcess(target.id, providerReference.trim())
+                        "failed" -> onOutcome(target.id, "failed", failureReason.trim())
+                        else -> onOutcome(target.id, "cancelled", "")
+                    }
+                    actionRefund = null; actionType = ""
+                }) { Text(when (actionType) { "process" -> "Confirm processed"; "failed" -> "Confirm failed"; else -> "Confirm cancel" }) }
+            },
+            dismissButton = { TextButton(onClick = { actionRefund = null; actionType = "" }, enabled = !loading) { Text("Back") } }
+        )
     }
 }
 
