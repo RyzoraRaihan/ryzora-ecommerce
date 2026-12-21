@@ -3,7 +3,9 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Store Policies",
-  description: "RYZORA store policies for orders, delivery, returns, privacy and terms."
+  description: "RYZORA store policies for orders, delivery, returns, privacy and terms.",
+  alternates: { canonical: "/policies" },
+  openGraph: { url: "https://ryzorabd.com/policies" }
 };
 
 export default function PoliciesPage() {
