@@ -34,6 +34,7 @@ data class AdminBanner(val id: String, val title: String, val subtitle: String, 
 
 data class AdminCoupon(val id: String, val code: String, val description: String, val discountType: String, val discountValue: Double, val minimumOrderAmount: Double, val maximumDiscount: Double?, val usageLimit: Int?, val usedCount: Int, val startsAt: String, val expiresAt: String, val active: Boolean)
 
+data class AdminCustomerNote(val id: String, val customerUserId: String?, val customerPhone: String?, val note: String, val createdAt: String, val updatedAt: String)
 data class AdminCustomer(val id: String, val name: String, val phone: String, val kind: String, val joinedAt: String, val orderCount: Int, val totalSpent: Double, val lastOrderNumber: String, val tags: List<String>)
 
 class AdminRepository {
@@ -306,6 +307,31 @@ class AdminRepository {
                 .header("Prefer", "return=representation").delete().build()
             execute(req)
         }
+    }
+
+
+    suspend fun loadCustomerNotes(session: AdminSession, customer: AdminCustomer): List<AdminCustomerNote> = withContext(Dispatchers.IO) {
+        val identity = if (customer.kind == "Registered") "customer_user_id=eq.${java.net.URLEncoder.encode(customer.id, "UTF-8")}" else "customer_phone=eq.${java.net.URLEncoder.encode(customer.phone, "UTF-8")}"
+        if (customer.kind == "Guest" && customer.phone.isBlank()) return@withContext emptyList()
+        val rows = JSONArray(execute(request("/rest/v1/customer_notes?select=id,customer_user_id,customer_phone,note,created_at,updated_at&$identity&order=created_at.desc&limit=100", session.accessToken)))
+        (0 until rows.length()).map { i -> rows.getJSONObject(i).let { row -> AdminCustomerNote(row.optString("id"), row.optString("customer_user_id").takeIf { it != "null" && it.isNotBlank() }, row.optString("customer_phone").takeIf { it != "null" && it.isNotBlank() }, row.optString("note"), row.optString("created_at"), row.optString("updated_at")) } }
+    }
+
+    suspend fun addCustomerNote(session: AdminSession, customer: AdminCustomer, note: String) = withContext(Dispatchers.IO) {
+        val clean = note.trim()
+        require(clean.isNotEmpty() && clean.length <= 2000) { "Note must be between 1 and 2,000 characters." }
+        require(customer.kind == "Registered" || customer.phone.length in 6..40) { "A valid phone number is required for a guest customer." }
+        val payload = JSONObject().put("customer_user_id", if (customer.kind == "Registered") customer.id else JSONObject.NULL)
+            .put("customer_phone", if (customer.kind == "Guest") customer.phone else JSONObject.NULL)
+            .put("note", clean).put("created_by", session.userId)
+        execute(request("/rest/v1/customer_notes", session.accessToken, payload.toString()).newBuilder().header("Prefer", "return=minimal").build())
+    }
+
+    suspend fun deleteCustomerNote(session: AdminSession, noteId: String) = withContext(Dispatchers.IO) {
+        val req = Request.Builder().url("$baseUrl/rest/v1/customer_notes?id=eq.${java.net.URLEncoder.encode(noteId, "UTF-8")}")
+            .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
+            .header("Prefer", "return=minimal").delete().build()
+        execute(req)
     }
 
     suspend fun loadOrders(session: AdminSession): List<AdminOrder> = withContext(Dispatchers.IO) {
