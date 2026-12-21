@@ -100,8 +100,8 @@ class AdminRepository {
     }
 
     suspend fun loadDashboard(session: AdminSession): DashboardData = withContext(Dispatchers.IO) {
-        fun count(table: String, filter: String = ""): Int {
-            val req = Request.Builder().url("$baseUrl/rest/v1/$table?select=id$filter")
+        fun count(table: String, filter: String = "", column: String = "id"): Int {
+            val req = Request.Builder().url("$baseUrl/rest/v1/$table?select=$column$filter")
                 .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
                 .header("Prefer", "count=exact").header("Range", "0-0").build()
             return client.newCall(req).execute().use { response ->
@@ -111,7 +111,7 @@ class AdminRepository {
         }
         val products = count("products")
         val orders = count("orders")
-        val customers = count("user_roles", "&role=eq.customer")
+        val customers = count("user_roles", "&role=eq.customer", "user_id")
         val lowStock = count("products", "&is_active=eq.true&stock_quantity=lte.5")
         val rows = JSONArray(execute(request("/rest/v1/orders?select=order_number,status,total_amount&order=placed_at.desc&limit=6", session.accessToken)))
         val recent = (0 until rows.length()).map { index ->
