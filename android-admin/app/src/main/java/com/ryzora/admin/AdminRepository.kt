@@ -390,8 +390,6 @@ class AdminRepository {
             }
             throw IOException("Product details were saved, but private cost could not be updated. Review this product before retrying. ${costError.message}")
         }
-    }
-
 
         if (imageUri != null) {
             val resolver = contentResolver ?: throw IOException("Image access is unavailable.")
