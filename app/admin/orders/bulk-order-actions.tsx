@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { bulkUpdateOrderStatus } from "@/actions/admin";
 
 type OrderOption = { id: string; order_number: string; recipient: string; status: string };
@@ -19,7 +19,7 @@ export default function BulkOrderActions({ orders }: { orders: OrderOption[] }) 
     setSelected((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id]);
   }
 
-  function confirmBulkUpdate(event: React.FormEvent<HTMLFormElement>) {
+  function confirmBulkUpdate(event: FormEvent<HTMLFormElement>) {
     if (!window.confirm(`Change the fulfilment status of ${selected.length} selected order(s) to "${status}"? Payment status will not change.`)) {
       event.preventDefault();
     }
