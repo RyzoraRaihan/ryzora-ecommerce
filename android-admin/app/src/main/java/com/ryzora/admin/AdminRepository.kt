@@ -112,7 +112,7 @@ class AdminRepository {
         require(product.compareAtPrice == null || product.compareAtPrice > product.price) { "Compare-at price must be greater than sale price." }
         val payload = JSONObject()
             .put("name", product.name.trim()).put("slug", product.slug)
-            .put("sku", product.sku.ifBlank { JSONObject.NULL })
+            .put("sku", if (product.sku.isBlank()) JSONObject.NULL else product.sku)
             .put("price", product.price).put("compare_at_price", product.compareAtPrice ?: JSONObject.NULL)
             .put("stock_quantity", product.stock)
             .put("category_id", product.categoryId ?: JSONObject.NULL)
