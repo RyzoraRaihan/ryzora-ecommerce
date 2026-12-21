@@ -33,3 +33,5 @@
 @media(max-width:600px){.reviewForm{grid-template-columns:1fr}.dateFilter{align-items:stretch}.dateFilter label,.dateFilter input{width:100%}.reviewHeading{align-items:flex-start}}
 
 .flag{border:1px solid #6b4934}
+
+.criticalSeverity{background:#5a1f25;color:#ffd2d2;border:1px solid #a43c48}.escalation{margin:10px 0;padding:9px 11px;border:1px solid #a43c48;border-radius:6px;background:#321a1d;color:#ffb9bd;font-size:10px;font-weight:800;letter-spacing:.3px}.ackRow{display:flex;justify-content:flex-end;align-items:center;margin:10px 0}.ackRow form{margin:0}.ackRow button{padding:8px 11px;border:1px solid #8d674d;border-radius:6px;background:#2b211b;color:#f0b58e;font-size:10px;font-weight:700;cursor:pointer}
