@@ -1,0 +1,197 @@
+package com.ryzora.admin
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Analytics
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.LocalOffer
+import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.launch
+
+private val Brown = Color(0xFF382B25)
+private val Terracotta = Color(0xFFB8794A)
+private val Cream = Color(0xFFF2EDE5)
+private val CardWhite = Color(0xFFFFFDFA)
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.statusBarColor = android.graphics.Color.rgb(242, 237, 229)
+        window.navigationBarColor = android.graphics.Color.rgb(242, 237, 229)
+        window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        setContent { RyzoraAdminApp() }
+    }
+}
+
+class AdminViewModel : ViewModel() {
+    private val repository = AdminRepository()
+    var session by mutableStateOf<AdminSession?>(null); private set
+    var dashboard by mutableStateOf<DashboardData?>(null); private set
+    var busy by mutableStateOf(false); private set
+    var error by mutableStateOf<String?>(null); private set
+
+    fun signIn(email: String, password: String) {
+        if (busy) return
+        viewModelScope.launch {
+            busy = true; error = null
+            try { session = repository.signIn(email, password); loadDashboard() }
+            catch (e: Exception) { session = null; error = e.message ?: "Unable to sign in." }
+            finally { busy = false }
+        }
+    }
+
+    fun loadDashboard() {
+        val active = session ?: return
+        viewModelScope.launch {
+            busy = true; error = null
+            try { dashboard = repository.loadDashboard(active) }
+            catch (e: Exception) { error = e.message ?: "Could not load dashboard." }
+            finally { busy = false }
+        }
+    }
+
+    fun signOut() { session = null; dashboard = null; error = null }
+}
+
+@Composable
+fun RyzoraAdminApp(vm: AdminViewModel = viewModel()) {
+    MaterialTheme(colorScheme = lightColorScheme(primary = Brown, secondary = Terracotta, background = Cream, surface = CardWhite, onPrimary = Color.White, onBackground = Brown, onSurface = Brown)) {
+        Surface(Modifier.fillMaxSize(), color = Cream) {
+            val active = vm.session
+            if (active == null) LoginScreen(vm) else AdminHomeScreen(vm, active)
+        }
+    }
+}
+
+@Composable
+private fun LoginScreen(vm: AdminViewModel) {
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+        Column(Modifier.fillMaxWidth().background(CardWhite, RoundedCornerShape(24.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text("RYZORA", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black, color = Brown)
+            Text("ADMIN WORKSPACE", style = MaterialTheme.typography.labelMedium, color = Terracotta, fontWeight = FontWeight.Bold)
+            Text("Sign in to manage your store.", color = Brown)
+            OutlinedTextField(email, { email = it }, label = { Text("Email address") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(password, { password = it }, label = { Text("Password") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+            vm.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            Button(onClick = { vm.signIn(email, password) }, enabled = !vm.busy && email.isNotBlank() && password.isNotBlank(), modifier = Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = Brown)) {
+                if (vm.busy) CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp) else Text("Sign in", fontWeight = FontWeight.Bold)
+            }
+            Text("Protected by your existing Supabase admin role.", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
+    var selected by remember { mutableStateOf("Overview") }
+    var showMenu by remember { mutableStateOf(false) }
+    val destinations = listOf("Overview", "Orders", "Refunds", "Products", "Inventory", "Categories", "Hero banners", "Coupons", "Customers", "Analytics", "Financial security", "Settings")
+    Scaffold(
+        containerColor = Cream,
+        topBar = {
+            TopAppBar(title = { Column { Text("RYZORA", fontWeight = FontWeight.Black); Text(selected.uppercase(), style = MaterialTheme.typography.labelSmall, color = Terracotta) } },
+                actions = {
+                    IconButton(onClick = { showMenu = true }) { Icon(Icons.Default.Menu, contentDescription = "Admin sections") }
+                    DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                        destinations.forEach { item -> DropdownMenuItem(text = { Text(item) }, onClick = { selected = item; showMenu = false }) }
+                        HorizontalDivider()
+                        DropdownMenuItem(text = { Text("Sign out") }, leadingIcon = { Icon(Icons.Default.Logout, null) }, onClick = { showMenu = false; vm.signOut() })
+                    }
+                }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Cream))
+        },
+        bottomBar = {
+            NavigationBar(containerColor = CardWhite) {
+                listOf("Overview", "Orders", "Products", "Customers").forEach { destination ->
+                    NavigationBarItem(selected = selected == destination, onClick = { selected = destination }, icon = {
+                        val icon = when (destination) { "Orders" -> Icons.Default.ReceiptLong; "Products" -> Icons.Default.Widgets; "Customers" -> Icons.Default.People; else -> Icons.Default.Analytics }
+                        Icon(icon, contentDescription = destination)
+                    }, label = { Text(destination) })
+                }
+            }
+        }
+    ) { padding ->
+        if (selected == "Overview") DashboardContent(vm, session, Modifier.padding(padding))
+        else FeaturePlaceholder(selected, Modifier.padding(padding))
+    }
+}
+
+@Composable
+private fun DashboardContent(vm: AdminViewModel, session: AdminSession, modifier: Modifier = Modifier) {
+    val data = vm.dashboard
+    LazyColumn(modifier.fillMaxSize().padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)) {
+        item { Column { Text("Good to see you", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold); Text(session.email, color = Color.Gray, style = MaterialTheme.typography.bodySmall) } }
+        if (vm.busy && data == null) item { LinearProgressIndicator(Modifier.fillMaxWidth(), color = Terracotta) }
+        vm.error?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
+        item { Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { MetricCard("Products", data?.productCount?.toString() ?: "-", Icons.Default.Widgets, Modifier.weight(1f)); MetricCard("Orders", data?.orderCount?.toString() ?: "-", Icons.Default.ReceiptLong, Modifier.weight(1f)) } }
+        item { Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { MetricCard("Customers", data?.customerCount?.toString() ?: "-", Icons.Default.People, Modifier.weight(1f)); MetricCard("Low stock", data?.lowStockCount?.toString() ?: "-", Icons.Default.Inventory2, Modifier.weight(1f)) } }
+        item { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) { Text("Recent orders", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold); TextButton(onClick = { vm.loadDashboard() }, enabled = !vm.busy) { Text("Refresh") } } }
+        if (data?.recentOrders.isNullOrEmpty()) item { Text(if (vm.busy) "Loading orders..." else "No recent orders to show.", color = Color.Gray) }
+        else items(data!!.recentOrders) { order ->
+            Card(colors = CardDefaults.cardColors(containerColor = CardWhite), shape = RoundedCornerShape(16.dp)) {
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) { Text(order.number, fontWeight = FontWeight.Bold); Text(order.status.replaceFirstChar { it.uppercase() }, color = Terracotta, style = MaterialTheme.typography.bodySmall) }
+                    Text(order.total, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MetricCard(label: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier) {
+    Card(modifier, colors = CardDefaults.cardColors(containerColor = CardWhite), shape = RoundedCornerShape(18.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon(icon, contentDescription = null, tint = Terracotta)
+            Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text(label, color = Color.Gray, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun FeaturePlaceholder(name: String, modifier: Modifier = Modifier) {
+    val icon = when (name) {
+        "Inventory" -> Icons.Default.Inventory2
+        "Customers" -> Icons.Default.People
+        "Coupons" -> Icons.Default.LocalOffer
+        "Analytics" -> Icons.Default.Analytics
+        "Financial security" -> Icons.Default.Security
+        "Settings" -> Icons.Default.Settings
+        "Hero banners" -> Icons.Default.Storefront
+        else -> Icons.Default.Widgets
+    }
+    Column(modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(icon, contentDescription = null, tint = Terracotta, modifier = Modifier.size(48.dp))
+        Spacer(Modifier.height(16.dp))
+        Text(name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("This native section is scheduled for the next implementation phase.", color = Color.Gray)
+    }
+}
