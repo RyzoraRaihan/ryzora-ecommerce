@@ -143,13 +143,14 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
           </section>
           <div className={"admin-panel table-wrap "+styles.customerTable}>
             <table>
-              <thead><tr><th>Customer</th><th>Phone</th><th>Type</th><th>First seen</th><th>Orders</th><th>Total order value</th><th>Latest order</th><th>Profile</th></tr></thead>
+              <thead><tr><th>Customer</th><th>Phone</th><th>Type</th><th>Tags</th><th>First seen</th><th>Orders</th><th>Total order value</th><th>Latest order</th><th>Profile</th></tr></thead>
               <tbody>
                 {filteredCustomers.map((customer) => (
                   <tr key={customer.id}>
                     <td><div className={styles.customerIdentity}><span>{(customer.name.trim()[0] || "R").toUpperCase()}</span><b>{customer.name}</b></div></td>
                     <td>{customer.phone ? <a className={styles.customerPhone} href={`tel:${customer.phone}`}>{customer.phone}</a> : "—"}</td>
                     <td><span className="status">{customer.kind}</span></td>
+                    <td><div className={styles.customerTagList}>{customerTagOptions.filter((value) => taggedCustomerKeys.has(`${customer.kind === "Registered" ? `user:${customer.id}` : `phone:${customer.phone}`}:${value}`)).map((value) => <span className={`${styles.customerTag} ${styles[`tag${value}`]}`} key={value}>{customerTagLabels[value]}</span>)}{!customerTagOptions.some((value) => taggedCustomerKeys.has(`${customer.kind === "Registered" ? `user:${customer.id}` : `phone:${customer.phone}`}:${value}`)) && <span className={styles.noCustomerTag}>—</span>}</div></td>
                     <td>{customer.joinedAt ? new Date(customer.joinedAt).toLocaleDateString("en-BD") : "—"}</td>
                     <td>{customer.orderCount}</td>
                     <td><b>{money(customer.totalSpent)}</b></td>
