@@ -35,8 +35,13 @@ export default function CustomerNotes({ notes, customerUserId, customerPhone, re
         <textarea id="customer-private-note" name="note" value={value} onChange={(event) => setValue(event.target.value)} maxLength={2000} minLength={1} required placeholder="Example: Customer prefers evening delivery or requested a product exchange..." />
         <div className={styles.noteFormFooter}><small>{value.trim().length}/2,000 characters</small><button className="button button-dark" type="submit" disabled={!value.trim() || value.trim().length > 2000}>Save note</button></div>
       </form>
+      <div className={styles.noteTools}>
+        <label>Search notes<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search note contents..." /></label>
+        <label>Date added<select value={period} onChange={(event) => setPeriod(event.target.value)}><option value="all">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label>
+        <span>Showing {filteredNotes.length} of {notes.length}</span>
+      </div>
       <div className={styles.noteList}>
-        {notes.length ? notes.map((note) => (
+        {filteredNotes.length ? filteredNotes.map((note) => (
           <article className={styles.noteCard} key={note.id}>
             <div className={styles.noteMeta}><time dateTime={note.created_at}>{new Date(note.created_at).toLocaleString("en-BD", { dateStyle: "medium", timeStyle: "short" })}</time><form action={deleteCustomerNote}><input type="hidden" name="id" value={note.id}/><input type="hidden" name="return_path" value={returnPath}/><button type="submit" aria-label="Delete note" onClick={(event) => { if (!window.confirm("Delete this internal customer note?")) event.preventDefault(); }}>Delete</button></form></div>
             <p>{note.note}</p>
