@@ -2529,3 +2529,13 @@ body > main .benefit-grid b{color:#a65d35}
   body:has(.admin-shell){padding-bottom:0}
   body:has(.admin-shell) .mobile-bottom-nav{display:none}
 }
+
+
+/* Restore the full storefront category shortcuts below the header on mobile */
+@media(max-width:850px){
+  .store-category-bar{display:block!important}
+  .store-category-inner{display:flex;align-items:center;gap:18px;min-height:44px;padding:0 15px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+  .store-category-inner::-webkit-scrollbar{display:none}
+  .store-category-inner>a{display:inline-flex;flex:0 0 auto;padding:12px 2px;color:#d2d2d5;font-size:12px;font-weight:750}
+  .store-category-label,.store-category-note{display:none}
+}
