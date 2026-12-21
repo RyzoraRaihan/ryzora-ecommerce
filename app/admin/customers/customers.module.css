@@ -76,3 +76,23 @@
 .customerSelect:disabled{cursor:not-allowed;opacity:.3}
 .customerTable th:first-child,.customerTable td:first-child{width:54px;text-align:center}
 @media(max-width:650px){.bulkTagPanel{align-items:stretch;flex-direction:column;gap:13px}.bulkTagControls{align-items:stretch;flex-direction:column}.bulkTagControls select,.bulkTagControls button{width:100%}}
+
+/* Customer directory usability refinement */
+.customerFilterForm input:focus-visible,.customerFilterForm select:focus-visible,
+.bulkTagControls select:focus-visible,.customerReset:focus-visible,.viewCustomer:focus-visible{
+  outline:2px solid #d58a5c;outline-offset:2px;
+}
+.customerSelect:focus-visible{outline:2px solid #d58a5c;outline-offset:3px}
+.customerTable :global(.table-wrap){max-width:100%;overflow-x:auto}
+.customerTable tbody tr{border-bottom:1px solid #2d2d32}
+.customerTable tbody td:nth-child(8){color:#f0b18a;font-variant-numeric:tabular-nums;white-space:nowrap}
+.customerTable tbody td:nth-child(9){white-space:nowrap}
+.filterResultCount{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.filterResultCount :global(.button){min-height:35px}
+@media(max-width:560px){
+ .filterResultCount{align-items:stretch;flex-direction:column}
+ .filterResultCount :global(.button){justify-content:center;width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ .customerTable tbody tr{transition:none}
+}
