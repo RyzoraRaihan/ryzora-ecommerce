@@ -1,5 +1,8 @@
 package com.ryzora.admin
 
+import android.content.ContentResolver
+import android.net.Uri
+
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -333,7 +336,7 @@ class AdminRepository {
         }
     }
 
-    suspend fun saveProduct(session: AdminSession, product: AdminProduct) = withContext(Dispatchers.IO) {
+    suspend fun saveProduct(session: AdminSession, product: AdminProduct, imageUri: Uri? = null, contentResolver: ContentResolver? = null) = withContext(Dispatchers.IO) {
         require(product.name.isNotBlank() && product.slug.matches(Regex("[a-z0-9]+(?:-[a-z0-9]+)*"))) { "Enter a product name and valid URL slug." }
         require(product.price.isFinite() && product.price >= 0 && product.stock >= 0) { "Price and stock cannot be negative." }
         require(product.costPrice == null || (product.costPrice.isFinite() && product.costPrice >= 0)) { "Product cost must be zero or higher." }
@@ -386,6 +389,43 @@ class AdminRepository {
                 throw IOException("Product creation was cancelled because its private cost could not be saved. ${costError.message}")
             }
             throw IOException("Product details were saved, but private cost could not be updated. Review this product before retrying. ${costError.message}")
+        }
+    }
+
+
+        if (imageUri != null) {
+            val resolver = contentResolver ?: throw IOException("Image access is unavailable.")
+            val mimeType = resolver.getType(imageUri)?.lowercase(Locale.ROOT)
+                ?: throw IOException("Could not identify the selected image format.")
+            val extension = when (mimeType) {
+                "image/jpeg" -> "jpg"
+                "image/png" -> "png"
+                "image/webp" -> "webp"
+                "image/avif" -> "avif"
+                else -> throw IOException("Choose a JPEG, PNG, WebP or AVIF image.")
+            }
+            val imageBytes = resolver.openInputStream(imageUri)?.use { it.readBytes() }
+                ?: throw IOException("Could not read the selected image.")
+            require(imageBytes.isNotEmpty() && imageBytes.size <= 5 * 1024 * 1024) { "Product image must be between 1 byte and 5 MB." }
+            val objectPath = "$productId/${java.util.UUID.randomUUID()}.$extension"
+            val upload = Request.Builder().url("$baseUrl/storage/v1/object/product-images/$objectPath")
+                .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
+                .header("Content-Type", mimeType).header("x-upsert", "false")
+                .post(imageBytes.toRequestBody(mimeType.toMediaType())).build()
+            execute(upload)
+            val publicUrl = "$baseUrl/storage/v1/object/public/product-images/$objectPath"
+            val clearPrimary = Request.Builder().url("$baseUrl/rest/v1/product_images?product_id=eq.$productId&is_primary=eq.true")
+                .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
+                .header("Content-Type", "application/json").header("Prefer", "return=minimal")
+                .patch(JSONObject().put("is_primary", false).toString().toRequestBody(jsonType)).build()
+            execute(clearPrimary)
+            val imagePayload = JSONObject().put("product_id", productId).put("image_url", publicUrl)
+                .put("alt_text", product.name.trim()).put("is_primary", true).put("sort_order", 0)
+            val saveImage = Request.Builder().url("$baseUrl/rest/v1/product_images")
+                .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
+                .header("Content-Type", "application/json").header("Prefer", "return=representation")
+                .post(imagePayload.toString().toRequestBody(jsonType)).build()
+            if (JSONArray(execute(saveImage)).length() == 0) throw IOException("Image uploaded, but its product image record could not be saved.")
         }
     }
 
