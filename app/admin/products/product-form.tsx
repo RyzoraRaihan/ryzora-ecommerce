@@ -1,4 +1,5 @@
 import { saveProduct } from "@/actions/admin";
+import styles from "./products.module.css";
 
 type P = {
   id?: string;
@@ -18,7 +19,7 @@ type CategoryOption = { id: string; name: string };
 
 export function ProductForm({ product, categories = [] }: { product?: P; categories?: CategoryOption[] }) {
   return (
-    <form action={saveProduct} className="admin-form">
+    <form action={saveProduct} className={"admin-form "+styles.productForm}>
       <input type="hidden" name="id" value={product?.id ?? ""} />\n      <div className="editor-intro"><span aria-hidden="true">✦</span><div><b>{product?.id ? "Update product information" : "Create a new product"}</b><small>Keep product details, pricing and stock accurate for your storefront customers.</small></div></div>
       <label>Product name<input name="name" required defaultValue={product?.name} /></label>
       <label>URL slug<input name="slug" required defaultValue={product?.slug} /></label>
