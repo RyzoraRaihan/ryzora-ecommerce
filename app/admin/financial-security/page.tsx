@@ -59,7 +59,10 @@ export default async function FinancialSecurityPage({ searchParams }: { searchPa
         .select("event_id,status,review_note,reviewed_by,reviewed_at,last_updated_by,created_by")
         .in("event_id", securityEvents.map((event) => event.id))
     : { data: [], error: null };
-  const acknowledgementResult = securityEvents.length ? await supabase.from("financial_security_event_acknowledgements").select("event_id,acknowledged_by,acknowledged_at").in("event_id", securityEvents.map((event) => event.id)) : { data: [], error: null };\n  const acknowledgements = (acknowledgementResult.data ?? []) as EventAcknowledgement[];\n  const acknowledgementByEvent = new Map(acknowledgements.map((ack) => [ack.event_id, ack]));\n  const eventReviews = (reviewsResult.data ?? []) as EventReview[];
+  const acknowledgementResult = securityEvents.length ? await supabase.from("financial_security_event_acknowledgements").select("event_id,acknowledged_by,acknowledged_at").in("event_id", securityEvents.map((event) => event.id)) : { data: [], error: null };
+  const acknowledgements = (acknowledgementResult.data ?? []) as EventAcknowledgement[];
+  const acknowledgementByEvent = new Map(acknowledgements.map((ack) => [ack.event_id, ack]));
+  const eventReviews = (reviewsResult.data ?? []) as EventReview[];
   const reviewByEvent = new Map(eventReviews.map((review) => [review.event_id, review]));
   const unreviewedSecurityEvents = securityEvents.filter((event) => !reviewByEvent.has(event.id));
   const loadError = auditResult.error || refundsResult.error || paymentsResult.error || securityEventsResult.error || reviewsResult.error || acknowledgementResult.error;
