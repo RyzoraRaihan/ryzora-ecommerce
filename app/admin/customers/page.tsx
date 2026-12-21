@@ -14,20 +14,25 @@ type CustomerRow = {
   lastOrder: { order_number: string; placed_at: string } | null;
 };
 
-type CustomerSearch = { q?: string; type?: string; segment?: string };
+type CustomerSearch = { q?: string; type?: string; segment?: string; tag?: string };
+type CustomerTagRow = { customer_user_id: string | null; customer_phone: string | null; tag: string };
+const customerTagOptions = ["VIP", "PRIORITY", "FOLLOW_UP", "WHOLESALE"] as const;
+const customerTagLabels: Record<(typeof customerTagOptions)[number], string> = { VIP: "VIP", PRIORITY: "Priority", FOLLOW_UP: "Follow-up", WHOLESALE: "Wholesale" };
 
 export default async function AdminCustomers({ searchParams }: { searchParams: Promise<CustomerSearch> }) {
   const params = await searchParams;
   const search = (params.q ?? "").trim().toLocaleLowerCase();
   const type = ["all", "Registered", "Guest"].includes(params.type ?? "") ? params.type ?? "all" : "all";
   const segment = ["all", "active", "repeat", "no-orders"].includes(params.segment ?? "") ? params.segment ?? "all" : "all";
+  const tag = customerTagOptions.includes(params.tag as (typeof customerTagOptions)[number]) ? params.tag! : "all";
   const supabase = await createClient();
-  const [{ data: profiles, error: profileError }, { data: orders, error: ordersError }] = await Promise.all([
+  const [{ data: profiles, error: profileError }, { data: orders, error: ordersError }, { data: customerTags, error: tagsError }] = await Promise.all([
     supabase.from("profiles").select("id,full_name,phone,created_at").order("created_at", { ascending: false }).limit(1000),
     supabase.from("orders").select("id,user_id,order_number,status,total_amount,placed_at,shipping_address").order("placed_at", { ascending: false }).limit(5000),
+    supabase.from("customer_tags").select("customer_user_id,customer_phone,tag").limit(10000),
   ]);
 
-  const loadError = profileError || ordersError;
+  const loadError = profileError || ordersError || tagsError;
   const customers = new Map<string, CustomerRow>();
 
   for (const profile of profiles ?? []) {
@@ -79,6 +84,11 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
   }
 
   const customerRows = [...customers.values()].sort((a, b) => b.totalSpent - a.totalSpent);
+  const taggedCustomerKeys = new Set<string>();
+  for (const item of (customerTags ?? []) as CustomerTagRow[]) {
+    if (item.customer_user_id) taggedCustomerKeys.add(`user:${item.customer_user_id}:${item.tag}`);
+    if (item.customer_phone) taggedCustomerKeys.add(`phone:${item.customer_phone}:${item.tag}`);
+  }
   const registeredCount = customerRows.filter((customer) => customer.kind === "Registered").length;
   const guestCount = customerRows.filter((customer) => customer.kind === "Guest").length;
   const activeCount = customerRows.filter((customer) => customer.orderCount > 0).length;
@@ -89,6 +99,7 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
   const topCustomers = customerRows.filter((customer) => customer.orderCount > 0).slice(0, 5);
   const filteredCustomers = customerRows.filter((customer) => {
     if (type !== "all" && customer.kind !== type) return false;
+    if (tag !== "all" && !taggedCustomerKeys.has(`${customer.kind === "Registered" ? `user:${customer.id}` : `phone:${customer.phone}`}:${tag}`)) return false;
     if (segment === "active" && customer.orderCount === 0) return false;
     if (segment === "repeat" && customer.orderCount < 2) return false;
     if (segment === "no-orders" && customer.orderCount !== 0) return false;
@@ -124,6 +135,7 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
               <label>Search customer<input name="q" type="search" defaultValue={params.q ?? ""} placeholder="Name, phone or order number" /></label>
               <label>Customer type<select name="type" defaultValue={type}><option value="all">All customers</option><option value="Registered">Registered</option><option value="Guest">Guest</option></select></label>
               <label>Purchase activity<select name="segment" defaultValue={segment}><option value="all">All activity</option><option value="active">Has orders</option><option value="repeat">Repeat buyers</option><option value="no-orders">No orders yet</option></select></label>
+              <label>Customer tag<select name="tag" defaultValue={tag}><option value="all">All tags</option>{customerTagOptions.map((value) => <option value={value} key={value}>{customerTagLabels[value]}</option>)}</select></label>
               <button className="button button-dark" type="submit">Apply filters</button>
               <Link className={styles.customerReset} href="/admin/customers">Reset</Link>
             </form>
