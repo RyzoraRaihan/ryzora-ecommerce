@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { money } from "@/lib/types";
 
-type CartItem = { id: string; name: string; price: number; slug: string; quantity: number };
+type CartItem = { id: string; name: string; price: number; slug: string; quantity: number; image?: string | null };
 
 export function CartView() {
   const [items, setItems] = useState<CartItem[]>([]);
@@ -41,14 +42,14 @@ export function CartView() {
         <div className="cart-layout">
           <section className="cart-items">{items.map((item) => (
             <article className="cart-item" key={item.id}>
-              <div className="cart-item-mark">R</div>
+              <Link href={`/product/${item.slug}`} className="cart-item-thumb">{item.image ? <Image src={item.image} alt={item.name} width={120} height={120} sizes="88px" /> : <span>R</span>}</Link>
               <div className="cart-item-copy"><Link href={`/product/${item.slug}`}><b>{item.name}</b></Link><span>{money(item.price)} each</span></div>
               <div className="quantity-control"><button aria-label="Decrease quantity" onClick={() => changeQuantity(item.id, item.quantity - 1)}>−</button><span>{item.quantity}</span><button aria-label="Increase quantity" onClick={() => changeQuantity(item.id, item.quantity + 1)}>+</button></div>
               <b className="cart-line-total">{money(item.price * item.quantity)}</b>
               <button className="remove-item" onClick={() => changeQuantity(item.id, 0)}>Remove</button>
             </article>
           ))}</section>
-          <aside className="order-summary"><h2>Order summary</h2><div className="summary-row"><span>Subtotal</span><b>{money(total)}</b></div><p className="muted">Delivery charges are confirmed at checkout.</p><div className="summary-total"><span>Estimated total</span><b>{money(total)}</b></div><Link className="button button-dark checkout-link" href="/checkout">Proceed to checkout ↗</Link></aside>
+          <aside className="order-summary"><h2>Order summary</h2><div className="summary-row"><span>Subtotal</span><b>{money(total)}</b></div><p className="muted">Delivery charges are confirmed at checkout.</p><div className="cart-delivery-progress"><p>{total >= 1000 ? "You unlocked free delivery!" : `Add ${money(1000-total)} more to unlock free delivery.`}</p><div><span style={{width:`${Math.min(100,total/1000*100)}%`}}/></div></div><div className="summary-total"><span>Estimated total</span><b>{money(total)}</b></div><Link className="button button-dark checkout-link" href="/checkout">Proceed to checkout ↗</Link></aside>
         </div>
       )}
     </main>
