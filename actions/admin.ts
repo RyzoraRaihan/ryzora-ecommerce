@@ -258,11 +258,20 @@ export async function updatePaymentStatus(formData: FormData) {
 
   const { data: currentOrder, error: currentError } = await supabase
     .from("orders")
-    .select("id,payment_status")
+    .select("id,payment_status,payment_method,payment_reference")
     .eq("id", id)
     .maybeSingle();
   if (currentError) throw new Error(currentError.message);
   if (!currentOrder) throw new Error("Order was not found.");
+
+  const manualPaymentMethods = ["bkash", "nagad", "rocket"];
+  if (
+    paymentStatus === "paid" &&
+    manualPaymentMethods.includes(String(currentOrder.payment_method || "").toLowerCase()) &&
+    String(currentOrder.payment_reference || "").trim().length < 4
+  ) {
+    throw new Error("Cannot verify this manual payment as paid because its transaction ID is missing. Check the customer payment details first.");
+  }
 
   const transitions: Record<string, string[]> = {
     unpaid: ["pending", "paid", "failed"],
