@@ -23,6 +23,8 @@ data class RecentOrder(val number: String, val status: String, val total: String
 data class DailySales(val label: String, val revenue: Double, val orderCount: Int)
 data class SalesStatusCount(val status: String, val count: Int)
 data class SalesReport(val todayRevenue: Double = 0.0, val todayOrders: Int = 0, val sevenDayRevenue: Double = 0.0, val sevenDayOrders: Int = 0, val averageOrderValue: Double = 0.0, val daily: List<DailySales> = emptyList(), val statuses: List<SalesStatusCount> = emptyList())
+data class FinancialSecurityEvent(val id: String, val eventType: String, val orderId: String, val refundId: String?, val actorId: String, val errorCode: String?, val createdAt: String, val severity: String, val acknowledgedAt: String?, val reviewStatus: String?, val reviewNote: String?)
+data class FinancialSecurityData(val events: List<FinancialSecurityEvent> = emptyList(), val notificationCount: Int = 0, val pendingRefundsOver24h: Int = 0, val failedRefunds7d: Int = 0, val auditEvents7d: Int = 0)
 
 data class AdminCategory(val id: String, val name: String, val slug: String = "", val description: String = "", val sortOrder: Int = 0, val active: Boolean = true)
 data class AdminProduct(val id: String, val name: String, val slug: String, val sku: String, val price: Double, val compareAtPrice: Double?, val stock: Int, val categoryId: String?, val shortDescription: String, val description: String, val active: Boolean, val featured: Boolean)
@@ -115,6 +117,50 @@ class AdminRepository {
         DashboardData(products, orders, customers, lowStock, recent)
     }
 
+    suspend fun loadFinancialSecurity(session: AdminSession): FinancialSecurityData = withContext(Dispatchers.IO) {
+        val since = java.time.Instant.now().minusSeconds(7 * 86400L).toString()
+        val events = JSONArray(execute(request("/rest/v1/financial_security_events?select=id,event_type,order_id,refund_id,actor_id,error_code,created_at&order=created_at.desc&limit=100", session.accessToken)))
+        val audit = JSONArray(execute(request("/rest/v1/payment_refund_audit?select=id&created_at=gte." + URLEncoder.encode(since, "UTF-8") + "&order=created_at.desc&limit=500", session.accessToken)))
+        val failed = JSONArray(execute(request("/rest/v1/refunds?select=id&status=eq.failed&created_at=gte." + URLEncoder.encode(since, "UTF-8") + "&limit=500", session.accessToken)))
+        val pending = JSONArray(execute(request("/rest/v1/refunds?select=id,created_at&status=eq.pending&order=created_at.asc&limit=500", session.accessToken)))
+        val agedPending = (0 until pending.length()).count { index ->
+            runCatching { java.time.Instant.parse(pending.getJSONObject(index).optString("created_at")).isBefore(java.time.Instant.now().minusSeconds(86400L)) }.getOrDefault(false)
+        }
+        val eventIds = (0 until events.length()).map { events.getJSONObject(it).optString("id") }.filter { it.isNotBlank() }
+        val acknowledgements = if (eventIds.isEmpty()) JSONArray() else JSONArray(execute(request("/rest/v1/financial_security_event_acknowledgements?select=event_id,acknowledged_at&event_id=in." + "(" + eventIds.joinToString(",") + ")", session.accessToken)))
+        val reviews = if (eventIds.isEmpty()) JSONArray() else JSONArray(execute(request("/rest/v1/financial_security_event_reviews?select=event_id,status,review_note&event_id=in." + "(" + eventIds.joinToString(",") + ")", session.accessToken)))
+        val ackById = (0 until acknowledgements.length()).associate { i -> acknowledgements.getJSONObject(i).optString("event_id") to acknowledgements.getJSONObject(i).optString("acknowledged_at") }
+        val reviewById = (0 until reviews.length()).associate { i -> reviews.getJSONObject(i).let { it.optString("event_id") to (it.optString("status") to it.optString("review_note")) } }
+        val mapped = (0 until events.length()).map { index ->
+            val row = events.getJSONObject(index)
+            val id = row.optString("id")
+            val created = row.optString("created_at")
+            val age = runCatching { java.time.Duration.between(java.time.Instant.parse(created), java.time.Instant.now()).toMinutes() }.getOrDefault(0L)
+            val severity = if (!ackById.containsKey(id) && age >= 15) "CRITICAL" else if (row.optString("event_type") == "payment_verification_failed" || row.optString("event_type") == "refund_processing_failed") "HIGH" else "MEDIUM"
+            val review = reviewById[id]
+            FinancialSecurityEvent(id, row.optString("event_type"), row.optString("order_id"), row.optString("refund_id").takeIf { it.isNotBlank() }, row.optString("actor_id"), row.optString("error_code").takeIf { it.isNotBlank() }, created, severity, ackById[id], review?.first, review?.second)
+        }
+        val notifications = JSONArray(execute(request("/rest/v1/financial_security_notifications?select=id&order=created_at.desc&limit=50", session.accessToken)))
+        FinancialSecurityData(mapped, notifications.length(), agedPending, failed.length(), audit.length())
+    }
+
+    suspend fun acknowledgeSecurityEvent(session: AdminSession, eventId: String) = withContext(Dispatchers.IO) {
+        val body = JSONObject().put("event_id", eventId).put("acknowledged_by", session.userId).put("acknowledged_at", java.time.Instant.now().toString()).toString().toRequestBody(jsonType)
+        val req = Request.Builder().url("$baseUrl/rest/v1/financial_security_event_acknowledgements").header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}").header("Prefer", "resolution=ignore-duplicates,return=minimal").post(body).build()
+        execute(req)
+    }
+
+    suspend fun reviewSecurityEvent(session: AdminSession, eventId: String, status: String, note: String) = withContext(Dispatchers.IO) {
+        require(status == "reviewed" || status == "ignored") { "Invalid review outcome." }
+        require(note.trim().length in 3..2000) { "Review note must be 3 to 2,000 characters." }
+        val exists = JSONArray(execute(request("/rest/v1/financial_security_event_reviews?select=id&event_id=eq.$eventId&limit=1", session.accessToken))).length() > 0
+        val now = java.time.Instant.now().toString()
+        val payload = if (exists) JSONObject().put("status", status).put("review_note", note.trim()).put("last_updated_by", session.userId).put("reviewed_at", now).put("updated_at", now)
+            else JSONObject().put("event_id", eventId).put("status", status).put("review_note", note.trim()).put("reviewed_by", session.userId).put("created_by", session.userId).put("last_updated_by", session.userId).put("reviewed_at", now).put("updated_at", now)
+        val body = payload.toString().toRequestBody(jsonType)
+        val req = Request.Builder().url("$baseUrl/rest/v1/financial_security_event_reviews" + if (exists) "?event_id=eq.$eventId" else "").header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}").header("Content-Type", "application/json").header("Prefer", "return=minimal").apply { if (exists) patch(body) else post(body) }.build()
+        execute(req)
+    }
     suspend fun loadSalesReport(session: AdminSession): SalesReport = withContext(Dispatchers.IO) {
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
