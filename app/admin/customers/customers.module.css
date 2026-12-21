@@ -1,0 +1,23 @@
+.customersPage{min-width:0}
+.customersPage :global(.customer-stats){grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 20px}
+.customersPage :global(.customer-stats .stat-card){min-height:116px;padding:18px;border:1px solid #303035;border-radius:11px;background:linear-gradient(145deg,#19191c,#131315)}
+.customersPage :global(.customer-stats .stat-card span){color:#a5a5aa;font-size:9px;line-height:1.5}
+.customersPage :global(.customer-stats .stat-card b){display:block;margin-top:10px;color:#f3f3f1;font:800 27px Manrope,sans-serif}
+.customerTable{padding:0!important;border-radius:12px!important;overflow:hidden}
+.customerTable table{min-width:790px}
+.customerTable thead{background:#19191c}
+.customerTable th{padding:15px 16px!important;color:#929299!important;font-size:8px!important;letter-spacing:1.1px}
+.customerTable td{padding:14px 16px!important;vertical-align:middle;color:#d9d9dc}
+.customerTable tbody tr{transition:background .15s}
+.customerTable tbody tr:hover{background:#1b1b1f}
+.customerIdentity{display:flex;align-items:center;gap:10px;min-width:160px}
+.customerIdentity>span{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #59402e;border-radius:50%;background:#281d17;color:#f0a477;font:800 12px Manrope,sans-serif}
+.customerIdentity>b{max-width:190px;overflow:hidden;color:#f0f0ee;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.customerPhone{color:#f0a477;font-size:10px;white-space:nowrap}
+.customerPhone:hover{text-decoration:underline}
+.customerTable td:nth-child(5){color:#eee;font-weight:800}
+.customerTable td:nth-child(6){color:#f0a477;font-weight:800;white-space:nowrap}
+.customerTable td:nth-child(7){color:#b8b8bd;font-family:monospace;font-size:10px}
+.customerTable .status{display:inline-flex;padding:6px 9px;border:1px solid #3b3b40;border-radius:6px;background:#202024;color:#c9c9cc;font-size:8px;font-weight:800}
+@media(max-width:950px){.customersPage :global(.customer-stats){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.customersPage :global(.customer-stats){gap:9px}.customersPage :global(.customer-stats .stat-card){min-height:95px;padding:13px}.customersPage :global(.customer-stats .stat-card b){font-size:23px}.customerTable{overflow-x:auto}.customerTable th,.customerTable td{padding:12px!important}}
