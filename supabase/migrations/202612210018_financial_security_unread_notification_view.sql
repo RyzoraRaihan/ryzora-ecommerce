@@ -8,5 +8,21 @@ where not exists (
   from public.financial_security_event_acknowledgements a
   where a.event_id = n.event_id
 );
-revoke all on public.financial_security_unread_notifications from public, anon;
+revoke all on public.financial_security_unread_notifications from public, anon, authenticated;
 grant select on public.financial_security_unread_notifications to authenticated;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'financial_security_notifications'
+  ) then
+    alter publication supabase_realtime add table public.financial_security_notifications;
+  end if;
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'financial_security_event_acknowledgements'
+  ) then
+    alter publication supabase_realtime add table public.financial_security_event_acknowledgements;
+  end if;
+end $$;
