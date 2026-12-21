@@ -8,7 +8,7 @@ export function ProductCard({ product }: { product: Product }) {
   const imageAlt = primaryImage?.alt_text?.trim() || `${product.name} product image - RYZORA Bangladesh`;
   return <article className="product-card">
     <Link href={`/product/${product.slug}`} className="product-image">
-      {image ? <img src={image} alt={imageAlt} /> : <div className="image-placeholder">R</div>}
+      {image ? <img src={image} alt={imageAlt} loading="lazy" decoding="async" /> : <div className="image-placeholder">R</div>}
       {product.compare_at_price !== null && product.compare_at_price > product.price ? <span className="tag sale-tag">Flash Sale</span> : product.is_featured && <span className="tag">Featured</span>}
     </Link>
     <div className="product-info"><p className="eyebrow">{product.sku ?? "RYZORA SELECT"}</p><Link href={`/product/${product.slug}`}><h3>{product.name}</h3></Link>
