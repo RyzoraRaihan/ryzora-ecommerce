@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/types";
 import styles from "./customers.module.css";
@@ -116,7 +117,7 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
           </div>
           <section className={"admin-panel "+styles.insightsPanel}>
             <div className="panel-head"><div><p className="eyebrow">CUSTOMER VALUE</p><h2>Top customers</h2></div><span>Ranked by non-cancelled order value</span></div>
-            {topCustomers.length ? <div className={styles.topCustomerList}>{topCustomers.map((customer,index)=><div className={styles.topCustomer} key={customer.id}><span className={styles.rank}>{String(index+1).padStart(2,"0")}</span><div className={styles.topCustomerName}><b>{customer.name}</b><small>{customer.orderCount} orders · {customer.kind}</small></div><strong>{money(customer.totalSpent)}</strong></div>)}</div> : <p className="empty-state">Customer insights will appear after orders are placed.</p>}
+            {topCustomers.length ? <div className={styles.topCustomerList}>{topCustomers.map((customer,index)=><Link className={styles.topCustomer} key={customer.id} href={customer.kind === "Registered" ? `/admin/customers/${encodeURIComponent(customer.id)}` : `/admin/customers/guest?${customer.phone ? `phone=${encodeURIComponent(customer.phone)}` : `orderId=${encodeURIComponent(customer.id.slice(6))}`}`}><span className={styles.rank}>{String(index+1).padStart(2,"0")}</span><div className={styles.topCustomerName}><b>{customer.name}</b><small>{customer.orderCount} orders · {customer.kind}</small></div><strong>{money(customer.totalSpent)}</strong><span className={styles.viewCustomer}>View profile ↗</span></Link>)}</div> : <p className="empty-state">Customer insights will appear after orders are placed.</p>}
           </section>
           <section className={"admin-panel "+styles.customerFilters}>
             <form method="get" className={styles.customerFilterForm}>
@@ -130,7 +131,7 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
           </section>
           <div className={"admin-panel table-wrap "+styles.customerTable}>
             <table>
-              <thead><tr><th>Customer</th><th>Phone</th><th>Type</th><th>First seen</th><th>Orders</th><th>Total order value</th><th>Latest order</th></tr></thead>
+              <thead><tr><th>Customer</th><th>Phone</th><th>Type</th><th>First seen</th><th>Orders</th><th>Total order value</th><th>Latest order</th><th>Profile</th></tr></thead>
               <tbody>
                 {filteredCustomers.map((customer) => (
                   <tr key={customer.id}>
@@ -141,11 +142,12 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
                     <td>{customer.orderCount}</td>
                     <td><b>{money(customer.totalSpent)}</b></td>
                     <td>{customer.lastOrder ? customer.lastOrder.order_number : "—"}</td>
+                    <td><Link className={styles.viewCustomer} href={customer.kind === "Registered" ? `/admin/customers/${encodeURIComponent(customer.id)}` : `/admin/customers/guest?${customer.phone ? `phone=${encodeURIComponent(customer.phone)}` : `orderId=${encodeURIComponent(customer.id.slice(6))}`}`}>View details ↗</Link></td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {!customerRows.length && <p className="empty-state">{customerRows.length ? "No customers match these filters." : "Customers will appear here after a registration or guest checkout."}</p>}
+            {!filteredCustomers.length && <p className="empty-state">{customerRows.length ? "No customers match these filters." : "Customers will appear here after a registration or guest checkout."}</p>}
           </div>
         </>
       )}
