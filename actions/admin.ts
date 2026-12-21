@@ -658,7 +658,31 @@ export async function reviewFinancialSecurityEvent(formData: FormData) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(eventId) || !["reviewed", "ignored"].includes(status) || note.length < 3 || note.length > 2000) throw new Error("Choose a valid review outcome and enter a note between 3 and 2,000 characters.");
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Admin session expired. Sign in again.");
-  const { error } = await supabase.from("financial_security_event_reviews").upsert({ event_id: eventId, status, review_note: note, reviewed_by: user.id, reviewed_at: new Date().toISOString(), updated_at: new Date().toISOString() }, { onConflict: "event_id" });
+  const { data: existing, error: lookupError } = await supabase.from("financial_security_event_reviews").select("event_id,created_by,reviewed_by").eq("event_id", eventId).maybeSingle();
+  if (lookupError) throw new Error(lookupError.message);
+  const now = new Date().toISOString();
+  const payload = existing
+    ? { status, review_note: note, last_updated_by: user.id, reviewed_at: now, updated_at: now }
+    : { event_id: eventId, status, review_note: note, reviewed_by: user.id, created_by: user.id, last_updated_by: user.id, reviewed_at: now, updated_at: now };
+  const { error } = existing
+    ? await supabase.from("financial_security_event_reviews").update(payload).eq("event_id", eventId)
+    : await supabase.from("financial_security_event_reviews").insert(payload);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/financial-security");
+}
+
+export async function acknowledgeFinancialSecurityEvent(formData: FormData) {
+  const supabase = await requireAdmin();
+  const eventId = String(formData.get("event_id") || "").trim();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(eventId)) throw new Error("Invalid security event.");
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error("Admin session expired. Sign in again.");
+  const now = new Date().toISOString();
+  const { data: existing, error: lookupError } = await supabase.from("financial_security_event_reviews").select("event_id").eq("event_id", eventId).maybeSingle();
+  if (lookupError) throw new Error(lookupError.message);
+  const { error } = existing
+    ? await supabase.from("financial_security_event_reviews").update({ acknowledged_by: user.id, acknowledged_at: now, last_updated_by: user.id, updated_at: now }).eq("event_id", eventId).is("acknowledged_at", null)
+    : await supabase.from("financial_security_event_reviews").insert({ event_id: eventId, status: "reviewed", review_note: "Alert acknowledged; investigation note pending.", reviewed_by: user.id, created_by: user.id, last_updated_by: user.id, reviewed_at: now, acknowledged_by: user.id, acknowledged_at: now, updated_at: now });
   if (error) throw new Error(error.message);
   revalidatePath("/admin/financial-security");
 }
