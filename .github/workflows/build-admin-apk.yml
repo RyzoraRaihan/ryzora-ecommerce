@@ -1,4 +1,5 @@
 name: Build RYZORA Native Admin APK
+# Rebuild trigger after Supabase publishable key configuration.
 
 on:
   workflow_dispatch:
