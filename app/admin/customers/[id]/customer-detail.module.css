@@ -48,3 +48,15 @@
 .dataNote{margin:13px 2px 0;color:#77777f;font-size:8px;line-height:1.7}
 @media(max-width:900px){.metricGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.customerDetail .admin-heading{align-items:flex-start}.profileHero{align-items:flex-start;flex-direction:column;padding:16px}.avatar{width:46px;height:46px;flex-basis:46px;border-radius:12px;font-size:19px}.nameLine h2{font-size:16px}.contactActions{width:100%}.contactActions a{flex:1}.metricGrid{gap:8px}.metricGrid article{min-height:100px;padding:12px}.metricGrid article span{font-size:8px}.metricGrid article>b{font-size:18px}.historyPanel{padding:13px}.orderCard{padding:12px}.orderTop{align-items:flex-start;flex-direction:column}.orderBadges{justify-content:flex-start}.orderBottom{align-items:flex-start;flex-direction:column;gap:8px}.orderBottom a{align-self:flex-end}}
+
+
+.vipBadge{display:inline-flex;align-items:center;padding:5px 8px;border:1px solid #8a5935;border-radius:5px;background:linear-gradient(120deg,#3b291b,#2a1d15);color:#f3b27e;font-size:8px;font-weight:900;letter-spacing:.8px}
+.insightsPanel{margin:0 0 18px;padding:20px;border:1px solid #303035;border-radius:13px;background:linear-gradient(145deg,#19191c,#121214)}
+.insightsPanel .sectionHeading{margin-bottom:15px}
+.insightGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.insightGrid article{display:grid;align-content:start;gap:8px;min-width:0;min-height:105px;padding:14px;border:1px solid #303035;border-radius:9px;background:#151518}
+.insightGrid article span{color:#a3a3aa;font-size:9px}
+.insightGrid article>b{overflow-wrap:anywhere;color:#f0a477;font:800 15px Manrope,sans-serif}
+.insightGrid article small{color:#85858d;font-size:8px;line-height:1.55}
+@media(max-width:900px){.insightGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.insightsPanel{padding:13px}.insightGrid{gap:8px}.insightGrid article{min-height:100px;padding:11px}.insightGrid article>b{font-size:13px}}
