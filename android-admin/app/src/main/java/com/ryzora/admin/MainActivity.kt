@@ -55,6 +55,10 @@ class AdminViewModel : ViewModel() {
     var orders by mutableStateOf<List<AdminOrder>>(emptyList()); private set
     var ordersLoading by mutableStateOf(false); private set
     var ordersError by mutableStateOf<String?>(null); private set
+    var products by mutableStateOf<List<AdminProduct>>(emptyList()); private set
+    var categories by mutableStateOf<List<AdminCategory>>(emptyList()); private set
+    var productsLoading by mutableStateOf(false); private set
+    var productsError by mutableStateOf<String?>(null); private set
     var busy by mutableStateOf(false); private set
     var error by mutableStateOf<String?>(null); private set
 
@@ -100,7 +104,39 @@ class AdminViewModel : ViewModel() {
         }
     }
 
-    fun signOut() { session = null; dashboard = null; orders = emptyList(); error = null; ordersError = null }
+    fun loadProducts() {
+        val active = session ?: return
+        viewModelScope.launch {
+            productsLoading = true; productsError = null
+            try {
+                products = repository.loadProducts(active)
+                categories = repository.loadCategories(active)
+            } catch (e: Exception) { productsError = e.message ?: "Could not load products." }
+            finally { productsLoading = false }
+        }
+    }
+
+    fun saveProduct(product: AdminProduct) {
+        val active = session ?: return
+        viewModelScope.launch {
+            productsLoading = true; productsError = null
+            try { repository.saveProduct(active, product); products = repository.loadProducts(active) }
+            catch (e: Exception) { productsError = e.message ?: "Could not save product." }
+            finally { productsLoading = false }
+        }
+    }
+
+    fun setProductVisibility(id: String, activeVisibility: Boolean) {
+        val active = session ?: return
+        viewModelScope.launch {
+            productsLoading = true; productsError = null
+            try { repository.setProductVisibility(active, id, activeVisibility); products = repository.loadProducts(active) }
+            catch (e: Exception) { productsError = e.message ?: "Could not update product visibility." }
+            finally { productsLoading = false }
+        }
+    }
+
+    fun signOut() { session = null; dashboard = null; orders = emptyList(); products = emptyList(); categories = emptyList(); error = null; ordersError = null; productsError = null }
 }
 
 @Composable
@@ -138,7 +174,10 @@ private fun LoginScreen(vm: AdminViewModel) {
 private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
     var selected by remember { mutableStateOf("Overview") }
     var showMenu by remember { mutableStateOf(false) }
-    LaunchedEffect(selected, session.userId) { if (selected == "Orders" && vm.orders.isEmpty()) vm.loadOrders() }
+    LaunchedEffect(selected, session.userId) {
+        if (selected == "Orders" && vm.orders.isEmpty()) vm.loadOrders()
+        if (selected == "Products" && vm.products.isEmpty()) vm.loadProducts()
+    }
     val destinations = listOf("Overview", "Orders", "Refunds", "Products", "Inventory", "Categories", "Hero banners", "Coupons", "Customers", "Analytics", "Financial security", "Settings")
     Scaffold(
         containerColor = Cream,
@@ -166,6 +205,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
     ) { padding ->
         if (selected == "Overview") DashboardContent(vm, session, Modifier.padding(padding))
         else if (selected == "Orders") OrdersScreen(vm.orders, vm.ordersLoading, vm.ordersError, { vm.loadOrders() }, { id, status -> vm.updateOrderStatus(id, status) }, Modifier.padding(padding))
+        else if (selected == "Products") ProductsScreen(vm.products, vm.categories, vm.productsLoading, vm.productsError, { vm.loadProducts() }, { vm.saveProduct(it) }, { id, active -> vm.setProductVisibility(id, active) }, Modifier.padding(padding))
         else FeaturePlaceholder(selected, Modifier.padding(padding))
     }
 }
