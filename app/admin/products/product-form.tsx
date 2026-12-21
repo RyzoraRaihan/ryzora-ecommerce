@@ -19,7 +19,7 @@ type CategoryOption = { id: string; name: string };
 export function ProductForm({ product, categories = [] }: { product?: P; categories?: CategoryOption[] }) {
   return (
     <form action={saveProduct} className="admin-form">
-      <input type="hidden" name="id" value={product?.id ?? ""} />
+      <input type="hidden" name="id" value={product?.id ?? ""} />\n      <div className="editor-intro"><span aria-hidden="true">✦</span><div><b>{product?.id ? "Update product information" : "Create a new product"}</b><small>Keep product details, pricing and stock accurate for your storefront customers.</small></div></div>
       <label>Product name<input name="name" required defaultValue={product?.name} /></label>
       <label>URL slug<input name="slug" required defaultValue={product?.slug} /></label>
       <label>Category<select name="category_id" defaultValue={product?.category_id ?? ""}><option value="">Uncategorised</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
