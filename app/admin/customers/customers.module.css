@@ -21,3 +21,18 @@
 .customerTable .status{display:inline-flex;padding:6px 9px;border:1px solid #3b3b40;border-radius:6px;background:#202024;color:#c9c9cc;font-size:8px;font-weight:800}
 @media(max-width:950px){.customersPage :global(.customer-stats){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.customersPage :global(.customer-stats){gap:9px}.customersPage :global(.customer-stats .stat-card){min-height:95px;padding:13px}.customersPage :global(.customer-stats .stat-card b){font-size:23px}.customerTable{overflow-x:auto}.customerTable th,.customerTable td{padding:12px!important}}
+
+.insightsPanel{margin:0 0 18px;padding:20px!important;border:1px solid #303035!important;border-radius:12px!important;background:linear-gradient(145deg,#19191c,#121214)!important}
+.insightsPanel :global(.panel-head){display:flex;align-items:center;justify-content:space-between;gap:12px}
+.insightsPanel :global(.panel-head h2){margin-top:5px;color:#f1f1ef;font:800 15px Manrope,sans-serif}
+.insightsPanel :global(.panel-head .eyebrow){color:#f07836;font-size:8px;letter-spacing:1.3px}
+.insightsPanel :global(.panel-head>span){color:#85858d;font-size:9px}
+.topCustomerList{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:16px}
+.topCustomer{display:flex;min-width:0;flex-direction:column;gap:12px;padding:13px;border:1px solid #303035;border-radius:9px;background:#171719}
+.rank{color:#e58a55;font:800 11px Manrope,sans-serif}
+.topCustomerName{display:flex;min-width:0;flex-direction:column;gap:5px}
+.topCustomerName>b{overflow:hidden;color:#eee;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.topCustomerName>small{color:#85858d;font-size:8px}
+.topCustomer>strong{color:#f0a477;font:800 13px Manrope,sans-serif;overflow-wrap:anywhere}
+@media(max-width:950px){.topCustomerList{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.insightsPanel{padding:14px!important}.insightsPanel :global(.panel-head){align-items:flex-start;flex-direction:column}.topCustomerList{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.topCustomer{padding:10px}}
