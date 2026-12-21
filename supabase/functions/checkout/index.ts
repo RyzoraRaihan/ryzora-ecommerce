@@ -26,6 +26,8 @@ function formatInvoiceMoney(value: unknown) {
 
 const allowedOrigins = new Set([
   "https://ryzora-ecommerce.vercel.app",
+  "https://ryzorabd.com",
+  "https://www.ryzorabd.com",
   "https://ryzora-ecommerce-ryzoraraihan.vercel.app",
   "https://ryzora-ecommerce-git-main-ryzoraraihan.vercel.app",
   "http://localhost:3000",
