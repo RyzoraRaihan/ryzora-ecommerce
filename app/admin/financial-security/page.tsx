@@ -18,7 +18,7 @@ type EventReview = { event_id: string; status: "reviewed" | "ignored"; review_no
 export default async function FinancialSecurityPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
   const params = await searchParams;
   const validDate = (value?: string) => {
-    if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return "";
+    if (!value || value.length !== 10 || value[4] !== "-" || value[7] !== "-") return "";
     const parsed = new Date(`${value}T00:00:00.000Z`);
     return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value ? value : "";
   };
