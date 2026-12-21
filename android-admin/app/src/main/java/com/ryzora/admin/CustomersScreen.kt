@@ -1,0 +1,71 @@
+package com.ryzora.admin
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun CustomersScreen(customers: List<AdminCustomer>, loading: Boolean, error: String?, onRefresh: () -> Unit, modifier: Modifier = Modifier) {
+    var search by remember { mutableStateOf("") }
+    var type by remember { mutableStateOf("All") }
+    var segment by remember { mutableStateOf("All") }
+    val filtered = customers.filter { c ->
+        (type == "All" || c.kind == type) &&
+        (segment == "All" || (segment == "Repeat" && c.orderCount > 1) || (segment == "No orders" && c.orderCount == 0) || (segment == "Active" && c.orderCount > 0)) &&
+        (search.isBlank() || listOf(c.name, c.phone, c.lastOrderNumber).any { it.contains(search, true) })
+    }
+    Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Column { Text("Customers", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold); Text(customers.size.toString() + " customer profiles", color = Color.Gray) }
+            TextButton(onClick = onRefresh, enabled = !loading) { Text("Refresh") }
+        }
+        Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            CustomerMetric("Registered", customers.count { it.kind == "Registered" }.toString(), Modifier.weight(1f))
+            CustomerMetric("Guest", customers.count { it.kind == "Guest" }.toString(), Modifier.weight(1f))
+            CustomerMetric("Repeat", customers.count { it.orderCount > 1 }.toString(), Modifier.weight(1f))
+        }
+        OutlinedTextField(search, { search = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Search name, phone or order") })
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)) {
+            listOf("All", "Registered", "Guest").forEach { FilterChip(type == it, { type = it }, label = { Text(it) }) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+            listOf("All", "Active", "Repeat", "No orders").forEach { FilterChip(segment == it, { segment = it }, label = { Text(it) }) }
+        }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 8.dp)) }
+        if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+            items(filtered, key = { it.id }) { customer ->
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFDFA)), shape = RoundedCornerShape(16.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(customer.name, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Text(customer.kind, color = Color(0xFFB8794A), style = MaterialTheme.typography.labelMedium)
+                        }
+                        if (customer.phone.isNotBlank()) Text(customer.phone, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("Orders: " + customer.orderCount, style = MaterialTheme.typography.bodySmall)
+                            Text("৳" + "%,.0f".format(customer.totalSpent), fontWeight = FontWeight.Bold)
+                        }
+                        if (customer.lastOrderNumber.isNotBlank()) Text("Latest order: " + customer.lastOrderNumber, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                        if (customer.tags.isNotEmpty()) Text("Tags: " + customer.tags.joinToString(), style = MaterialTheme.typography.bodySmall, color = Color(0xFF8A5B3B))
+                    }
+                }
+            }
+            if (filtered.isEmpty() && !loading) item { Text("No customers match these filters.", color = Color.Gray, modifier = Modifier.padding(12.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun CustomerMetric(label: String, value: String, modifier: Modifier = Modifier) {
+    Card(modifier, colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFDFA)), shape = RoundedCornerShape(14.dp)) {
+        Column(Modifier.padding(12.dp)) { Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold); Text(label, style = MaterialTheme.typography.labelSmall, color = Color.Gray) }
+    }
+}
