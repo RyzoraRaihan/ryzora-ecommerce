@@ -28,7 +28,7 @@ data class FinancialSecurityData(val events: List<FinancialSecurityEvent> = empt
 data class AdminStoreSettings(val insideDhakaFee: Double = 100.0, val outsideDhakaFee: Double = 130.0, val storePhone: String = "", val storeAddress: String = "")
 
 data class AdminCategory(val id: String, val name: String, val slug: String = "", val description: String = "", val sortOrder: Int = 0, val active: Boolean = true)
-data class AdminProduct(val id: String, val name: String, val slug: String, val sku: String, val price: Double, val compareAtPrice: Double?, val stock: Int, val categoryId: String?, val shortDescription: String, val description: String, val active: Boolean, val featured: Boolean)
+data class AdminProduct(val id: String, val name: String, val slug: String, val sku: String, val price: Double, val compareAtPrice: Double?, val stock: Int, val categoryId: String?, val shortDescription: String, val description: String, val active: Boolean, val featured: Boolean, val costPrice: Double? = null)
 
 data class AdminOrder(
     val id: String,
