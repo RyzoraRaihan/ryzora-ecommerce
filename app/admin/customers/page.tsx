@@ -125,7 +125,7 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
               <label>Customer type<select name="type" defaultValue={type}><option value="all">All customers</option><option value="Registered">Registered</option><option value="Guest">Guest</option></select></label>
               <label>Purchase activity<select name="segment" defaultValue={segment}><option value="all">All activity</option><option value="active">Has orders</option><option value="repeat">Repeat buyers</option><option value="no-orders">No orders yet</option></select></label>
               <button className="button button-dark" type="submit">Apply filters</button>
-              <a className={styles.customerReset} href="/admin/customers">Reset</a>
+              <Link className={styles.customerReset} href="/admin/customers">Reset</Link>
             </form>
             <p className={styles.filterResultCount}>Showing <b>{filteredCustomers.length}</b> of {customerRows.length} customers</p>
           </section>
