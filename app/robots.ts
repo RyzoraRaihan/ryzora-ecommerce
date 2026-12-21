@@ -1,10 +1,16 @@
 import type { MetadataRoute } from "next";
 
+// Use the verified canonical domain so crawlers discover the correct sitemap.
+const siteUrl = "https://ryzorabd.com";
+
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ryzora-ecommerce.vercel.app";
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: ["/admin/", "/auth/", "/checkout/", "/cart/"] }
+      {
+        userAgent: "*",
+        allow: "/",
+        disallow: ["/admin", "/auth", "/checkout", "/cart"]
+      }
     ],
     sitemap: `${siteUrl}/sitemap.xml`
   };
