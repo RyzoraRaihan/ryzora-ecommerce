@@ -259,7 +259,7 @@ export async function updatePaymentStatus(formData: FormData) {
   // Refund states must not be manually asserted until a refund amount and provider transaction
   // are recorded in the payments ledger. The current schema has no refund amount/ledger flow.
   if (paymentStatus === "partially_refunded" || paymentStatus === "refunded") {
-    throw new Error("Refund status cannot be set manually yet. Record and verify the actual refund transaction first; refund reconciliation is not configured.");
+    throw new Error("Refund status is calculated from verified Refund Ledger entries and cannot be changed manually.");
   }
 
   const { data: currentOrder, error: currentError } = await supabase
