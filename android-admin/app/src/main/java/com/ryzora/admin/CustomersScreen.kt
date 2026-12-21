@@ -12,7 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun CustomersScreen(customers: List<AdminCustomer>, loading: Boolean, error: String?, onRefresh: () -> Unit, onSetTag: (AdminCustomer, String, Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun CustomersScreen(customers: List<AdminCustomer>, loading: Boolean, error: String?, onRefresh: () -> Unit, onSetTag: (AdminCustomer, String, Boolean) -> Unit, notesCustomer: AdminCustomer?, notes: List<AdminCustomerNote>, onOpenNotes: (AdminCustomer) -> Unit, onAddNote: (AdminCustomer, String) -> Unit, onDeleteNote: (AdminCustomer, String) -> Unit, onCloseNotes: () -> Unit, modifier: Modifier = Modifier) {
     var search by remember { mutableStateOf("") }
     var type by remember { mutableStateOf("All") }
     var segment by remember { mutableStateOf("All") }
@@ -58,11 +58,38 @@ fun CustomersScreen(customers: List<AdminCustomer>, loading: Boolean, error: Str
                         if (customer.lastOrderNumber.isNotBlank()) Text("Latest order: " + customer.lastOrderNumber, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
                         if (customer.tags.isNotEmpty()) Text("Tags: " + customer.tags.joinToString(), style = MaterialTheme.typography.bodySmall, color = Color(0xFF8A5B3B))
                         TextButton(onClick = { tagCustomer = customer }) { Text("Manage tags") }
+                            TextButton(onClick = { onOpenNotes(customer) }) { Text("Private notes") }
                     }
                 }
             }
             if (filtered.isEmpty() && !loading) item { Text("No customers match these filters.", color = Color.Gray, modifier = Modifier.padding(12.dp)) }
         }
+    }
+    notesCustomer?.let { customer ->
+        var draft by remember(customer.id) { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = onCloseNotes,
+            title = { Text("Private customer notes") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(customer.name, fontWeight = FontWeight.Bold)
+                    OutlinedTextField(draft, { draft = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Add internal note") }, minLines = 3, maxLines = 5)
+                    Text(draft.length.toString() + "/2000", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                    if (notes.isEmpty()) Text("No private notes yet.", color = Color.Gray)
+                    notes.forEach { note ->
+                        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFDFA))) {
+                            Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                                Text(note.note)
+                                Text(note.createdAt.take(16).replace("T", " "), style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                                TextButton(onClick = { onDeleteNote(customer, note.id) }) { Text("Delete note") }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(enabled = draft.isNotBlank() && draft.trim().length <= 2000, onClick = { onAddNote(customer, draft); draft = "" }) { Text("Save note") } },
+            dismissButton = { TextButton(onClick = onCloseNotes) { Text("Close") } }
+        )
     }
     tagCustomer?.let { customer ->
         AlertDialog(
