@@ -146,7 +146,9 @@ private fun ProductEditorDialog(
                     OutlinedTextField(stock, { stock = it }, label = { Text("Stock") }, modifier = Modifier.weight(1f), singleLine = true)
                 }
                 OutlinedTextField(compare, { compare = it }, label = { Text("Compare-at price (optional)") }, singleLine = true)
-                OutlinedTextField(cost, { cost = it }, label = { Text("Private product cost ৳ (optional)") }, supportingText = { Text("Admin-only purchase cost. Never shown to storefront customers.") }, singleLine = true)\n                OutlinedButton(onClick = { imagePicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) { Text(if (selectedImage == null) "Choose product image" else "Change selected image") }\n                Text(if (selectedImage == null) "Optional: JPEG, PNG, WebP or AVIF, up to 5 MB. Existing image stays unchanged if no new image is selected." else "A new image is selected and will become the primary product image.", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(cost, { cost = it }, label = { Text("Private product cost ৳ (optional)") }, supportingText = { Text("Admin-only purchase cost. Never shown to storefront customers.") }, singleLine = true)
+                OutlinedButton(onClick = { imagePicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) { Text(if (selectedImage == null) "Choose product image" else "Change selected image") }
+                Text(if (selectedImage == null) "Optional: JPEG, PNG, WebP or AVIF, up to 5 MB. Existing image stays unchanged if no new image is selected." else "A new image is selected and will become the primary product image.", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
                 androidx.compose.foundation.layout.Box {
                     OutlinedButton(onClick = { categoryExpanded = true }, modifier = Modifier.fillMaxWidth()) {
                         Text(categories.firstOrNull { it.id == categoryId }?.name ?: "Uncategorised")
