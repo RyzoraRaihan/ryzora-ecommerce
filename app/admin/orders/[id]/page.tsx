@@ -117,7 +117,8 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
             {payment.paid_at ? <time>Paid {new Date(payment.paid_at).toLocaleString("en-BD",{dateStyle:"medium",timeStyle:"short"})}</time> : null}
           </li>)}</ol>
           {successfulPaymentTotal < Number(order.total_amount || 0) ? <p className={styles.activityNote}>Recorded successful payments are below the order total. Refund eligibility currently remains order-level; reconcile the captured amount before processing any external refund.</p> : null}
-        </> : <p className={styles.activityNote}>No payment transaction rows are recorded for this order. The current paid status is order-level verification, not a captured-payment ledger entry.</p>
+        </> : <>
+          <p className={styles.activityNote}>No payment transaction rows are recorded for this order. The current paid status is order-level verification, not a captured-payment ledger entry.</p>
           {canReconcileLegacyCod ? <form action={reconcileLegacyCodPayment} className={styles.refundCreateForm}>
             <input type="hidden" name="order_id" value={order.id}/>
             <h3>Legacy COD reconciliation</h3>
@@ -125,7 +126,8 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
             <label className={styles.activityNote}><input type="checkbox" name="confirm_cash_received" required/> I confirm the full COD amount was received for this delivered order.</label>
             <label>Admin reconciliation note<textarea name="admin_note" required minLength={5} maxLength={1000} rows={3} placeholder="Describe the basis for confirming the historical cash collection."/></label>
             <button className="button button-dark">Confirm & reconcile legacy payment</button>
-          </form> : null}}
+          </form> : null}
+        </>}
       </section>
       <section className={styles.refundPanel} aria-label="Refund ledger">
         <div className={styles.refundHeader}><div><span>PAYMENT RECONCILIATION</span><h2>Refund ledger</h2></div><small>{refunds?.length ?? 0} record(s)</small></div>
