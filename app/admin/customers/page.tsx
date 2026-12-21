@@ -13,7 +13,13 @@ type CustomerRow = {
   lastOrder: { order_number: string; placed_at: string } | null;
 };
 
-export default async function AdminCustomers() {
+type CustomerSearch = { q?: string; type?: string; segment?: string };
+
+export default async function AdminCustomers({ searchParams }: { searchParams: Promise<CustomerSearch> }) {
+  const params = await searchParams;
+  const search = (params.q ?? "").trim().toLocaleLowerCase();
+  const type = ["all", "Registered", "Guest"].includes(params.type ?? "") ? params.type ?? "all" : "all";
+  const segment = ["all", "active", "repeat", "no-orders"].includes(params.segment ?? "") ? params.segment ?? "all" : "all";
   const supabase = await createClient();
   const [{ data: profiles, error: profileError }, { data: orders, error: ordersError }] = await Promise.all([
     supabase.from("profiles").select("id,full_name,phone,created_at").order("created_at", { ascending: false }).limit(1000),
@@ -80,6 +86,14 @@ export default async function AdminCustomers() {
   const averageCustomerValue = activeCount ? lifetimeValue / activeCount : 0;
   const repeatRate = activeCount ? (repeatCount / activeCount) * 100 : 0;
   const topCustomers = customerRows.filter((customer) => customer.orderCount > 0).slice(0, 5);
+  const filteredCustomers = customerRows.filter((customer) => {
+    if (type !== "all" && customer.kind !== type) return false;
+    if (segment === "active" && customer.orderCount === 0) return false;
+    if (segment === "repeat" && customer.orderCount < 2) return false;
+    if (segment === "no-orders" && customer.orderCount !== 0) return false;
+    if (search && ![customer.name, customer.phone, customer.lastOrder?.order_number ?? ""].some((value) => value.toLocaleLowerCase().includes(search))) return false;
+    return true;
+  });
 
   return (
     <div className={styles.customersPage}>
@@ -104,11 +118,21 @@ export default async function AdminCustomers() {
             <div className="panel-head"><div><p className="eyebrow">CUSTOMER VALUE</p><h2>Top customers</h2></div><span>Ranked by non-cancelled order value</span></div>
             {topCustomers.length ? <div className={styles.topCustomerList}>{topCustomers.map((customer,index)=><div className={styles.topCustomer} key={customer.id}><span className={styles.rank}>{String(index+1).padStart(2,"0")}</span><div className={styles.topCustomerName}><b>{customer.name}</b><small>{customer.orderCount} orders · {customer.kind}</small></div><strong>{money(customer.totalSpent)}</strong></div>)}</div> : <p className="empty-state">Customer insights will appear after orders are placed.</p>}
           </section>
+          <section className={"admin-panel "+styles.customerFilters}>
+            <form method="get" className={styles.customerFilterForm}>
+              <label>Search customer<input name="q" type="search" defaultValue={params.q ?? ""} placeholder="Name, phone or order number" /></label>
+              <label>Customer type<select name="type" defaultValue={type}><option value="all">All customers</option><option value="Registered">Registered</option><option value="Guest">Guest</option></select></label>
+              <label>Purchase activity<select name="segment" defaultValue={segment}><option value="all">All activity</option><option value="active">Has orders</option><option value="repeat">Repeat buyers</option><option value="no-orders">No orders yet</option></select></label>
+              <button className="button button-dark" type="submit">Apply filters</button>
+              <a className={styles.customerReset} href="/admin/customers">Reset</a>
+            </form>
+            <p className={styles.filterResultCount}>Showing <b>{filteredCustomers.length}</b> of {customerRows.length} customers</p>
+          </section>
           <div className={"admin-panel table-wrap "+styles.customerTable}>
             <table>
               <thead><tr><th>Customer</th><th>Phone</th><th>Type</th><th>First seen</th><th>Orders</th><th>Total order value</th><th>Latest order</th></tr></thead>
               <tbody>
-                {customerRows.map((customer) => (
+                {filteredCustomers.map((customer) => (
                   <tr key={customer.id}>
                     <td><div className={styles.customerIdentity}><span>{(customer.name.trim()[0] || "R").toUpperCase()}</span><b>{customer.name}</b></div></td>
                     <td>{customer.phone ? <a className={styles.customerPhone} href={`tel:${customer.phone}`}>{customer.phone}</a> : "—"}</td>
@@ -121,7 +145,7 @@ export default async function AdminCustomers() {
                 ))}
               </tbody>
             </table>
-            {!customerRows.length && <p className="empty-state">Customers will appear here after a registration or guest checkout.</p>}
+            {!customerRows.length && <p className="empty-state">{customerRows.length ? "No customers match these filters." : "Customers will appear here after a registration or guest checkout."}</p>}
           </div>
         </>
       )}
