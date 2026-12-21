@@ -337,3 +337,56 @@ export async function deleteCustomerTag(formData: FormData) {
   revalidatePath(returnPath);
   redirect(returnPath);
 }
+
+
+export async function bulkAddCustomerTag(formData: FormData) {
+  const supabase = await requireAdmin();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/auth/login");
+  const selected = [...new Set(formData.getAll("customer_keys").map((value) => String(value).trim()).filter(Boolean))];
+  const tag = String(formData.get("tag") || "");
+  const allowedTags = ["VIP", "PRIORITY", "FOLLOW_UP", "WHOLESALE"];
+  if (!selected.length || selected.length > 100 || !allowedTags.includes(tag)) {
+    throw new Error("Select 1–100 customers and choose a valid tag.");
+  }
+
+  const rows = selected.map((key) => {
+    const separator = key.indexOf("|");
+    const kind = key.slice(0, separator);
+    const identity = key.slice(separator + 1).trim();
+    if (separator < 0 || !identity) throw new Error("Invalid customer selection.");
+    if (kind === "user" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(identity)) {
+      return { customer_user_id: identity, customer_phone: null, tag, created_by: user.id };
+    }
+    if (kind === "phone" && identity.length >= 6 && identity.length <= 40) {
+      return { customer_user_id: null, customer_phone: identity, tag, created_by: user.id };
+    }
+    throw new Error("One or more selected customers have an invalid identity.");
+  });
+
+  const userIds = rows.flatMap((row) => row.customer_user_id ? [row.customer_user_id] : []);
+  const phones = rows.flatMap((row) => row.customer_phone ? [row.customer_phone] : []);
+  let existingQuery = supabase.from("customer_tags").select("customer_user_id,customer_phone").eq("tag", tag);
+  if (userIds.length) existingQuery = existingQuery.in("customer_user_id", userIds);
+  const { data: existingUsers, error: userLookupError } = userIds.length
+    ? await supabase.from("customer_tags").select("customer_user_id").eq("tag", tag).in("customer_user_id", userIds)
+    : { data: [], error: null };
+  const { data: existingPhones, error: phoneLookupError } = phones.length
+    ? await supabase.from("customer_tags").select("customer_phone").eq("tag", tag).in("customer_phone", phones)
+    : { data: [], error: null };
+  if (userLookupError || phoneLookupError) throw new Error("Could not verify existing customer tags. Please try again.");
+
+  const existingUserSet = new Set((existingUsers ?? []).map((item) => item.customer_user_id));
+  const existingPhoneSet = new Set((existingPhones ?? []).map((item) => item.customer_phone));
+  const pending = rows.filter((row) => row.customer_user_id
+    ? !existingUserSet.has(row.customer_user_id)
+    : !existingPhoneSet.has(row.customer_phone));
+
+  if (pending.length) {
+    const { error } = await supabase.from("customer_tags").insert(pending);
+    if (error && error.code === "23505") throw new Error("A selected customer already received this tag. Refresh and try again.");
+    if (error) throw new Error(error.message);
+  }
+  revalidatePath("/admin/customers");
+  redirect("/admin/customers");
+}
