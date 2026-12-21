@@ -76,6 +76,10 @@ export default async function AdminCustomers() {
   const guestCount = customerRows.filter((customer) => customer.kind === "Guest").length;
   const activeCount = customerRows.filter((customer) => customer.orderCount > 0).length;
   const repeatCount = customerRows.filter((customer) => customer.orderCount > 1).length;
+  const lifetimeValue = customerRows.reduce((sum, customer) => sum + customer.totalSpent, 0);
+  const averageCustomerValue = activeCount ? lifetimeValue / activeCount : 0;
+  const repeatRate = activeCount ? (repeatCount / activeCount) * 100 : 0;
+  const topCustomers = customerRows.filter((customer) => customer.orderCount > 0).slice(0, 5);
 
   return (
     <div className={styles.customersPage}>
@@ -92,7 +96,14 @@ export default async function AdminCustomers() {
             <div className="stat-card"><span>Guest buyers</span><b>{guestCount}</b></div>
             <div className="stat-card"><span>Customers with orders</span><b>{activeCount}</b></div>
             <div className="stat-card"><span>Repeat customers</span><b>{repeatCount}</b></div>
+            <div className="stat-card"><span>Customer lifetime value</span><b>{money(lifetimeValue)}</b></div>
+            <div className="stat-card"><span>Average customer value</span><b>{money(averageCustomerValue)}</b></div>
+            <div className="stat-card"><span>Repeat purchase rate</span><b>{repeatRate.toFixed(1)}%</b></div>
           </div>
+          <section className={"admin-panel "+styles.insightsPanel}>
+            <div className="panel-head"><div><p className="eyebrow">CUSTOMER VALUE</p><h2>Top customers</h2></div><span>Ranked by non-cancelled order value</span></div>
+            {topCustomers.length ? <div className={styles.topCustomerList}>{topCustomers.map((customer,index)=><div className={styles.topCustomer} key={customer.id}><span className={styles.rank}>{String(index+1).padStart(2,"0")}</span><div className={styles.topCustomerName}><b>{customer.name}</b><small>{customer.orderCount} orders · {customer.kind}</small></div><strong>{money(customer.totalSpent)}</strong></div>)}</div> : <p className="empty-state">Customer insights will appear after orders are placed.</p>}
+          </section>
           <div className={"admin-panel table-wrap "+styles.customerTable}>
             <table>
               <thead><tr><th>Customer</th><th>Phone</th><th>Type</th><th>First seen</th><th>Orders</th><th>Total order value</th><th>Latest order</th></tr></thead>
