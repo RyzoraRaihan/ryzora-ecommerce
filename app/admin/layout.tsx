@@ -9,6 +9,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!user) redirect("/auth/login");
   const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle();
   if (role?.role !== "admin") redirect("/");
+  const { count: unreadNotificationCount, error: notificationCountError } = await supabase
+    .from("financial_security_unread_notifications").select("id", { count: "exact", head: true });
 
   return (
     <div className="admin-shell">
@@ -34,6 +36,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="admin-breadcrumb"><span>RYZORA</span><i>/</i><b>Operations workspace</b></div>
           <div className="admin-topbar-actions">
             <span className="admin-secure-label"><i /> Secure admin session</span>
+            <Link className="admin-notification-bell" href="/admin/financial-security#security-notifications" aria-label={notificationCountError ? "Security notifications count unavailable" : `${unreadNotificationCount || 0} unacknowledged security notifications`} title="Financial security notifications">
+              <span aria-hidden="true">♧</span>
+              {notificationCountError ? <b>!</b> : unreadNotificationCount ? <b>{unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}</b> : null}
+            </Link>
             <Link className="admin-topbar-store" href="/">View store <span>↗</span></Link>
             <span className="admin-topbar-avatar">{(user.email?.[0] || "A").toUpperCase()}</span>
           </div>
