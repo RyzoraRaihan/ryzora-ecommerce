@@ -26,6 +26,11 @@ create index if not exists customer_notes_phone_created_idx
   on public.customer_notes (customer_phone, created_at desc)
   where customer_phone is not null;
 
+-- Reuse the existing timestamp-maintenance function used by store tables.
+create trigger customer_notes_set_updated_at
+  before update on public.customer_notes
+  for each row execute function private.set_updated_at();
+
 alter table public.customer_notes enable row level security;
 
 -- Only authenticated users with the existing admin role can access notes.
