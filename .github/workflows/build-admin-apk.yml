@@ -1,4 +1,4 @@
-name: Build RYZORA Admin APK
+name: Build RYZORA Native Admin APK
 
 on:
   workflow_dispatch:
@@ -30,14 +30,16 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Build debug APK
+      - name: Build native debug APK
         working-directory: android-admin
+        env:
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY || secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
         run: gradle --no-daemon assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload native APK
         uses: actions/upload-artifact@v4
         with:
-          name: RYZORA-Admin-debug-apk
+          name: RYZORA-Native-Admin-debug-apk
           path: android-admin/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
