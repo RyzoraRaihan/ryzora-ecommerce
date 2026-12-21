@@ -15,6 +15,18 @@ data class AdminSession(val accessToken: String, val refreshToken: String, val u
 data class DashboardData(val productCount: Int = 0, val orderCount: Int = 0, val customerCount: Int = 0, val lowStockCount: Int = 0, val recentOrders: List<RecentOrder> = emptyList())
 data class RecentOrder(val number: String, val status: String, val total: String)
 
+data class AdminOrder(
+    val id: String,
+    val number: String,
+    val status: String,
+    val paymentStatus: String,
+    val paymentMethod: String,
+    val total: String,
+    val recipient: String,
+    val phone: String,
+    val placedAt: String
+)
+
 class AdminRepository {
     private val baseUrl = BuildConfig.SUPABASE_URL.trimEnd('/')
     private val apiKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
@@ -73,5 +85,58 @@ class AdminRepository {
             RecentOrder(row.optString("order_number", "Order"), row.optString("status", "pending"), "৳" + "%,.0f".format(row.optDouble("total_amount", 0.0)))
         }
         DashboardData(products, orders, customers, lowStock, recent)
+    }
+    suspend fun loadOrders(session: AdminSession): List<AdminOrder> = withContext(Dispatchers.IO) {
+        val rows = JSONArray(execute(request(
+            "/rest/v1/orders?select=id,order_number,status,payment_status,payment_method,total_amount,placed_at,shipping_address&order=placed_at.desc&limit=100",
+            session.accessToken
+        )))
+        (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            val address = row.optJSONObject("shipping_address") ?: JSONObject()
+            AdminOrder(
+                id = row.optString("id"),
+                number = row.optString("order_number", "Order"),
+                status = row.optString("status", "pending"),
+                paymentStatus = row.optString("payment_status", "pending"),
+                paymentMethod = row.optString("payment_method", "-"),
+                total = "৳" + "%,.0f".format(row.optDouble("total_amount", 0.0)),
+                recipient = address.optString("recipient_name", "Customer").ifBlank { "Customer" },
+                phone = address.optString("phone"),
+                placedAt = row.optString("placed_at")
+            )
+        }
+    }
+
+    suspend fun updateOrderStatus(session: AdminSession, orderId: String, nextStatus: String) = withContext(Dispatchers.IO) {
+        val allowed = setOf("pending", "confirmed", "processing", "shipped", "delivered", "cancelled")
+        require(nextStatus in allowed) { "Invalid order status." }
+        val currentRows = JSONArray(execute(request(
+            "/rest/v1/orders?select=status&id=eq.$orderId&limit=1", session.accessToken
+        )))
+        if (currentRows.length() == 0) throw IOException("Order was not found.")
+        val current = currentRows.getJSONObject(0).optString("status")
+        val transitions = mapOf(
+            "pending" to setOf("confirmed", "cancelled"),
+            "confirmed" to setOf("processing", "cancelled"),
+            "processing" to setOf("shipped", "cancelled"),
+            "shipped" to setOf("delivered"),
+            "delivered" to emptySet(),
+            "cancelled" to emptySet()
+        )
+        if (current != nextStatus && nextStatus !in (transitions[current] ?: emptySet())) {
+            throw IOException("Order cannot move from $current to $nextStatus.")
+        }
+        val body = JSONObject().put("status", nextStatus).toString().toRequestBody(jsonType)
+        val patch = Request.Builder()
+            .url("$baseUrl/rest/v1/orders?id=eq.$orderId&status=eq.$current")
+            .header("apikey", apiKey)
+            .header("Authorization", "Bearer ${session.accessToken}")
+            .header("Content-Type", "application/json")
+            .header("Prefer", "return=representation")
+            .patch(body)
+            .build()
+        val updated = JSONArray(execute(patch))
+        if (updated.length() == 0) throw IOException("Order changed before update. Refresh and try again.")
     }
 }
