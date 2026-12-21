@@ -1789,3 +1789,38 @@ body{background:#fff;color:var(--ryzora-charcoal);font-family:'DM Sans',Arial,sa
 .product-unavailable-overlay{position:absolute;inset:0;display:grid;place-items:center;background:#0808099c;color:#fff;font-size:11px;font-weight:700;letter-spacing:.4px}
 @media(max-width:640px){.product-grid{gap:10px}.product-card{border-radius:9px}.product-card .product-image{padding:8px}.product-card .product-info{padding:11px 10px 12px}.product-card .product-info h3{font-size:12px;min-height:35px;margin-bottom:8px}.product-card .price-row b{font-size:14px}.product-card .price-row del{font-size:10px}.product-card .product-save-actions{top:7px;right:7px}.product-card .save-action{width:29px;height:29px;font-size:15px}.product-card .tag{top:8px;left:8px;padding:5px 7px;font-size:8px}.product-card .order-now-button{min-height:35px;padding:8px 6px;font-size:8px!important}}
 @media(prefers-reduced-motion:reduce){.product-card,.product-card .product-image img{transition:none}}
+
+
+/* Product detail purchase controls */
+.product-gallery{min-width:0;align-self:start}
+.product-gallery-main{position:relative;overflow:hidden;border:1px solid #e9e9e9;border-radius:14px;background:#f7f7f7;aspect-ratio:1/1;min-height:0}
+.product-gallery-main img{width:100%;height:100%;max-height:none;object-fit:contain;padding:24px}
+.product-gallery-thumbs{display:flex;gap:10px;overflow-x:auto;padding:13px 2px 4px;scrollbar-width:thin}
+.gallery-thumb{width:76px;height:76px;flex:0 0 76px;padding:4px;border:1px solid #e7e7e7;border-radius:9px;background:#fff;cursor:pointer;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.gallery-thumb img{width:100%;height:100%;object-fit:contain}
+.gallery-thumb:hover,.gallery-thumb.is-active{border-color:#f07836;box-shadow:0 0 0 2px #f0783620}
+.gallery-thumb:focus-visible,.detail-quantity button:focus-visible{outline:2px solid #f07836;outline-offset:3px}
+.product-purchase-wrap{display:grid;gap:15px;margin:22px 0}
+.detail-quantity{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.detail-quantity>span{font-size:12px;font-weight:700;color:#333}
+.detail-quantity>div{height:39px;display:flex;align-items:center;border:1px solid #dedede;border-radius:7px;overflow:hidden;background:#fff}
+.detail-quantity button{width:38px;height:37px;border:0;background:#f6f6f6;color:#222;font-size:19px;cursor:pointer}
+.detail-quantity button:disabled{opacity:.35;cursor:not-allowed}
+.detail-quantity output{min-width:38px;text-align:center;font-size:13px;font-weight:700}
+.detail-quantity small{font-size:10px;color:#777}
+.product-purchase-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+.product-purchase-actions .button{min-height:48px;border-radius:7px}
+.order-now-detail{background:#f07836;color:#fff}
+.order-now-detail:hover{background:#d96325}
+.detail-price-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.detail-price-row del{font-size:14px;color:#929292}
+.detail-price-row .sale-tag{position:static;background:#fff0e7;color:#c85b24;border:1px solid #ffd7c2;border-radius:5px}
+.product-assurances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:24px 0;padding:15px 0;border-top:1px solid #ededed;border-bottom:1px solid #ededed}
+.product-assurances>div{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.product-assurances>div>span{width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;border-radius:50%;background:#fff0e7;color:#e56d30;font-weight:800}
+.product-assurances p{display:grid;gap:4px;margin:0}
+.product-assurances strong{font-size:10px;color:#292929}
+.product-assurances small{font-size:9px;line-height:1.45;color:#777}
+.product-assurances a{color:#c65d29;text-decoration:underline}
+@media(max-width:900px){.detail-page{grid-template-columns:1fr;gap:22px;padding-top:28px}.product-gallery{max-width:680px;width:100%;margin:auto}.product-gallery-main{max-height:600px}.detail-copy{padding:8px 0}.detail-copy h1{font-size:clamp(28px,6vw,38px)}}
+@media(max-width:560px){.product-gallery-main img{padding:12px}.gallery-thumb{width:62px;height:62px;flex-basis:62px}.product-purchase-actions{grid-template-columns:1fr 1fr}.product-purchase-actions .button{padding:12px 8px;font-size:11px}.product-assurances{gap:6px;padding:13px 0}.product-assurances>div{gap:5px}.product-assurances>div>span{width:21px;height:21px;flex-basis:21px;font-size:10px}.product-assurances strong{font-size:9px}.product-assurances small{font-size:8px}}
