@@ -33,7 +33,7 @@ export function ProductCard({ product }: { product: Product }) {
           ) : product.is_featured ? <span className="tag">Featured</span> : null}
           {product.stock_quantity <= 0 && <span className="product-unavailable-overlay">Currently unavailable</span>}
         </Link>
-        <ProductSaveActions item={{id:product.id,name:product.name,slug:product.slug,price:product.price,compare_at_price:product.compare_at_price,stock_quantity:product.stock_quantity,image:image ?? null}}/>
+        <ProductSaveActions item={{id:product.id,name:product.name,slug:product.slug,price:product.price,compare_at_price:product.compare_at_price,stock_quantity:product.stock_quantity,image:image ?? null,sku:product.sku}}/>
       </div>
       <div className="product-info">
         <p className="eyebrow">{product.sku ?? "RYZORA SELECT"}</p>
