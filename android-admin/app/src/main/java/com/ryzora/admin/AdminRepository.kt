@@ -1,6 +1,16 @@
 package com.ryzora.admin
 
 import android.content.ContentResolver
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.SecretKey
+import javax.crypto.KeyGenerator
+import javax.crypto.Cipher
+import java.security.KeyStore
+import android.os.Build
+import android.util.Base64
+import android.security.keystore.KeyProperties
+import android.security.keystore.KeyGenParameterSpec
+import android.content.Context
 import android.net.Uri
 
 import kotlinx.coroutines.Dispatchers
@@ -661,5 +671,82 @@ class AdminRepository {
             .build()
         val updated = JSONArray(execute(patch))
         if (updated.length() == 0) throw IOException("Order changed before update. Refresh and try again.")
+    }
+}
+
+
+/**
+ * Refresh-token storage protected by an Android Keystore AES key requiring strong biometrics.
+ * The refresh token is never stored as plaintext and is not written to logs.
+ */
+object FingerprintCredentialStore {
+    private const val PREFS = "ryzora_fingerprint_credential"
+    private const val KEY_ALIAS = "ryzora_admin_fingerprint_v1"
+    private const val TRANSFORMATION = "AES/GCM/NoPadding"
+
+    fun hasSavedCredential(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).contains("ciphertext")
+
+    private fun keyStore(): KeyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+
+    private fun getOrCreateKey(): SecretKey {
+        val store = keyStore()
+        (store.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+        val builder = KeyGenParameterSpec.Builder(
+            KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+        )
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setUserAuthenticationRequired(true)
+            .setInvalidatedByBiometricEnrollment(true)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            builder.setUserAuthenticationParameters(30, KeyProperties.AUTH_BIOMETRIC_STRONG)
+        } else {
+            @Suppress("DEPRECATION")
+            builder.setUserAuthenticationValidityDurationSeconds(30)
+        }
+        generator.init(builder.build())
+        return generator.generateKey()
+    }
+
+    fun newEncryptCipher(context: Context): Cipher =
+        Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, getOrCreateKey()) }
+
+    fun newDecryptCipher(context: Context): Cipher {
+        val iv = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("iv", null)
+            ?: throw IllegalStateException("No saved fingerprint login. Sign in with email and password.")
+        val key = keyStore().getKey(KEY_ALIAS, null) as? SecretKey
+            ?: throw IllegalStateException("Fingerprint login must be set up again.")
+        return Cipher.getInstance(TRANSFORMATION).apply {
+            init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)))
+        }
+    }
+
+    fun save(context: Context, cipher: Cipher, refreshToken: String) {
+        require(refreshToken.isNotBlank()) { "The login session did not provide a refresh token." }
+        val encrypted = cipher.doFinal(refreshToken.toByteArray(Charsets.UTF_8))
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("iv", Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
+            .putString("ciphertext", Base64.encodeToString(encrypted, Base64.NO_WRAP))
+            .apply()
+    }
+
+    fun decrypt(context: Context, cipher: Cipher): String {
+        val encrypted = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("ciphertext", null)
+            ?: throw IllegalStateException("No saved fingerprint login. Sign in with email and password.")
+        return cipher.doFinal(Base64.decode(encrypted, Base64.NO_WRAP)).toString(Charsets.UTF_8)
+            .also { if (it.isBlank()) throw IllegalStateException("Saved fingerprint login is empty.") }
+    }
+
+    fun updateAfterRecentBiometric(context: Context, refreshToken: String): Boolean = try {
+        val cipher = newEncryptCipher(context)
+        save(context, cipher, refreshToken)
+        true
+    } catch (_: Exception) { false }
+
+    fun clear(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        runCatching { keyStore().deleteEntry(KEY_ALIAS) }
     }
 }
