@@ -4320,3 +4320,75 @@ body:not(:has(.admin-shell)) .detail-description h2{
 body:not(:has(.admin-shell)) .detail-description>p{
   color:#30353b;
 }
+
+
+/* Footer readability polish - storefront only */
+body:not(:has(.admin-shell)) .footer{
+  background:#ffffff;
+  color:#30353b;
+}
+body:not(:has(.admin-shell)) .footer-tagline{
+  color:#454a50;
+  font-size:13px;
+  font-weight:750;
+}
+body:not(:has(.admin-shell)) .footer-about{
+  color:#4b5158;
+  font-size:12px;
+  line-height:1.75;
+}
+body:not(:has(.admin-shell)) .footer-payment-title{
+  color:#30353b;
+  font-size:11px;
+  letter-spacing:1.25px;
+}
+body:not(:has(.admin-shell)) .footer-column h2{
+  color:#17191c;
+  font-size:15px;
+  font-weight:800;
+}
+body:not(:has(.admin-shell)) .footer-column>a,
+body:not(:has(.admin-shell)) .footer-links a{
+  color:#4b5158;
+  font-size:13px;
+  line-height:1.65;
+}
+body:not(:has(.admin-shell)) .footer-column>a:hover,
+body:not(:has(.admin-shell)) .footer-links a:hover{
+  color:#c45f27;
+}
+body:not(:has(.admin-shell)) .footer-trust-grid strong{
+  color:#17191c;
+  font-size:12px;
+}
+body:not(:has(.admin-shell)) .footer-trust-grid small{
+  color:#555b62;
+  font-size:11px;
+  line-height:1.5;
+}
+body:not(:has(.admin-shell)) .footer-contact,
+body:not(:has(.admin-shell)) .footer-contact a{
+  color:#454a50;
+  font-size:13px;
+  line-height:1.7;
+}
+body:not(:has(.admin-shell)) .footer-contact small{
+  color:#555b62;
+  font-size:11px;
+}
+body:not(:has(.admin-shell)) .footer-bottom,
+body:not(:has(.admin-shell)) .footer-copyright,
+body:not(:has(.admin-shell)) .footer-bottom-note{
+  color:#555b62;
+}
+@media(max-width:600px){
+  body:not(:has(.admin-shell)) .footer-inner{gap:27px;padding-top:32px}
+  body:not(:has(.admin-shell)) .footer-columns{gap:25px 18px}
+  body:not(:has(.admin-shell)) .footer-column{gap:13px}
+  body:not(:has(.admin-shell)) .footer-column h2{font-size:15px}
+  body:not(:has(.admin-shell)) .footer-column>a{font-size:13px;line-height:1.7}
+  body:not(:has(.admin-shell)) .footer-contact,
+  body:not(:has(.admin-shell)) .footer-contact a{font-size:13px}
+  body:not(:has(.admin-shell)) .footer-trust-grid strong{font-size:11px}
+  body:not(:has(.admin-shell)) .footer-trust-grid small{font-size:10px}
+}
