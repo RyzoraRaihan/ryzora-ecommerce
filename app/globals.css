@@ -4300,3 +4300,9 @@ body:not(:has(.admin-shell)) .product-card .price-row b{
   color:#17191c !important;
   font-weight:800;
 }
+
+
+/* Flash Sale heading highlight */
+body:not(:has(.admin-shell)) .flash-sale-section .section-head h2{
+  color:#FFD43B !important;
+}
