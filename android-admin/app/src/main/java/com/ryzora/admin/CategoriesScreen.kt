@@ -1,5 +1,9 @@
 package com.ryzora.admin
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,7 +41,7 @@ fun CategoriesScreen(
     loading: Boolean,
     error: String?,
     onRefresh: () -> Unit,
-    onSave: (AdminCategory) -> Unit,
+    onSave: (AdminCategory, Uri?) -> Unit,
     onDelete: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -88,8 +93,8 @@ fun CategoriesScreen(
             }
         }
     }
-    if (adding) CategoryEditorDialog(null, onDismiss = { adding = false }, onSave = { onSave(it); adding = false })
-    editing?.let { item -> CategoryEditorDialog(item, onDismiss = { editing = null }, onSave = { onSave(it); editing = null }) }
+    if (adding) CategoryEditorDialog(null, onDismiss = { adding = false }, onSave = { category, image -> onSave(category, image); adding = false })
+    editing?.let { item -> CategoryEditorDialog(item, onDismiss = { editing = null }, onSave = { category, image -> onSave(category, image); editing = null }) }
     deleting?.let { item ->
         AlertDialog(onDismissRequest = { deleting = null }, title = { Text("Delete category?") },
             text = { Text("Delete \"${item.name}\"? If products still use this category, Supabase may reject the deletion.") },
@@ -99,18 +104,22 @@ fun CategoriesScreen(
 }
 
 @Composable
-private fun CategoryEditorDialog(category: AdminCategory?, onDismiss: () -> Unit, onSave: (AdminCategory) -> Unit) {
+private fun CategoryEditorDialog(category: AdminCategory?, onDismiss: () -> Unit, onSave: (AdminCategory, Uri?) -> Unit) {
     var name by remember(category?.id) { mutableStateOf(category?.name.orEmpty()) }
     var slug by remember(category?.id) { mutableStateOf(category?.slug.orEmpty()) }
     var description by remember(category?.id) { mutableStateOf(category?.description.orEmpty()) }
     var order by remember(category?.id) { mutableStateOf(category?.sortOrder?.toString() ?: "0") }
     var active by remember(category?.id) { mutableStateOf(category?.active ?: true) }
+    var selectedImage by remember(category?.id) { mutableStateOf<Uri?>(null) }
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri -> selectedImage = uri }
     var validation by remember { mutableStateOf<String?>(null) }
     AlertDialog(onDismissRequest = onDismiss, title = { Text(if (category == null) "Add category" else "Edit category") },
         text = {
             Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it; if (category == null) slug = it.lowercase().trim().replace(Regex("[^a-z0-9]+"), "-").trim('-') }, label = { Text("Category name") }, singleLine = true)
                 OutlinedTextField(slug, { slug = it.lowercase() }, label = { Text("URL slug") }, singleLine = true)
+                OutlinedButton(onClick = { imagePicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) { Text(if (selectedImage == null) if (category?.imageUrl.isNullOrBlank()) "Choose category image" else "Change category image" else "Change selected image") }
+                Text(if (selectedImage == null) "Optional image. Existing image remains unchanged unless a new one is selected." else "New category image selected (max 5 MB).", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(description, { description = it }, label = { Text("Description") }, minLines = 2)
                 OutlinedTextField(order, { order = it }, label = { Text("Display order") }, singleLine = true)
                 Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(active, { active = it }); Text("Visible on storefront") }
@@ -126,7 +135,7 @@ private fun CategoryEditorDialog(category: AdminCategory?, onDismiss: () -> Unit
                     n == null || n < 0 -> "Display order must be a non-negative number."
                     else -> null
                 }
-                if (validation == null) onSave(AdminCategory(category?.id.orEmpty(), name.trim(), slug, description.trim(), n!!, active))
+                if (validation == null) onSave(AdminCategory(category?.id.orEmpty(), name.trim(), slug, description.trim(), n!!, active, category?.imageUrl.orEmpty()), selectedImage)
             }) { Text("Save category") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } })
