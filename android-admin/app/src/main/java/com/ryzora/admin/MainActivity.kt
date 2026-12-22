@@ -492,11 +492,11 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun saveBanner(banner: AdminBanner) {
+    fun saveBanner(banner: AdminBanner, imageUri: Uri? = null, resolver: android.content.ContentResolver? = null) {
         val active = session ?: return
         viewModelScope.launch {
             productsLoading = true; productsError = null
-            try { repository.saveBanner(active, banner); banners = repository.loadBanners(active) }
+            try { repository.saveBanner(active, banner, imageUri, resolver); banners = repository.loadBanners(active) }
             catch (e: Exception) { productsError = e.message ?: "Could not save banner." }
             finally { productsLoading = false }
         }
@@ -747,7 +747,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession, biometric
         else if (selected == "Products") ProductsScreen(vm.products, vm.categories, vm.productsLoading, vm.productsError, { vm.loadProducts() }, { product, image -> vm.saveProduct(product, image) }, { id, active -> vm.setProductVisibility(id, active) }, Modifier.padding(padding))
         else if (selected == "Inventory") InventoryScreen(vm.products, vm.productsLoading, vm.productsError, { vm.loadProducts() }, { selected = "Products" }, Modifier.padding(padding))
         else if (selected == "Categories") { val resolver = LocalContext.current.contentResolver; CategoriesScreen(vm.categories, vm.productsLoading, vm.productsError, { vm.loadCategories() }, { category, image -> vm.saveCategory(category, image, resolver) }, { vm.deleteCategory(it) }, Modifier.padding(padding)) }
-        else if (selected == "Hero banners") BannersScreen(vm.banners, vm.productsLoading, vm.productsError, { vm.loadBanners() }, { vm.saveBanner(it) }, { vm.deleteBanner(it) }, Modifier.padding(padding))
+        else if (selected == "Hero banners") { val resolver = LocalContext.current.contentResolver; BannersScreen(vm.banners, vm.productsLoading, vm.productsError, { vm.loadBanners() }, { banner, image -> vm.saveBanner(banner, image, resolver) }, { vm.deleteBanner(it) }, Modifier.padding(padding)) }
         else if (selected == "Coupons") CouponsScreen(vm.coupons, vm.productsLoading, vm.productsError, { vm.loadCoupons() }, { vm.createCoupon(it) }, { id, active -> vm.setCouponActive(id, active) }, { vm.deleteCoupon(it) }, Modifier.padding(padding))
         else if (selected == "Customers") CustomersScreen(vm.customers, vm.productsLoading, vm.productsError, { vm.loadCustomers() }, { customer, tag, enabled -> vm.setCustomerTag(customer, tag, enabled) }, vm.notesCustomer, vm.customerNotes, { vm.openCustomerNotes(it) }, { customer, note -> vm.addCustomerNote(customer, note) }, { customer, noteId -> vm.deleteCustomerNote(customer, noteId) }, { vm.closeCustomerNotes() }, vm.profileCustomer, { vm.openCustomerProfile(it) }, { vm.closeCustomerProfile() }, Modifier.padding(padding))
         else if (selected == "Analytics") AnalyticsScreen(vm.salesReport, vm.salesReportLoading, vm.salesReportError, { vm.loadSalesReport() }, Modifier.padding(padding))
