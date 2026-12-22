@@ -4287,3 +4287,9 @@ body:not(:has(.admin-shell)) .product-card .product-image-fallback small{
   letter-spacing:2px;
   color:#858b92;
 }
+
+
+/* Keep the final storefront content clear of the fixed mobile navigation. */
+@media(max-width:760px){
+  body:not(:has(.admin-shell)){padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+}
