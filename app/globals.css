@@ -4392,3 +4392,30 @@ body:not(:has(.admin-shell)) .footer-bottom-note{
   body:not(:has(.admin-shell)) .footer-trust-grid strong{font-size:11px}
   body:not(:has(.admin-shell)) .footer-trust-grid small{font-size:10px}
 }
+
+
+/* Keep WhatsApp, email and social contacts in one consistent icon row */
+body:not(:has(.admin-shell)) .footer-social-links{
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:10px;
+  margin-top:8px;
+}
+body:not(:has(.admin-shell)) .footer-social-links a{
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+}
+body:not(:has(.admin-shell)) .footer-social-links svg{
+  width:19px;
+  height:19px;
+}
+@media(max-width:600px){
+  body:not(:has(.admin-shell)) .footer-social-links{gap:9px}
+  body:not(:has(.admin-shell)) .footer-social-links a{
+    width:40px;
+    height:40px;
+    flex-basis:40px;
+  }
+}
