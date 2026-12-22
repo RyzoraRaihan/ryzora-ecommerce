@@ -9,7 +9,7 @@ import android.widget.Toast
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
@@ -50,7 +50,7 @@ private val Terracotta = Color(0xFFB8794A)
 private val Cream = Color(0xFFF2EDE5)
 private val CardWhite = Color(0xFFFFFDFA)
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     var biometricLocked by mutableStateOf(false)
     var hasActiveSession = false
     private var unlockPromptRunning = false
