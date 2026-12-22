@@ -4256,3 +4256,34 @@ body:not(:has(.admin-shell)) .product-card .product-info .order-now-button{
 body:not(:has(.admin-shell)) .product-card .quick-add-wrap{
   width:100%;
 }
+
+
+/* Graceful fallback for unavailable product card images. */
+body:not(:has(.admin-shell)) .product-card .product-image-fallback{
+  width:100%;
+  height:100%;
+  min-height:155px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  background:linear-gradient(145deg,#f5f6f7,#eceef0);
+  color:#a0a5aa;
+}
+body:not(:has(.admin-shell)) .product-card .product-image-fallback span{
+  display:grid;
+  place-items:center;
+  width:48px;
+  height:48px;
+  border:1px solid #d9dde1;
+  border-radius:50%;
+  color:#777e85;
+  font:800 23px Manrope,sans-serif;
+}
+body:not(:has(.admin-shell)) .product-card .product-image-fallback small{
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:2px;
+  color:#858b92;
+}
