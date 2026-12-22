@@ -92,6 +92,11 @@ export default function Checkout() {
   const remainingForFreeDelivery = Math.max(0, 1000 - total);
 
   async function placeOrder() {
+    const normalizedEmail = email.trim();
+    if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setMessage("Please enter a valid email address to receive your order confirmation and invoice.");
+      return;
+    }
     setBusy(true);
     setMessage("");
     setEmailMessage("");
