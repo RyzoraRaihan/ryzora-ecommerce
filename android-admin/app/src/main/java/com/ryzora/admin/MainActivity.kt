@@ -6,6 +6,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.content.Context
 import android.widget.Toast
+import androidx.biometric.BiometricPrompt.CryptoObject
+import androidx.compose.material.icons.filled.Fingerprint
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
@@ -86,6 +88,49 @@ class MainActivity : FragmentActivity() {
         prompt.authenticate(info)
     }
 
+    fun enrollFingerprintLogin(refreshToken: String, onSuccess: () -> Unit, onFailure: (String) -> Unit) {
+        try {
+            val cipher = FingerprintCredentialStore.newEncryptCipher(this)
+            val prompt = BiometricPrompt(this, ContextCompat.getMainExecutor(this), object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    try {
+                        val authenticatedCipher = result.cryptoObject?.cipher ?: throw IllegalStateException("Fingerprint verification did not unlock the credential.")
+                        FingerprintCredentialStore.save(this@MainActivity, authenticatedCipher, refreshToken)
+                        onSuccess()
+                    } catch (e: Exception) { onFailure(e.message ?: "Could not securely save fingerprint login.") }
+                }
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) { onFailure(errString.toString()) }
+                override fun onAuthenticationFailed() { onFailure("Fingerprint not recognized. Try again.") }
+            })
+            prompt.authenticate(fingerprintPrompt("Enable fingerprint login"), CryptoObject(cipher))
+        } catch (e: Exception) { onFailure(e.message ?: "Fingerprint login could not be prepared.") }
+    }
+
+    fun authenticateFingerprintLogin(onSuccess: (String) -> Unit, onFailure: (String) -> Unit) {
+        try {
+            val cipher = FingerprintCredentialStore.newDecryptCipher(this)
+            val prompt = BiometricPrompt(this, ContextCompat.getMainExecutor(this), object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    try {
+                        val authenticatedCipher = result.cryptoObject?.cipher ?: throw IllegalStateException("Fingerprint verification did not unlock the credential.")
+                        onSuccess(FingerprintCredentialStore.decrypt(this@MainActivity, authenticatedCipher))
+                    } catch (e: Exception) { onFailure(e.message ?: "Could not read saved fingerprint login.") }
+                }
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) { onFailure(errString.toString()) }
+                override fun onAuthenticationFailed() { onFailure("Fingerprint not recognized. Try again.") }
+            })
+            prompt.authenticate(fingerprintPrompt("Sign in to RYZORA"), CryptoObject(cipher))
+        } catch (e: Exception) { onFailure(e.message ?: "No saved fingerprint login. Sign in with email and password.") }
+    }
+
+    private fun fingerprintPrompt(title: String): BiometricPrompt.PromptInfo =
+        BiometricPrompt.PromptInfo.Builder()
+            .setTitle(title)
+            .setSubtitle("Verify your fingerprint to continue")
+            .setNegativeButtonText("Cancel")
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+            .build()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.rgb(242, 237, 229)
@@ -165,6 +210,21 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
             try { session = repository.signIn(email, password); loadDashboard() }
             catch (e: Exception) { session = null; error = e.message ?: "Unable to sign in." }
             finally { busy = false }
+        }
+    }
+
+    fun signInWithRefreshToken(refreshToken: String, onInvalidCredential: () -> Unit) {
+        if (busy) return
+        viewModelScope.launch {
+            busy = true; error = null
+            try {
+                session = repository.refreshSession(refreshToken)
+                loadDashboard()
+            } catch (e: Exception) {
+                session = null
+                error = e.message ?: "Fingerprint sign in failed. Use email and password."
+                onInvalidCredential()
+            } finally { busy = false }
         }
     }
 
@@ -497,25 +557,31 @@ fun RyzoraAdminApp(activity: MainActivity, vm: AdminViewModel = viewModel()) {
                 if (active == null) activity.biometricLocked = false
             }
             if (showSplash) RyzoraSplashScreen()
-            else if (active == null) LoginScreen(vm)
+            else if (active == null) LoginScreen(vm, activity)
             else if (activity.biometricLocked) BiometricLockScreen { activity.retryBiometricUnlock() }
             else AdminHomeScreen(vm, active, biometricEnabled) { enabled ->
                 if (!enabled) {
+                    FingerprintCredentialStore.clear(activity)
                     securityPrefs.edit().putBoolean("fingerprint_unlock", false).apply()
                     biometricEnabled = false
+                    Toast.makeText(activity, "Fingerprint login disabled.", Toast.LENGTH_SHORT).show()
                 } else if (!activity.biometricAvailable()) {
                     Toast.makeText(activity, "Set up a fingerprint in your phone settings first.", Toast.LENGTH_LONG).show()
                 } else {
-                    activity.authenticateBiometric(
-                        onSuccess = {
-                            securityPrefs.edit().putBoolean("fingerprint_unlock", true).apply()
-                            biometricEnabled = true
-                            Toast.makeText(activity, "Fingerprint unlock enabled.", Toast.LENGTH_SHORT).show()
-                        },
-                        onFailure = { reason ->
-                            if (reason.isNotBlank()) Toast.makeText(activity, reason, Toast.LENGTH_LONG).show()
-                        }
-                    )
+                    val refreshToken = active.refreshToken
+                    if (refreshToken.isBlank()) {
+                        Toast.makeText(activity, "Please sign in again before enabling fingerprint login.", Toast.LENGTH_LONG).show()
+                    } else {
+                        activity.enrollFingerprintLogin(
+                            refreshToken,
+                            onSuccess = {
+                                securityPrefs.edit().putBoolean("fingerprint_unlock", true).apply()
+                                biometricEnabled = true
+                                Toast.makeText(activity, "Fingerprint login enabled. You can now sign out and use your fingerprint to sign in.", Toast.LENGTH_LONG).show()
+                            },
+                            onFailure = { reason -> Toast.makeText(activity, reason, Toast.LENGTH_LONG).show() }
+                        )
+                    }
                 }
             }
         }
@@ -554,7 +620,7 @@ private fun RyzoraSplashScreen() {
 }
 
 @Composable
-private fun LoginScreen(vm: AdminViewModel) {
+private fun LoginScreen(vm: AdminViewModel, activity: MainActivity) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -567,6 +633,22 @@ private fun LoginScreen(vm: AdminViewModel) {
             vm.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             Button(onClick = { vm.signIn(email, password) }, enabled = !vm.busy && email.isNotBlank() && password.isNotBlank(), modifier = Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = Brown)) {
                 if (vm.busy) CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp) else Text("Sign in", fontWeight = FontWeight.Bold)
+            }
+            if (FingerprintCredentialStore.hasSavedCredential(activity)) {
+                OutlinedButton(
+                    onClick = {
+                        activity.authenticateFingerprintLogin(
+                            onSuccess = { token -> vm.signInWithRefreshToken(token) { FingerprintCredentialStore.clear(activity) } },
+                            onFailure = { reason -> Toast.makeText(activity, reason, Toast.LENGTH_LONG).show() }
+                        )
+                    },
+                    enabled = !vm.busy,
+                    modifier = Modifier.fillMaxWidth().height(52.dp)
+                ) {
+                    Icon(Icons.Default.Fingerprint, contentDescription = null)
+                    Spacer(Modifier.width(10.dp))
+                    Text("Sign in with fingerprint", fontWeight = FontWeight.Bold)
+                }
             }
             Text("Protected by your existing Supabase admin role.", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
         }
