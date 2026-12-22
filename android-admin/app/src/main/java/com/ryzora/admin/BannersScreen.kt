@@ -1,5 +1,8 @@
 package com.ryzora.admin
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,7 +20,7 @@ fun BannersScreen(
     loading: Boolean,
     error: String?,
     onRefresh: () -> Unit,
-    onSave: (AdminBanner) -> Unit,
+    onSave: (AdminBanner, Uri?) -> Unit,
     onDelete: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -56,6 +59,8 @@ fun BannersScreen(
         var title by remember(current?.id) { mutableStateOf(current?.title.orEmpty()) }
         var subtitle by remember(current?.id) { mutableStateOf(current?.subtitle.orEmpty()) }
         var imageUrl by remember(current?.id) { mutableStateOf(current?.imageUrl.orEmpty()) }
+        var selectedImage by remember(current?.id) { mutableStateOf<Uri?>(null) }
+        val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { selectedImage = it }
         var linkUrl by remember(current?.id) { mutableStateOf(current?.linkUrl.orEmpty()) }
         var position by remember(current?.id) { mutableStateOf(((current?.sortOrder?.plus(1)) ?: (banners.size + 1).coerceAtMost(5)).toString()) }
         var active by remember(current?.id) { mutableStateOf(current?.active ?: true) }
@@ -64,13 +69,15 @@ fun BannersScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.heightIn(max = 460.dp)) {
                     OutlinedTextField(title, { title = it }, label = { Text("Title") }, singleLine = true)
                     OutlinedTextField(subtitle, { subtitle = it }, label = { Text("Subtitle") }, singleLine = true)
-                    OutlinedTextField(imageUrl, { imageUrl = it }, label = { Text("Public image URL (HTTPS)") })
+                    OutlinedTextField(imageUrl, { imageUrl = it }, label = { Text("Image URL (optional if uploading)") })
+                    OutlinedButton(onClick = { imagePicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) { Text(if (selectedImage == null) "Choose banner image" else "Image selected") }
+                    if (selectedImage != null) Text("New image will be uploaded when saved.", color = Color(0xFF39734A), style = MaterialTheme.typography.bodySmall)
                     OutlinedTextField(linkUrl, { linkUrl = it }, label = { Text("Click destination") }, singleLine = true)
                     OutlinedTextField(position, { position = it.filter(Char::isDigit).take(1) }, label = { Text("Position (1-5)") }, singleLine = true)
                     Row { Checkbox(active, { active = it }); Text("Active on homepage", modifier = Modifier.padding(top = 12.dp)) }
                 }
             },
-            confirmButton = { TextButton(onClick = { onSave(AdminBanner(current?.id.orEmpty(), title.trim(), subtitle.trim(), imageUrl.trim(), linkUrl.trim(), (position.toIntOrNull() ?: 1).minus(1), active)); showEditor = false }) { Text("Save") } },
+            confirmButton = { TextButton(onClick = { onSave(AdminBanner(current?.id.orEmpty(), title.trim(), subtitle.trim(), imageUrl.trim(), linkUrl.trim(), (position.toIntOrNull() ?: 1).minus(1), active), selectedImage); showEditor = false }) { Text("Save") } },
             dismissButton = { TextButton(onClick = { showEditor = false }) { Text("Cancel") } })
     }
     deleteTarget?.let { target ->
