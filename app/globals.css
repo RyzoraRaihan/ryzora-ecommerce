@@ -4247,3 +4247,12 @@ body:not(:has(.admin-shell)) .product-card .price-row del {
 @media(max-width:360px){
   body:not(:has(.admin-shell)) .product-card .product-image {height:135px}
 }
+
+
+/* Keep product actions aligned at the bottom of cards with variable price content. */
+body:not(:has(.admin-shell)) .product-card .product-info .order-now-button{
+  margin-top:auto !important;
+}
+body:not(:has(.admin-shell)) .product-card .quick-add-wrap{
+  width:100%;
+}
