@@ -3444,3 +3444,22 @@ body{background:#f2ede5;color:#382b25}
 @media (max-width: 520px) {
   .home-categories .category-thumb-fallback { min-height: 90px; }
 }
+
+
+/* Mobile storefront header: hide on downward scroll, reveal on upward scroll. */
+@media(max-width:850px){
+  body:not(:has(.admin-shell)) .header{
+    position:sticky;
+    top:0;
+    z-index:55;
+    transform:translateY(0);
+    transition:transform .24s ease;
+    will-change:transform;
+  }
+  body.mobile-header-hidden:not(:has(.admin-shell)) .header{
+    transform:translateY(-100%);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body:not(:has(.admin-shell)) .header{transition:none}
+}
