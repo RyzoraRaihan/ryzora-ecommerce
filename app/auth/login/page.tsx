@@ -23,7 +23,7 @@ export default function LoginPage() {
     }
     const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id).maybeSingle();
     const requested = new URLSearchParams(window.location.search).get("next");
-    const safeNext = requested && requested.startsWith("/") && !requested.startsWith("//") ? requested : "/";
+    const safeNext = requested && requested.startsWith("/") && !requested.startsWith("//") ? requested : "/account/orders";
     window.location.href = role?.role === "admin" ? "/admin" : safeNext;
   }
 
@@ -33,7 +33,7 @@ export default function LoginPage() {
     <label>Password<input type="password" required autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)}/></label>
     <div className="auth-helper"><Link href="/auth/forgot-password">Forgot password?</Link></div>
     <button className="button button-dark" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
-    {message && <p className="form-error">{message}</p>}
+    {message && <p className="form-error" role="alert">{message}</p>}
     <p className="muted">New to RYZORA? <Link href="/auth/signup">Create an account</Link></p>
   </form></main>;
 }
