@@ -131,9 +131,17 @@ export default function Checkout() {
       setMessage(`Order placed successfully: ${data.order.order_number}`);
 
       if (email.trim()) {
-        setEmailMessage(data.email_sent
-          ? `Order confirmation and invoice sent to ${email.trim()}.`
-          : "Order placed successfully. Email invoice delivery is not configured yet; please save your Order ID for tracking.");
+        if (data.email_sent) {
+          setEmailMessage(`Order confirmation and invoice sent to ${email.trim()}.`);
+        } else if (data.email_status === "not_configured") {
+          setEmailMessage("Order placed successfully, but email delivery is not configured yet. Please save your Order ID for tracking.");
+        } else if (data.email_status === "invoice_load_failed") {
+          setEmailMessage("Order placed successfully, but the invoice could not be prepared. Please save your Order ID and contact support.");
+        } else if (data.email_status === "send_failed") {
+          setEmailMessage("Order placed successfully, but the confirmation email could not be sent. Please save your Order ID and try again later.");
+        } else {
+          setEmailMessage("Order placed successfully. Please save your Order ID for tracking.");
+        }
       }
     } catch {
       setMessage("Unable to reach checkout. Please try again.");
