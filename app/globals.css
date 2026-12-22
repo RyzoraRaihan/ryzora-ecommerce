@@ -4216,3 +4216,34 @@ body:not(:has(.admin-shell)) .category-card b{
   .showcase-promo{display:block;position:relative;height:auto;min-height:0;aspect-ratio:1.18/1;overflow:hidden}
   .benefits{position:relative;z-index:1;clear:both}
 }
+
+
+/* Arctic Minimal consistency: neutral product surfaces across storefront sections. */
+body:not(:has(.admin-shell)) .product-card,
+body:not(:has(.admin-shell)) .flash-sale-section .product-card,
+body:not(:has(.admin-shell)) .latest-section .product-card,
+body:not(:has(.admin-shell)) .latest-product-grid .product-card,
+body:not(:has(.admin-shell)) .shop-product-grid .product-card {
+  background:#fff !important;
+  border-color:#e7e9ec !important;
+}
+body:not(:has(.admin-shell)) .product-card .product-info {
+  background:#fff !important;
+}
+body:not(:has(.admin-shell)) .product-card .product-info h3 {
+  color:#202328 !important;
+}
+body:not(:has(.admin-shell)) .product-card .price-row {
+  color:#17191c !important;
+}
+body:not(:has(.admin-shell)) .product-card .price-row del {
+  color:#858b92 !important;
+}
+@media(max-width:600px){
+  body:not(:has(.admin-shell)) .product-grid {gap:10px}
+  body:not(:has(.admin-shell)) .product-card {border-radius:9px}
+  body:not(:has(.admin-shell)) .product-card .product-image {height:155px}
+}
+@media(max-width:360px){
+  body:not(:has(.admin-shell)) .product-card .product-image {height:135px}
+}
