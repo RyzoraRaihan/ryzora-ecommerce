@@ -186,7 +186,10 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Name, phone, street address, division, district and upazila are required" }, 400, origin);
     }
     const email = typeof rawAddress.email === "string" ? rawAddress.email.trim().slice(0, 254) : "";
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!email) {
+      return json({ error: "Email address is required for order confirmation and invoice delivery." }, 400, origin);
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return json({ error: "Please enter a valid email address" }, 400, origin);
     }
     const shippingAddress = {
