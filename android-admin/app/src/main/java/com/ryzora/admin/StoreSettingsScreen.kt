@@ -20,6 +20,8 @@ fun StoreSettingsScreen(
     message: String?,
     onRefresh: () -> Unit,
     onSave: (AdminStoreSettings) -> Unit,
+    biometricEnabled: Boolean,
+    onBiometricToggle: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var inside by remember(settings) { mutableStateOf(settings?.insideDhakaFee?.let { if (it % 1.0 == 0.0) it.toLong().toString() else it.toString() } ?: "") }
@@ -43,6 +45,21 @@ fun StoreSettingsScreen(
         SettingsPanel("Delivery charges", "BDT · ৳") {
             OutlinedTextField(inside, { inside = it }, label = { Text("Inside Dhaka (৳)") }, supportingText = { Text("Applied when the delivery district is Dhaka.") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
             OutlinedTextField(outside, { outside = it }, label = { Text("Outside Dhaka (৳)") }, supportingText = { Text("Applied to all other districts.") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        }
+        SettingsPanel("App security", "Protect RYZORA Admin when you return to the app") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Column(Modifier.weight(1f)) {
+                    Text("Fingerprint unlock", fontWeight = FontWeight.SemiBold, color = Color(0xFF382B25))
+                    Text(
+                        if (biometricEnabled) "Enabled. Biometric verification is required when reopening the app."
+                        else "Disabled. Turn on to unlock the app with your phone biometrics.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray
+                    )
+                }
+                Switch(checked = biometricEnabled, onCheckedChange = onBiometricToggle)
+            }
+            Text("Sign in with your Supabase account first. Fingerprint does not replace your account password.", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
         }
         SettingsPanel("Invoice business details", "Shown on invoices") {
             OutlinedTextField(phone, { phone = it }, label = { Text("Helpline number") }, placeholder = { Text("e.g. 01XXXXXXXXX") }, supportingText = { Text("${phone.length}/40") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
