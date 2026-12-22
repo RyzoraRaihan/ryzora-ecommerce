@@ -46,7 +46,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="footer-payments" aria-label="Accepted payment methods">
             <span className="footer-payment-title">PAYMENT OPTIONS</span>
             <div className="footer-payment-icons"><img src="/payment-methods.png" alt="bKash, Cash on Delivery, Nagad, SSLCommerz and upay" className="footer-payment-methods-image" /></div>
-            <small className="footer-payment-note">Cash on Delivery available. Other displayed methods depend on checkout availability.</small>
           </div>
         </div>
         <div className="footer-columns">
