@@ -59,7 +59,7 @@ fun StoreSettingsScreen(
                 }
                 Switch(checked = biometricEnabled, onCheckedChange = onBiometricToggle)
             }
-            Text("Sign in with your Supabase account first. Fingerprint does not replace your account password.", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+            Text("After enabling, use Sign out from the menu. Your encrypted refresh credential stays on this phone; Supabase sign-out is not revoked.", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
         }
         SettingsPanel("Invoice business details", "Shown on invoices") {
             OutlinedTextField(phone, { phone = it }, label = { Text("Helpline number") }, placeholder = { Text("e.g. 01XXXXXXXXX") }, supportingText = { Text("${phone.length}/40") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
