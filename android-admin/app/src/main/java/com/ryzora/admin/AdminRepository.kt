@@ -345,15 +345,16 @@ class AdminRepository {
         (0 until rows.length()).map { i -> rows.getJSONObject(i).let { AdminBanner(it.optString("id"), it.optString("title"), it.optString("subtitle"), it.optString("image_url"), it.optString("link_url"), it.optInt("sort_order"), it.optBoolean("is_active", true)) } }
     }
 
-    suspend fun saveBanner(session: AdminSession, banner: AdminBanner) = withContext(Dispatchers.IO) {
+    suspend fun saveBanner(session: AdminSession, banner: AdminBanner, imageUri: Uri? = null, resolver: ContentResolver? = null) = withContext(Dispatchers.IO) {
         require(banner.title.isNotBlank() && banner.title.length <= 100) { "Enter a banner title (up to 100 characters)." }
         require(banner.subtitle.length <= 160) { "Subtitle must be 160 characters or less." }
         require(banner.sortOrder in 0..4) { "Position must be between 1 and 5." }
-        require(banner.imageUrl.startsWith("https://")) { "Enter a valid HTTPS image URL." }
+        require(imageUri != null || banner.imageUrl.startsWith("https://")) { "Choose an image or enter a valid HTTPS image URL." }
+        val finalImageUrl = if (imageUri != null) uploadAdminImage(session, imageUri, resolver ?: throw IOException("Image access is unavailable."), "banners") else banner.imageUrl.trim()
         require(banner.linkUrl.isBlank() || banner.linkUrl.startsWith("/") || banner.linkUrl.startsWith("https://")) { "Link must be a site path or HTTPS URL." }
         val payload = JSONObject().put("title", banner.title.trim())
             .put("subtitle", if (banner.subtitle.isBlank()) JSONObject.NULL else banner.subtitle.trim())
-            .put("image_url", banner.imageUrl.trim())
+            .put("image_url", finalImageUrl)
             .put("link_url", if (banner.linkUrl.isBlank()) JSONObject.NULL else banner.linkUrl.trim())
             .put("sort_order", banner.sortOrder).put("is_active", banner.active)
             .put("updated_at", java.time.Instant.now().toString())
