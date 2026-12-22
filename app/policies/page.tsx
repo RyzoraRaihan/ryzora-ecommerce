@@ -12,7 +12,7 @@ export default function PoliciesPage() {
   return <main className="policy-page"><div className="container policy-container">
     <p className="eyebrow">RYZORA CUSTOMER CARE</p>
     <h1>Store policies</h1>
-    <p className="policy-intro">Clear information about shopping with RYZORA. If you need help with an order, contact <a href="mailto:info.ryzora@gmail.com">info.ryzora@gmail.com</a> and include your order number.</p>
+    <p className="policy-intro">Clear information about shopping with RYZORA. If you need help with an order, contact <a href="mailto:info@ryzorabd.com">info.ryzora@gmail.com</a> and include your order number.</p>
     <section id="delivery"><h2>Delivery &amp; shipping</h2>
       <p>Available delivery options and any delivery charge are shown during checkout or confirmed by our team before dispatch. Delivery estimates are indicative and may change due to location, courier capacity, weather or other circumstances outside our control.</p>
       <p>Please provide a reachable phone number and a complete delivery address. Keep your phone available so the delivery team can coordinate handover. If an order cannot be delivered, our team will contact you to agree the next step.</p>
