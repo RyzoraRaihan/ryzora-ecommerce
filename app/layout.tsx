@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { Header } from "@/components/header";
+import { MobileScrollHeader } from "@/components/mobile-scroll-header";
 import { MetaPixel } from "@/components/meta-pixel";
 
 const siteUrl = "https://ryzorabd.com";
@@ -26,7 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return <html lang="en-BD"><head><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" /></head><body>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c") }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema).replace(/</g, "\\u003c") }} />
-    <MetaPixel /><Link href="#main-content" className="skip-to-content">Skip to main content</Link><Header /><div id="main-content" tabIndex={-1}>{children}</div>
+    <MetaPixel /><MobileScrollHeader /><Link href="#main-content" className="skip-to-content">Skip to main content</Link><Header /><div id="main-content" tabIndex={-1}>{children}</div>
     <footer className="footer">
       <div className="footer-trust-strip">
         <div className="container footer-trust-grid">
