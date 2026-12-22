@@ -3,6 +3,7 @@ import type { Product } from "@/lib/types";
 import { money } from "@/lib/types";
 import Link from "next/link";
 import { ProductSaveActions } from "@/components/product-save-actions";
+import { QuickAddToCart } from "@/components/quick-add-to-cart";
 
 export function ProductCard({ product }: { product: Product }) {
   const primaryImage = product.product_images?.find(x => x.is_primary) ?? product.product_images?.[0];
@@ -41,7 +42,7 @@ export function ProductCard({ product }: { product: Product }) {
         <div className="price-row"><b>{money(product.price)}</b>{hasDiscount && <del>{money(product.compare_at_price!)}</del>}</div>
         <span className={product.stock_quantity > 0 ? "stock" : "out-stock"}>{product.stock_quantity > 0 ? "In stock" : "Out of stock"}</span>
         {product.stock_quantity > 0
-          ? <Link className="button order-now-button" href={`/product/${product.slug}`}>VIEW PRODUCT <span aria-hidden="true">→</span></Link>
+          ? <><Link className="button order-now-button" href={`/product/${product.slug}`}>VIEW PRODUCT <span aria-hidden="true">→</span></Link><QuickAddToCart product={{id:product.id,name:product.name,price:product.price,slug:product.slug,image:image ?? null}} stockQuantity={product.stock_quantity}/></>
           : <span className="button order-now-button order-now-disabled" aria-disabled="true">OUT OF STOCK</span>}
       </div>
     </article>
