@@ -21,7 +21,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   const flashSale = featured.filter((p) => p.compare_at_price !== null && p.compare_at_price > p.price).slice(0, 4);
   const banners = bannerRows ?? [];
   const flashSaleIds = new Set(flashSale.map((product) => product.id));
-  const latestProducts = featured.filter((product) => !flashSaleIds.has(product.id));
+  const featuredPicks = category
+    ? []
+    : featured.filter((product) => product.is_featured && !flashSaleIds.has(product.id)).slice(0, 4);
+  const featuredPickIds = new Set(featuredPicks.map((product) => product.id));
+  const latestProducts = featured.filter((product) => !flashSaleIds.has(product.id) && !featuredPickIds.has(product.id));
 
   return <main>
     {banners.length ? <HeroShowcase banners={banners}/> : <section className="hero hero-accessories"><div className="container hero-grid"><div className="hero-copy"><p className="eyebrow">RYZORA ACCESSORIES</p><h1>Smart gear.<br/><em>Better days.</em></h1><p>Discover the mobile accessories that keep you connected, powered and ready for anything.</p><div className="hero-buttons"><Link className="button hero-shop-button" href="#featured">Shop Now <span>↗</span></Link></div><div className="hero-note"><span className="dot"/> Smart Choice. Better Life.</div></div><div className="hero-accessory-stage"><div className="accessory-orbit accessory-orbit-one"/><div className="accessory-orbit accessory-orbit-two"/><div className="accessory-tile accessory-headphones"><span>♫</span><small>WIRELESS AUDIO</small></div><div className="accessory-tile accessory-earbuds"><span>◖◗</span><small>EVERYDAY SOUND</small></div><div className="accessory-tile accessory-charger"><span>ϟ</span><small>FAST CHARGING</small></div><div className="accessory-tile accessory-powerbank"><span>▰</span><small>POWER ON THE GO</small></div></div></div></section>}
@@ -31,6 +35,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
       {category && <p className="category-filter-note">Showing: {selectedCategory?.name ?? "Selected category"} · <Link href="/#featured">Clear filter</Link></p>}
     </section>
     {flashSale.length > 0 && <section id="flash-sale" className="section flash-sale-section"><div className="container"><div className="section-head"><div><p className="eyebrow">LIMITED-TIME OFFERS</p><h2>Flash Sale</h2><p className="section-subtitle">Save on selected products while stocks last.</p></div><span className="section-aside">Special prices, while stocks last</span></div><div className="product-grid">{flashSale.map((p) => <ProductCard key={p.id} product={p}/>)}</div></div></section>}
+    {!category && featuredPicks.length > 0 && <section className="section container featured-picks-section"><div className="section-head"><div><p className="eyebrow">HANDPICKED FOR YOU</p><h2>Featured Picks</h2><p className="section-subtitle">A few products selected by the RYZORA team.</p></div><Link className="latest-more" href="/shop">Explore all ↗</Link></div><div className="product-grid">{featuredPicks.map((p) => <ProductCard key={p.id} product={p}/>)}</div></section>}
     <section id="featured" className="section section-tint latest-section"><div className="container"><div className="section-head"><div><p className="eyebrow">{selectedCategory ? "CATEGORY COLLECTION" : "JUST ARRIVED"}</p><h2>{selectedCategory?.name ?? "Latest Products"}</h2></div><Link className="latest-more" href="/shop">View all products ↗</Link></div>
       {latestProducts.length ? <div className="product-grid latest-product-grid">{latestProducts.slice(0, 12).map((p) => <ProductCard key={p.id} product={p}/>)}</div> : <div className="empty-state">{selectedCategory ? "No products are listed in this category yet." : "Your RYZORA collection is being prepared. Add products from the Admin Panel to show them here."}</div>}
     </div></section>
