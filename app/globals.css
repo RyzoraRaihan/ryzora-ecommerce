@@ -3488,3 +3488,14 @@ body{background:#f2ede5;color:#382b25}
   .product-card .product-info{padding:9px 8px 10px}
   .product-card .product-info h3{font-size:11px}
 }
+
+
+/* Refined homepage trust strip */
+.benefits{background:linear-gradient(180deg,#fffdfa,#f8f3ed);border-top:1px solid #e8ded4;border-bottom:1px solid #e8ded4}
+.benefit-grid>div{min-height:88px;gap:12px;padding:16px 18px}
+.benefit-grid>div>b{background:#efe2d6;color:#9b633f;font-size:9px;letter-spacing:.4px}
+.benefit-grid>div>span{display:flex;flex-direction:column;gap:3px;max-width:none;color:#382b25;font-size:11px;font-weight:750;line-height:1.35}
+.benefit-grid>div>span strong{font-size:11px;font-weight:800;letter-spacing:.1px}
+.benefit-grid>div>span small{color:#89796d;font-size:9px;font-weight:500;line-height:1.4}
+@media(max-width:850px){.benefit-grid>div{min-height:76px;padding:12px 11px;gap:9px}}
+@media(max-width:600px){.benefit-grid>div{min-height:72px;padding:10px 8px;gap:7px}.benefit-grid>div>b{width:27px;height:27px;flex-basis:27px;font-size:8px}.benefit-grid>div>span strong{font-size:9px}.benefit-grid>div>span small{font-size:8px;line-height:1.35}}
