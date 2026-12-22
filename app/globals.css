@@ -3752,3 +3752,326 @@ body:not(:has(.admin-shell)) .mobile-bottom-nav-item:hover{color:#e87532}
   body:not(:has(.admin-shell)) .product-card,
   body:not(:has(.admin-shell)) .home-categories .category-card{transition:none}
 }
+
+
+/* RYZORA Arctic Minimal - product, cart, checkout and customer journeys */
+body:not(:has(.admin-shell)) .detail-page{color:#17191c}
+body:not(:has(.admin-shell)) .detail-image{
+  border:1px solid #e7e9ec;
+  border-radius:10px;
+  overflow:hidden;
+}
+body:not(:has(.admin-shell)) .detail-price-panel{
+  padding:16px 0;
+  border-top:1px solid #e7e9ec;
+  border-bottom:1px solid #e7e9ec;
+}
+body:not(:has(.admin-shell)) .detail-price-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+body:not(:has(.admin-shell)) .detail-saving{margin:7px 0 0;color:#73777d;font-size:11px}
+body:not(:has(.admin-shell)) .detail-copy .save-action{
+  border-color:#e1e4e7;
+  border-radius:7px;
+  background:#fff;
+  color:#454a50;
+}
+body:not(:has(.admin-shell)) .detail-copy .save-action:hover,
+body:not(:has(.admin-shell)) .detail-copy .save-action.is-active{
+  border-color:#e87532;
+  background:#fff7f2;
+  color:#c45f27;
+}
+body:not(:has(.admin-shell)) .detail-quantity>span{color:#454a50}
+body:not(:has(.admin-shell)) .detail-quantity>div{
+  border-color:#e1e4e7;
+  border-radius:7px;
+  background:#f5f6f7;
+}
+body:not(:has(.admin-shell)) .detail-quantity button{background:#eceef0;color:#343940}
+body:not(:has(.admin-shell)) .detail-quantity output{color:#17191c}
+body:not(:has(.admin-shell)) .detail-quantity-total{color:#c45f27}
+body:not(:has(.admin-shell)) .product-assurances>div{
+  border-color:#e7e9ec;
+  border-radius:8px;
+  background:#f8f9fa;
+}
+body:not(:has(.admin-shell)) .product-assurances>div>span{
+  background:#fff0e7;
+  color:#c45f27;
+}
+body:not(:has(.admin-shell)) .product-assurances strong{color:#30353b}
+body:not(:has(.admin-shell)) .product-assurances small{color:#73777d}
+body:not(:has(.admin-shell)) .product-assurances a{color:#c45f27}
+body:not(:has(.admin-shell)) .detail-description{border-color:#e7e9ec}
+body:not(:has(.admin-shell)) .detail-description h2,
+body:not(:has(.admin-shell)) .product-help h2{color:#17191c}
+body:not(:has(.admin-shell)) .detail-description p,
+body:not(:has(.admin-shell)) .product-help details p{color:#73777d}
+body:not(:has(.admin-shell)) .product-meta-list{border-color:#e7e9ec;border-radius:8px}
+body:not(:has(.admin-shell)) .product-meta-list>div{background:#fff;color:#454a50}
+body:not(:has(.admin-shell)) .product-meta-list>div+div{border-color:#e7e9ec}
+body:not(:has(.admin-shell)) .product-meta-list span{color:#73777d}
+body:not(:has(.admin-shell)) .product-meta-list strong{color:#30353b}
+body:not(:has(.admin-shell)) .product-help{
+  border-color:#e7e9ec;
+  border-radius:9px;
+  background:#f8f9fa;
+}
+body:not(:has(.admin-shell)) .product-help details{border-color:#e7e9ec}
+body:not(:has(.admin-shell)) .product-help summary{color:#30353b}
+body:not(:has(.admin-shell)) .product-help a{color:#c45f27}
+body:not(:has(.admin-shell)) .cart-page{color:#17191c}
+body:not(:has(.admin-shell)) .cart-page-heading h1{color:#17191c}
+body:not(:has(.admin-shell)) .cart-page-heading>div>p:last-child{color:#73777d}
+body:not(:has(.admin-shell)) .cart-continue-link{
+  border-color:#e1e4e7;
+  border-radius:7px;
+  background:#fff;
+  color:#454a50;
+}
+body:not(:has(.admin-shell)) .cart-continue-link:hover{border-color:#e87532;color:#c45f27}
+body:not(:has(.admin-shell)) .cart-list-heading{color:#858b92}
+body:not(:has(.admin-shell)) .cart-item{
+  border-color:#e7e9ec;
+  border-radius:9px;
+  background:#fff;
+  box-shadow:none;
+}
+body:not(:has(.admin-shell)) .cart-item-thumb{background:#f5f6f7;color:#c45f27}
+body:not(:has(.admin-shell)) .cart-item-copy b{color:#202328}
+body:not(:has(.admin-shell)) .cart-item-copy span{color:#858b92}
+body:not(:has(.admin-shell)) .remove-item{color:#c45f27}
+body:not(:has(.admin-shell)) .quantity-control{
+  border:1px solid #e7e9ec;
+  border-radius:7px;
+  background:#f5f6f7;
+}
+body:not(:has(.admin-shell)) .quantity-control button{color:#343940}
+body:not(:has(.admin-shell)) .quantity-control button:hover:not(:disabled){background:#e8eaed}
+body:not(:has(.admin-shell)) .quantity-control output,
+body:not(:has(.admin-shell)) .cart-line-total{color:#17191c}
+body:not(:has(.admin-shell)) .cart-list-footer{color:#73777d}
+body:not(:has(.admin-shell)) .cart-list-footer a{color:#c45f27}
+body:not(:has(.admin-shell)) .cart-summary{
+  border:1px solid #e7e9ec;
+  border-radius:9px;
+  background:#f8f9fa;
+  box-shadow:none;
+}
+body:not(:has(.admin-shell)) .cart-summary h2{color:#17191c}
+body:not(:has(.admin-shell)) .cart-delivery-progress{background:#fff;border:1px solid #e7e9ec}
+body:not(:has(.admin-shell)) .cart-delivery-progress-label{color:#555b62}
+body:not(:has(.admin-shell)) .cart-delivery-progress>div:nth-child(2){background:#e7e9ec}
+body:not(:has(.admin-shell)) .cart-delivery-progress>div:nth-child(2)>span{background:#e87532}
+body:not(:has(.admin-shell)) .cart-delivery-progress p{color:#73777d}
+body:not(:has(.admin-shell)) .cart-delivery-note b{color:#55745c}
+body:not(:has(.admin-shell)) .cart-summary .summary-total b{color:#17191c}
+body:not(:has(.admin-shell)) .cart-summary .checkout-link{
+  background:#17191c;
+  color:#fff;
+  border-radius:7px;
+}
+body:not(:has(.admin-shell)) .cart-summary .checkout-link:hover{background:#e87532}
+body:not(:has(.admin-shell)) .cart-trust-note{border-color:#e7e9ec}
+body:not(:has(.admin-shell)) .cart-trust-note>span{background:#edf2ee;color:#55745c}
+body:not(:has(.admin-shell)) .cart-trust-note b{color:#454a50}
+body:not(:has(.admin-shell)) .cart-trust-note small{color:#73777d}
+body:not(:has(.admin-shell)) .cart-empty{border-color:#e7e9ec;background:#fff}
+body:not(:has(.admin-shell)) .checkout-page:not(.checkout-result-page) .checkout-intro{
+  border-color:#e7e9ec;
+  border-radius:9px;
+  background:#f5f6f7;
+}
+body:not(:has(.admin-shell)) .checkout-intro .eyebrow{color:#c45f27}
+body:not(:has(.admin-shell)) .checkout-intro h1{color:#17191c}
+body:not(:has(.admin-shell)) .checkout-intro>p:not(.eyebrow){color:#73777d}
+body:not(:has(.admin-shell)) .checkout-steps,
+body:not(:has(.admin-shell)) .checkout-steps span{color:#858b92}
+body:not(:has(.admin-shell)) .checkout-steps span b{border-color:#dfe2e6;background:#fff;color:#555b62}
+body:not(:has(.admin-shell)) .checkout-steps .checkout-step-active{color:#c45f27}
+body:not(:has(.admin-shell)) .checkout-steps .checkout-step-active b{border-color:#e87532;background:#e87532;color:#fff}
+body:not(:has(.admin-shell)) .checkout-steps i{background:#e1e4e7}
+body:not(:has(.admin-shell)) .checkout-form{
+  border-color:#e7e9ec;
+  border-radius:9px;
+  background:#fff;
+  box-shadow:none;
+}
+body:not(:has(.admin-shell)) .checkout-section-heading{border-color:#e7e9ec}
+body:not(:has(.admin-shell)) .checkout-section-heading>span{background:#fff0e7;color:#c45f27}
+body:not(:has(.admin-shell)) .checkout-section-heading h2{color:#202328}
+body:not(:has(.admin-shell)) .checkout-section-heading p{color:#73777d}
+body:not(:has(.admin-shell)) .checkout-form>label,
+body:not(:has(.admin-shell)) .checkout-form .cod-note label{color:#454a50}
+body:not(:has(.admin-shell)) .checkout-form input,
+body:not(:has(.admin-shell)) .checkout-form select,
+body:not(:has(.admin-shell)) .checkout-form textarea{
+  border-color:#dfe2e6;
+  border-radius:6px;
+  background:#fff;
+  color:#17191c;
+}
+body:not(:has(.admin-shell)) .checkout-form input::placeholder,
+body:not(:has(.admin-shell)) .checkout-form textarea::placeholder{color:#92979d}
+body:not(:has(.admin-shell)) .checkout-form input:focus,
+body:not(:has(.admin-shell)) .checkout-form select:focus,
+body:not(:has(.admin-shell)) .checkout-form textarea:focus{
+  border-color:#e87532;
+  box-shadow:0 0 0 3px #e8753217;
+}
+body:not(:has(.admin-shell)) .checkout-form input:disabled,
+body:not(:has(.admin-shell)) .checkout-form select:disabled{background:#f5f6f7;color:#92979d}
+body:not(:has(.admin-shell)) .checkout-form .muted{color:#73777d}
+body:not(:has(.admin-shell)) .checkout-form .cod-note{
+  border-color:#f0dfd3;
+  background:#fff7f2;
+  color:#805139;
+}
+body:not(:has(.admin-shell)) .checkout-form .cod-note>strong{color:#a95425}
+body:not(:has(.admin-shell)) .checkout-form .cod-note>p{color:#795e4e}
+body:not(:has(.admin-shell)) .checkout-payment-hint{
+  border-color:#e7e9ec;
+  background:#f8f9fa;
+  color:#555b62;
+}
+body:not(:has(.admin-shell)) .checkout-form>button.button{
+  border-radius:7px;
+  background:#17191c;
+  color:#fff;
+  box-shadow:none;
+}
+body:not(:has(.admin-shell)) .checkout-form>button.button:hover:not(:disabled){background:#e87532}
+body:not(:has(.admin-shell)) .checkout-form>[role="status"]{background:#f5f6f7;color:#555b62}
+body:not(:has(.admin-shell)) .checkout-page:not(.checkout-result-page) .order-summary{
+  border-color:#e7e9ec;
+  border-radius:9px;
+  background:#f8f9fa;
+  box-shadow:none;
+}
+body:not(:has(.admin-shell)) .checkout-page .order-summary>.eyebrow{color:#c45f27}
+body:not(:has(.admin-shell)) .checkout-page .order-summary h2{color:#17191c}
+body:not(:has(.admin-shell)) .checkout-summary-item{border-color:#e7e9ec}
+body:not(:has(.admin-shell)) .checkout-summary-item img,
+body:not(:has(.admin-shell)) .checkout-summary-placeholder{border-color:#e7e9ec;background:#fff}
+body:not(:has(.admin-shell)) .checkout-summary-item>div b,
+body:not(:has(.admin-shell)) .checkout-summary-item>strong{color:#30353b}
+body:not(:has(.admin-shell)) .checkout-summary-item small{color:#73777d}
+body:not(:has(.admin-shell)) .checkout-page .order-summary .summary-row,
+body:not(:has(.admin-shell)) .checkout-page .order-summary .summary-total{border-color:#e7e9ec;color:#555b62}
+body:not(:has(.admin-shell)) .checkout-free-delivery{border-color:#e7e9ec;background:#fff}
+body:not(:has(.admin-shell)) .checkout-free-delivery>div:first-child{color:#555b62}
+body:not(:has(.admin-shell)) .checkout-free-delivery>div:first-child b{color:#c45f27}
+body:not(:has(.admin-shell)) .checkout-progress-track{background:#e7e9ec}
+body:not(:has(.admin-shell)) .checkout-progress-track>span{background:#e87532}
+body:not(:has(.admin-shell)) .checkout-free-delivery p{color:#73777d}
+body:not(:has(.admin-shell)) .checkout-page .order-summary .summary-total:last-of-type{border-color:#e7e9ec}
+body:not(:has(.admin-shell)) .checkout-page .order-summary .summary-total:last-of-type b{color:#17191c}
+body:not(:has(.admin-shell)) .checkout-success{
+  border-color:#e7e9ec;
+  border-radius:12px;
+  background:#f8f9fa;
+  box-shadow:none;
+}
+body:not(:has(.admin-shell)) .checkout-success-mark{background:#edf2ee;color:#55745c}
+body:not(:has(.admin-shell)) .checkout-success .eyebrow{color:#c45f27}
+body:not(:has(.admin-shell)) .checkout-success h1,
+body:not(:has(.admin-shell)) .checkout-order-number strong{color:#17191c}
+body:not(:has(.admin-shell)) .checkout-success-copy,
+body:not(:has(.admin-shell)) .checkout-payment-confirmation>p{color:#73777d}
+body:not(:has(.admin-shell)) .checkout-order-number{border-color:#dfe2e6;background:#fff}
+body:not(:has(.admin-shell)) .checkout-order-number span{color:#858b92}
+body:not(:has(.admin-shell)) .checkout-payment-confirmation{border-color:#e7e9ec;background:#fff}
+body:not(:has(.admin-shell)) .checkout-payment-confirmation>div{border-color:#e7e9ec;color:#555b62}
+body:not(:has(.admin-shell)) .checkout-payment-confirmation>div strong,
+body:not(:has(.admin-shell)) .checkout-success-breakdown b{color:#30353b}
+body:not(:has(.admin-shell)) .checkout-success-breakdown>div{border-color:#e7e9ec;color:#73777d}
+body:not(:has(.admin-shell)) .checkout-success-breakdown .checkout-success-total{border-color:#e7e9ec;color:#17191c}
+body:not(:has(.admin-shell)) .checkout-success-total b{color:#17191c}
+body:not(:has(.admin-shell)) .checkout-email-status{border-color:#dce7df;background:#f1f6f2;color:#55745c}
+body:not(:has(.admin-shell)) .checkout-success-actions .button{background:#17191c;color:#fff}
+body:not(:has(.admin-shell)) .checkout-success-actions .button:hover{background:#e87532}
+body:not(:has(.admin-shell)) .checkout-secondary-link,
+body:not(:has(.admin-shell)) .checkout-support-note a{color:#c45f27}
+body:not(:has(.admin-shell)) .checkout-support-note{color:#73777d}
+body:not(:has(.admin-shell)) .orders-heading{
+  border-color:#e7e9ec;
+  border-radius:9px;
+  background:#f5f6f7;
+}
+body:not(:has(.admin-shell)) .orders-heading .eyebrow,
+body:not(:has(.admin-shell)) .track-order-card>.eyebrow{color:#c45f27}
+body:not(:has(.admin-shell)) .orders-heading h1,
+body:not(:has(.admin-shell)) .track-order-card h1{color:#17191c}
+body:not(:has(.admin-shell)) .orders-heading p:not(.eyebrow),
+body:not(:has(.admin-shell)) .track-order-card>.muted{color:#73777d}
+body:not(:has(.admin-shell)) .orders-heading .button{background:#17191c;color:#fff}
+body:not(:has(.admin-shell)) .orders-heading .button:hover{background:#e87532}
+body:not(:has(.admin-shell)) .customer-order-card{
+  border-color:#e7e9ec;
+  border-radius:9px;
+  background:#fff;
+  box-shadow:none;
+}
+body:not(:has(.admin-shell)) .customer-order-top{border-color:#e7e9ec}
+body:not(:has(.admin-shell)) .customer-order-top .eyebrow{color:#c45f27}
+body:not(:has(.admin-shell)) .customer-order-top h2{color:#202328}
+body:not(:has(.admin-shell)) .customer-order-top p,
+body:not(:has(.admin-shell)) .customer-order-item small,
+body:not(:has(.admin-shell)) .customer-order-bottom small{color:#858b92}
+body:not(:has(.admin-shell)) .order-status{border-color:#e1e4e7;background:#f5f6f7;color:#555b62}
+body:not(:has(.admin-shell)) .customer-order-items{color:#454a50}
+body:not(:has(.admin-shell)) .customer-order-item{color:#555b62}
+body:not(:has(.admin-shell)) .customer-order-item b{color:#30353b}
+body:not(:has(.admin-shell)) .customer-order-bottom{border-color:#e7e9ec}
+body:not(:has(.admin-shell)) .customer-order-bottom span{color:#858b92}
+body:not(:has(.admin-shell)) .customer-order-bottom b{color:#454a50}
+body:not(:has(.admin-shell)) .customer-order-total b{color:#c45f27}
+body:not(:has(.admin-shell)) .orders-empty{border-color:#dfe2e6;background:#f8f9fa}
+body:not(:has(.admin-shell)) .orders-empty h2{color:#17191c}
+body:not(:has(.admin-shell)) .orders-empty p{color:#73777d}
+body:not(:has(.admin-shell)) .orders-empty a{color:#c45f27}
+body:not(:has(.admin-shell)) .track-order-card{
+  border-color:#e7e9ec;
+  border-radius:9px;
+  background:#f8f9fa;
+  box-shadow:none;
+}
+body:not(:has(.admin-shell)) .track-order-form label{color:#454a50}
+body:not(:has(.admin-shell)) .track-order-form input{
+  border-color:#dfe2e6;
+  border-radius:6px;
+  background:#fff;
+  color:#17191c;
+}
+body:not(:has(.admin-shell)) .track-order-form input:focus{
+  border-color:#e87532;
+  box-shadow:0 0 0 3px #e8753217;
+}
+body:not(:has(.admin-shell)) .track-order-form .button{background:#17191c;color:#fff}
+body:not(:has(.admin-shell)) .track-order-form .button:hover:not(:disabled){background:#e87532}
+body:not(:has(.admin-shell)) .track-order-message{border-color:#e7e9ec;background:#fff;color:#555b62}
+body:not(:has(.admin-shell)) .track-result{border-color:#e7e9ec;border-radius:9px;background:#fff}
+body:not(:has(.admin-shell)) .track-result-head{border-color:#e7e9ec}
+body:not(:has(.admin-shell)) .track-result-head .eyebrow{color:#c45f27}
+body:not(:has(.admin-shell)) .track-result-head h2{color:#17191c}
+body:not(:has(.admin-shell)) .track-step{color:#92979d}
+body:not(:has(.admin-shell)) .track-step:not(:last-child):before{background:#e1e4e7}
+body:not(:has(.admin-shell)) .track-step.is-complete{color:#55745c}
+body:not(:has(.admin-shell)) .track-step.is-complete:before{background:#c9d8cc}
+body:not(:has(.admin-shell)) .track-step-dot{border-color:#e1e4e7;background:#fff;color:#858b92}
+body:not(:has(.admin-shell)) .track-step.is-complete .track-step-dot{border-color:#c9d8cc;background:#edf2ee;color:#55745c}
+body:not(:has(.admin-shell)) .track-step b{color:#30353b}
+body:not(:has(.admin-shell)) .track-step small{color:#73777d}
+body:not(:has(.admin-shell)) .track-result-meta{border-color:#e7e9ec}
+body:not(:has(.admin-shell)) .track-result-meta span{color:#858b92}
+body:not(:has(.admin-shell)) .track-result-meta b{color:#454a50}
+body:not(:has(.admin-shell)) .track-cancelled{border-color:#f0d9d7;background:#fff7f6;color:#a14c4c}
+body:not(:has(.admin-shell)) :is(.button,.checkout-link,.quick-add-button):focus-visible{
+  outline:2px solid #e87532;
+  outline-offset:3px;
+}
+@media(max-width:600px){
+  body:not(:has(.admin-shell)) .detail-image{border-radius:8px}
+  body:not(:has(.admin-shell)) .cart-item{border-radius:8px}
+  body:not(:has(.admin-shell)) .checkout-form,
+  body:not(:has(.admin-shell)) .checkout-page:not(.checkout-result-page) .order-summary{border-radius:8px}
+}
