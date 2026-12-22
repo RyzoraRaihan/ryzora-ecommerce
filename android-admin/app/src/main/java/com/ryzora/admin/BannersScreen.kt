@@ -32,7 +32,7 @@ fun BannersScreen(
             Column { Text("Homepage hero banners", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold); Text("${banners.size} / 5 banners", color = Color.Gray) }
             TextButton(onClick = onRefresh, enabled = !loading) { Text("Refresh") }
         }
-        Text("Add and arrange homepage banners. Image must already be uploaded to a public HTTPS URL.", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
+        Text("Add and arrange homepage banners. Choose an image from your phone or paste a public HTTPS image URL.", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(vertical = 8.dp)) }
         Button(onClick = { editing = null; showEditor = true }, enabled = banners.size < 5 && !loading, modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) { Text("Add banner") }
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -69,7 +69,7 @@ fun BannersScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.heightIn(max = 460.dp)) {
                     OutlinedTextField(title, { title = it }, label = { Text("Title") }, singleLine = true)
                     OutlinedTextField(subtitle, { subtitle = it }, label = { Text("Subtitle") }, singleLine = true)
-                    OutlinedTextField(imageUrl, { imageUrl = it }, label = { Text("Image URL (optional if uploading)") })
+                    OutlinedTextField(imageUrl, { imageUrl = it }, label = { Text("Public image URL (optional if uploading)") })
                     OutlinedButton(onClick = { imagePicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) { Text(if (selectedImage == null) "Choose banner image" else "Image selected") }
                     if (selectedImage != null) Text("New image will be uploaded when saved.", color = Color(0xFF39734A), style = MaterialTheme.typography.bodySmall)
                     OutlinedTextField(linkUrl, { linkUrl = it }, label = { Text("Click destination") }, singleLine = true)
