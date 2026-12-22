@@ -4293,3 +4293,10 @@ body:not(:has(.admin-shell)) .product-card .product-image-fallback small{
 @media(max-width:760px){
   body:not(:has(.admin-shell)){padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 }
+
+
+/* Arctic Minimal: keep the active product price readable on white cards. */
+body:not(:has(.admin-shell)) .product-card .price-row b{
+  color:#17191c !important;
+  font-weight:800;
+}
