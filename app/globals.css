@@ -4075,3 +4075,135 @@ body:not(:has(.admin-shell)) :is(.button,.checkout-link,.quick-add-button):focus
   body:not(:has(.admin-shell)) .checkout-form,
   body:not(:has(.admin-shell)) .checkout-page:not(.checkout-result-page) .order-summary{border-radius:8px}
 }
+
+
+/* Arctic Minimal - final storefront typography and navigation alignment */
+body:not(:has(.admin-shell)){
+  font-family:"DM Sans",Arial,sans-serif;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+body:not(:has(.admin-shell)) :is(h1,h2,h3,.brand,.section-head h2){
+  font-family:"Manrope","DM Sans",Arial,sans-serif;
+  text-wrap:balance;
+}
+body:not(:has(.admin-shell)) .header>.nav{
+  min-height:74px;
+  height:auto;
+  gap:clamp(12px,1.65vw,24px);
+  padding-top:9px;
+  padding-bottom:9px;
+}
+body:not(:has(.admin-shell)) .brand-logo-link{padding:5px 8px}
+body:not(:has(.admin-shell)) .brand-logo{width:142px;max-height:36px}
+body:not(:has(.admin-shell)) .store-main-nav{gap:clamp(13px,1.8vw,23px)}
+body:not(:has(.admin-shell)) .store-main-nav a{
+  font-size:12px;
+  font-weight:650;
+  letter-spacing:-.1px;
+  color:#454a50;
+}
+body:not(:has(.admin-shell)) .store-search{
+  min-width:145px;
+  max-width:265px;
+  height:39px;
+  flex:1 1 190px;
+  border-radius:7px;
+}
+body:not(:has(.admin-shell)) .store-search input{font-size:12px}
+body:not(:has(.admin-shell)) .nav-actions{gap:7px;font-size:12px}
+body:not(:has(.admin-shell)) .nav-pill{
+  padding:9px 12px;
+  font-size:11px;
+  font-weight:650;
+}
+body:not(:has(.admin-shell)) .store-category-inner{
+  min-height:40px;
+  gap:clamp(17px,2.2vw,27px);
+}
+body:not(:has(.admin-shell)) .store-category-label{
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:1.35px;
+}
+body:not(:has(.admin-shell)) .store-category-inner>a{
+  padding:11px 0;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.05px;
+}
+body:not(:has(.admin-shell)) .store-category-note{
+  margin-left:auto;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.15px;
+}
+body:not(:has(.admin-shell)) .section-head h2{
+  font-size:clamp(27px,3vw,35px);
+  line-height:1.16;
+  letter-spacing:-1.15px;
+}
+body:not(:has(.admin-shell)) .section-head .eyebrow{
+  margin-bottom:9px;
+  font-size:9px;
+  letter-spacing:1.65px;
+}
+body:not(:has(.admin-shell)) .section-subtitle{
+  margin:8px 0 0;
+  color:#73777d;
+  font-size:13px;
+  line-height:1.55;
+}
+body:not(:has(.admin-shell)) .product-info h3{
+  font-size:14px;
+  line-height:1.45;
+  letter-spacing:-.2px;
+}
+body:not(:has(.admin-shell)) .category-card b{
+  font-size:15px;
+  line-height:1.35;
+}
+@media(max-width:1100px) and (min-width:851px){
+  body:not(:has(.admin-shell)) .header>.nav{gap:12px}
+  body:not(:has(.admin-shell)) .brand-logo{width:126px}
+  body:not(:has(.admin-shell)) .store-main-nav{gap:12px}
+  body:not(:has(.admin-shell)) .store-main-nav a{font-size:11px}
+  body:not(:has(.admin-shell)) .store-search{min-width:115px;max-width:190px}
+  body:not(:has(.admin-shell)) .nav-actions .saved-nav-link{display:none}
+}
+@media(max-width:850px){
+  body:not(:has(.admin-shell)) .header>.nav{
+    min-height:62px;
+    height:auto;
+    gap:10px;
+    padding-top:9px;
+    padding-bottom:9px;
+  }
+  body:not(:has(.admin-shell)) .brand-logo{width:126px;max-height:32px}
+  body:not(:has(.admin-shell)) .store-search{min-width:0;max-width:none;height:37px}
+  body:not(:has(.admin-shell)) .nav-actions{margin-left:auto}
+  body:not(:has(.admin-shell)) .store-category-inner{
+    min-height:43px;
+    gap:20px;
+    padding-left:15px;
+    padding-right:15px;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  body:not(:has(.admin-shell)) .store-category-inner>a{
+    padding:13px 0;
+    font-size:11px;
+  }
+  body:not(:has(.admin-shell)) .section-head h2{font-size:clamp(25px,5vw,31px)}
+}
+@media(max-width:520px){
+  body:not(:has(.admin-shell)) .header>.nav{min-height:58px;gap:8px}
+  body:not(:has(.admin-shell)) .brand-logo{width:112px;max-height:29px}
+  body:not(:has(.admin-shell)) .store-search{height:35px;flex-basis:100%;order:3}
+  body:not(:has(.admin-shell)) .store-search input{font-size:11px}
+  body:not(:has(.admin-shell)) .store-category-inner{min-height:41px;gap:18px}
+  body:not(:has(.admin-shell)) .store-category-inner>a{font-size:10px}
+  body:not(:has(.admin-shell)) .section-head h2{font-size:27px;letter-spacing:-.8px}
+  body:not(:has(.admin-shell)) .section-subtitle{font-size:12px}
+  body:not(:has(.admin-shell)) .product-info h3{font-size:13px}
+}
