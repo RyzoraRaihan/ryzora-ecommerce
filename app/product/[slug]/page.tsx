@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { money, type Product } from "@/lib/types";
@@ -49,7 +48,6 @@ export default async function ProductPage({ params }: { params: Promise<{slug:st
   if (!product) notFound();
   const primaryImage = product.product_images?.find((item) => item.is_primary) ?? product.product_images?.[0];
   const image = primaryImage?.image_url;
-  const imageAlt = primaryImage?.alt_text?.trim() || `${product.name} product image - RYZORA Bangladesh`;
   const productSchema = {
     "@context": "https://schema.org",
     "@type": "Product",
