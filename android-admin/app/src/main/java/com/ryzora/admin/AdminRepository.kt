@@ -40,7 +40,7 @@ data class FinancialSecurityEvent(val id: String, val eventType: String, val ord
 data class FinancialSecurityData(val events: List<FinancialSecurityEvent> = emptyList(), val notificationCount: Int = 0, val pendingRefundsOver24h: Int = 0, val failedRefunds7d: Int = 0, val auditEvents7d: Int = 0)
 data class AdminStoreSettings(val insideDhakaFee: Double = 100.0, val outsideDhakaFee: Double = 130.0, val storePhone: String = "", val storeAddress: String = "")
 
-data class AdminCategory(val id: String, val name: String, val slug: String = "", val description: String = "", val sortOrder: Int = 0, val active: Boolean = true)
+data class AdminCategory(val id: String, val name: String, val slug: String = "", val description: String = "", val sortOrder: Int = 0, val active: Boolean = true, val imageUrl: String = "")
 data class AdminProduct(val id: String, val name: String, val slug: String, val sku: String, val price: Double, val compareAtPrice: Double?, val stock: Int, val categoryId: String?, val shortDescription: String, val description: String, val active: Boolean, val featured: Boolean, val costPrice: Double? = null)
 
 data class AdminOrder(
@@ -234,18 +234,46 @@ class AdminRepository {
         val total = valid.sumOf { it.amount }
         SalesReport(todayRows.sumOf { it.amount }, todayRows.size, total, valid.size, if (valid.isEmpty()) 0.0 else total / valid.size, daily, statuses)
     }
-    suspend fun loadCategories(session: AdminSession): List<AdminCategory> = withContext(Dispatchers.IO) {
-        val rows = JSONArray(execute(request("/rest/v1/categories?select=id,name,slug,description,sort_order,is_active&order=sort_order.asc", session.accessToken)))
-        (0 until rows.length()).map { i -> rows.getJSONObject(i).let { AdminCategory(it.optString("id"), it.optString("name"), it.optString("slug"), it.optString("description"), it.optInt("sort_order"), it.optBoolean("is_active", true)) } }
+
+    private fun uploadAdminImage(session: AdminSession, imageUri: Uri, resolver: ContentResolver, folder: String): String {
+        val mimeType = resolver.getType(imageUri)?.lowercase(Locale.ROOT)
+            ?: throw IOException("Could not identify the selected image format.")
+        val extension = when (mimeType) {
+            "image/jpeg" -> "jpg"
+            "image/png" -> "png"
+            "image/webp" -> "webp"
+            "image/avif" -> "avif"
+            else -> throw IOException("Choose a JPEG, PNG, WebP or AVIF image.")
+        }
+        val bytes = resolver.openInputStream(imageUri)?.use { it.readBytes() }
+            ?: throw IOException("Could not read the selected image.")
+        require(bytes.isNotEmpty() && bytes.size <= 5 * 1024 * 1024) { "Image must be between 1 byte and 5 MB." }
+        val objectPath = "$folder/${java.util.UUID.randomUUID()}.$extension"
+        val upload = Request.Builder().url("$baseUrl/storage/v1/object/product-images/$objectPath")
+            .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
+            .header("Content-Type", mimeType).header("x-upsert", "false")
+            .post(bytes.toRequestBody(mimeType.toMediaType())).build()
+        execute(upload)
+        return "$baseUrl/storage/v1/object/public/product-images/$objectPath"
     }
 
-    suspend fun saveCategory(session: AdminSession, category: AdminCategory) = withContext(Dispatchers.IO) {
+    suspend fun loadCategories(session: AdminSession): List<AdminCategory> = withContext(Dispatchers.IO) {
+        val rows = JSONArray(execute(request("/rest/v1/categories?select=id,name,slug,description,image_url,sort_order,is_active&order=sort_order.asc", session.accessToken)))
+        (0 until rows.length()).map { i -> rows.getJSONObject(i).let { AdminCategory(it.optString("id"), it.optString("name"), it.optString("slug"), it.optString("description"), it.optInt("sort_order"), it.optBoolean("is_active", true), it.optString("image_url")) } }
+    }
+
+    suspend fun saveCategory(session: AdminSession, category: AdminCategory, imageUri: Uri? = null, contentResolver: ContentResolver? = null) = withContext(Dispatchers.IO) {
         require(category.name.isNotBlank() && category.name.length <= 80) { "Enter a category name (up to 80 characters)." }
         require(category.slug.matches(Regex("[a-z0-9]+(?:-[a-z0-9]+)*"))) { "Enter a valid URL slug." }
         require(category.sortOrder >= 0) { "Display order cannot be negative." }
         val payload = JSONObject().put("name", category.name.trim()).put("slug", category.slug)
             .put("description", if (category.description.isBlank()) JSONObject.NULL else category.description)
             .put("sort_order", category.sortOrder).put("is_active", category.active)
+        if (imageUri != null) {
+            val resolver = contentResolver ?: throw IOException("Image access is unavailable.")
+            val uploaded = uploadAdminImage(session, imageUri, resolver, "categories")
+            payload.put("image_url", uploaded)
+        }
         val url = if (category.id.isBlank()) "$baseUrl/rest/v1/categories" else "$baseUrl/rest/v1/categories?id=eq.${category.id}"
         val builder = Request.Builder().url(url).header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
             .header("Content-Type", "application/json").header("Prefer", "return=representation")
