@@ -4306,3 +4306,17 @@ body:not(:has(.admin-shell)) .product-card .price-row b{
 body:not(:has(.admin-shell)) .flash-sale-section .section-head h2{
   color:#FFD43B !important;
 }
+
+
+/* Product details panel - light background with readable dark text */
+body:not(:has(.admin-shell)) .detail-description{
+  background:#ffffff;
+  border:1px solid #e7e9ec;
+  color:#17191c;
+}
+body:not(:has(.admin-shell)) .detail-description h2{
+  color:#17191c;
+}
+body:not(:has(.admin-shell)) .detail-description>p{
+  color:#30353b;
+}
