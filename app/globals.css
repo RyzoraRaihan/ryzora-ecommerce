@@ -4207,3 +4207,12 @@ body:not(:has(.admin-shell)) .category-card b{
   body:not(:has(.admin-shell)) .section-subtitle{font-size:12px}
   body:not(:has(.admin-shell)) .product-info h3{font-size:13px}
 }
+
+
+/* Mobile: keep promo cards fully above the shopping benefits strip */
+@media(max-width:600px){
+  .home-showcase{display:grid;grid-template-columns:minmax(0,1fr);height:auto;overflow:visible;align-items:stretch}
+  .showcase-promos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:auto;height:auto;min-height:0;align-items:stretch}
+  .showcase-promo{display:block;position:relative;height:auto;min-height:0;aspect-ratio:1.18/1;overflow:hidden}
+  .benefits{position:relative;z-index:1;clear:both}
+}
