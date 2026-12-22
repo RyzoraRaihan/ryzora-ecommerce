@@ -1275,11 +1275,17 @@ body{background:#fff;color:#171717}
     border-top:1px solid #c9c9c9;
   }
   .footer-links a{min-width:0;line-height:1.45}
+  .footer-bottom{
+    width:100%;
+    padding-top:12px;
+    border-top:1px solid #594438;
+    gap:0;
+  }
   .footer-copyright{
     display:block;
     width:100%;
-    padding-top:13px;
-    border-top:1px solid #c9c9c9;
+    padding:0;
+    border:0;
     font-size:11px;
     line-height:1.5;
   }
