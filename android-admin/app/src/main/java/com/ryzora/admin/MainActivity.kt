@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -612,13 +613,49 @@ private fun BiometricLockScreen(onUnlock: () -> Unit) {
 @Composable
 private fun RyzoraSplashScreen() {
     Box(Modifier.fillMaxSize()) {
-        Image(painter = painterResource(id = R.drawable.splash_office), contentDescription = "RYZORA e-commerce office", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        Box(Modifier.fillMaxSize().background(Color(0x55382B25)))
-        Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("RYZORA", color = Color.White, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black)
-            Text("Smart Choice. Better Life.", color = Color.White, style = MaterialTheme.typography.titleMedium)
+        Image(
+            painter = painterResource(id = R.drawable.splash_office),
+            contentDescription = "RYZORA e-commerce office",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(Modifier.fillMaxSize().background(Color(0x77382B25)))
+        Column(
+            Modifier.align(Alignment.Center).padding(horizontal = 28.dp, vertical = 36.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.ryzora_icon_foreground),
+                contentDescription = "RYZORA brand mark",
+                modifier = Modifier.size(104.dp).background(Color.White, RoundedCornerShape(26.dp)).padding(12.dp)
+            )
+            Text(
+                "RYZORA",
+                color = Color.White,
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 5.sp
+            )
+            Box(Modifier.width(48.dp).height(2.dp).background(Color.White.copy(alpha = 0.85f)))
+            Text(
+                "Smart Choice. Better Life.",
+                color = Color.White,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium
+            )
+            Text(
+                "ADMIN WORKSPACE",
+                color = Color.White.copy(alpha = 0.82f),
+                style = MaterialTheme.typography.labelSmall,
+                letterSpacing = 3.sp
+            )
         }
-        CircularProgressIndicator(Modifier.align(Alignment.BottomCenter).padding(bottom = 54.dp).size(26.dp), color = Color.White, strokeWidth = 2.dp)
+        CircularProgressIndicator(
+            Modifier.align(Alignment.BottomCenter).padding(bottom = 54.dp).size(26.dp),
+            color = Color.White,
+            strokeWidth = 2.dp
+        )
     }
 }
 
