@@ -213,12 +213,14 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun signInWithRefreshToken(refreshToken: String, onInvalidCredential: () -> Unit) {
+    fun signInWithRefreshToken(refreshToken: String, onInvalidCredential: () -> Unit, onSessionReady: (AdminSession) -> Unit) {
         if (busy) return
         viewModelScope.launch {
             busy = true; error = null
             try {
-                session = repository.refreshSession(refreshToken)
+                val refreshed = repository.refreshSession(refreshToken)
+                session = refreshed
+                onSessionReady(refreshed)
                 loadDashboard()
             } catch (e: Exception) {
                 session = null
@@ -638,7 +640,11 @@ private fun LoginScreen(vm: AdminViewModel, activity: MainActivity) {
                 OutlinedButton(
                     onClick = {
                         activity.authenticateFingerprintLogin(
-                            onSuccess = { token -> vm.signInWithRefreshToken(token) { FingerprintCredentialStore.clear(activity) } },
+                            onSuccess = { token -> vm.signInWithRefreshToken(token, { FingerprintCredentialStore.clear(activity) }) { refreshed ->
+                                if (!FingerprintCredentialStore.updateAfterRecentBiometric(activity, refreshed.refreshToken)) {
+                                    activity.enrollFingerprintLogin(refreshed.refreshToken, {}, { reason -> Toast.makeText(activity, reason, Toast.LENGTH_LONG).show() })
+                                }
+                            } },
                             onFailure = { reason -> Toast.makeText(activity, reason, Toast.LENGTH_LONG).show() }
                         )
                     },
