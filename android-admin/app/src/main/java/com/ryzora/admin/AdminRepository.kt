@@ -99,6 +99,22 @@ class AdminRepository {
         return@withContext AdminSession(accessToken, response.optString("refresh_token"), userId, user.optString("email", email))
     }
 
+    suspend fun refreshSession(refreshToken: String): AdminSession = withContext(Dispatchers.IO) {
+        check(apiKey.isNotBlank()) { "Supabase publishable key is not configured in the Android build." }
+        require(refreshToken.isNotBlank()) { "Saved fingerprint login is unavailable. Sign in with email and password." }
+        val payload = JSONObject().put("refresh_token", refreshToken)
+        val response = JSONObject(execute(request("/auth/v1/token?grant_type=refresh_token", body = payload.toString())))
+        val accessToken = response.optString("access_token")
+        val user = response.optJSONObject("user") ?: throw IOException("Session refresh did not include a user.")
+        val userId = user.optString("id")
+        val nextRefreshToken = response.optString("refresh_token")
+        if (accessToken.isBlank() || userId.isBlank() || nextRefreshToken.isBlank()) throw IOException("Session refresh response was incomplete.")
+        val roleRows = JSONArray(execute(request("/rest/v1/user_roles?select=role&user_id=eq.$userId&limit=1", accessToken)))
+        val role = if (roleRows.length() > 0) roleRows.getJSONObject(0).optString("role") else ""
+        if (role != "admin") throw IOException("This account no longer has RYZORA admin access.")
+        AdminSession(accessToken, nextRefreshToken, userId, user.optString("email"))
+    }
+
     suspend fun loadDashboard(session: AdminSession): DashboardData = withContext(Dispatchers.IO) {
         fun count(table: String, filter: String = "", column: String = "id"): Int {
             val req = Request.Builder().url("$baseUrl/rest/v1/$table?select=$column$filter")
