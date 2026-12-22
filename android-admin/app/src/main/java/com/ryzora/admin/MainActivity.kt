@@ -4,6 +4,11 @@ import android.app.Application
 import android.net.Uri
 
 import android.os.Bundle
+import android.content.Context
+import android.widget.Toast
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
@@ -46,12 +51,78 @@ private val Cream = Color(0xFFF2EDE5)
 private val CardWhite = Color(0xFFFFFDFA)
 
 class MainActivity : ComponentActivity() {
+    var biometricLocked by mutableStateOf(false)
+    var hasActiveSession = false
+    private var unlockPromptRunning = false
+    private val securityPrefs by lazy { getSharedPreferences("ryzora_security", Context.MODE_PRIVATE) }
+
+    fun biometricAvailable(): Boolean =
+        BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS
+
+    fun authenticateBiometric(onSuccess: () -> Unit, onFailure: (String) -> Unit = {}) {
+        if (!biometricAvailable()) {
+            onFailure("No enrolled strong fingerprint or biometric is available on this phone.")
+            return
+        }
+        val prompt = BiometricPrompt(this, ContextCompat.getMainExecutor(this), object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                unlockPromptRunning = false
+                onSuccess()
+            }
+            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                unlockPromptRunning = false
+                onFailure(errString.toString())
+            }
+            override fun onAuthenticationFailed() {
+                onFailure("Fingerprint not recognized. Try again.")
+            }
+        })
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle("Unlock RYZORA")
+            .setSubtitle("Verify your fingerprint to continue")
+            .setNegativeButtonText("Cancel")
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+            .build()
+        prompt.authenticate(info)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.rgb(242, 237, 229)
         window.navigationBarColor = android.graphics.Color.rgb(242, 237, 229)
         window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        setContent { RyzoraAdminApp() }
+        setContent { RyzoraAdminApp(this) }
+    }
+
+    override fun onStop() {
+        if (hasActiveSession && securityPrefs.getBoolean("fingerprint_unlock", false)) biometricLocked = true
+        super.onStop()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (biometricLocked && !unlockPromptRunning) {
+            unlockPromptRunning = true
+            authenticateBiometric(
+                onSuccess = { biometricLocked = false },
+                onFailure = { message ->
+                    if (message.contains("not recognized", ignoreCase = true)) {
+                        unlockPromptRunning = false
+                    } else {
+                        unlockPromptRunning = false
+                    }
+                }
+            )
+        }
+    }
+
+    fun retryBiometricUnlock() {
+        if (unlockPromptRunning) return
+        unlockPromptRunning = true
+        authenticateBiometric(
+            onSuccess = { biometricLocked = false },
+            onFailure = { unlockPromptRunning = false }
+        )
     }
 }
 
@@ -413,14 +484,58 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
 }
 
 @Composable
-fun RyzoraAdminApp(vm: AdminViewModel = viewModel()) {
+fun RyzoraAdminApp(activity: MainActivity, vm: AdminViewModel = viewModel()) {
     var showSplash by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) { delay(1800); showSplash = false }
+    val securityPrefs = remember { activity.getSharedPreferences("ryzora_security", Context.MODE_PRIVATE) }
+    var biometricEnabled by remember { mutableStateOf(securityPrefs.getBoolean("fingerprint_unlock", false)) }
     MaterialTheme(colorScheme = lightColorScheme(primary = Brown, secondary = Terracotta, background = Cream, surface = CardWhite, onPrimary = Color.White, onBackground = Brown, onSurface = Brown)) {
         Surface(Modifier.fillMaxSize(), color = Cream) {
             val active = vm.session
+            SideEffect {
+                activity.hasActiveSession = active != null
+                if (active == null) activity.biometricLocked = false
+            }
             if (showSplash) RyzoraSplashScreen()
-            else if (active == null) LoginScreen(vm) else AdminHomeScreen(vm, active)
+            else if (active == null) LoginScreen(vm)
+            else if (activity.biometricLocked) BiometricLockScreen { activity.retryBiometricUnlock() }
+            else AdminHomeScreen(vm, active, biometricEnabled) { enabled ->
+                if (!enabled) {
+                    securityPrefs.edit().putBoolean("fingerprint_unlock", false).apply()
+                    biometricEnabled = false
+                } else if (!activity.biometricAvailable()) {
+                    Toast.makeText(activity, "Set up a fingerprint in your phone settings first.", Toast.LENGTH_LONG).show()
+                } else {
+                    activity.authenticateBiometric(
+                        onSuccess = {
+                            securityPrefs.edit().putBoolean("fingerprint_unlock", true).apply()
+                            biometricEnabled = true
+                            Toast.makeText(activity, "Fingerprint unlock enabled.", Toast.LENGTH_SHORT).show()
+                        },
+                        onFailure = { reason ->
+                            if (reason.isNotBlank()) Toast.makeText(activity, reason, Toast.LENGTH_LONG).show()
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BiometricLockScreen(onUnlock: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(Icons.Default.Security, contentDescription = null, tint = Terracotta, modifier = Modifier.size(64.dp))
+        Spacer(Modifier.height(18.dp))
+        Text("RYZORA is locked", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Brown)
+        Text("Use your fingerprint to securely return to the Admin App.", color = Color.Gray)
+        Spacer(Modifier.height(22.dp))
+        Button(onClick = onUnlock, colors = ButtonDefaults.buttonColors(containerColor = Brown)) {
+            Text("Unlock with fingerprint")
         }
     }
 }
@@ -460,7 +575,7 @@ private fun LoginScreen(vm: AdminViewModel) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
+private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession, biometricEnabled: Boolean, onBiometricToggle: (Boolean) -> Unit) {
     var selected by remember { mutableStateOf("Overview") }
     var showMenu by remember { mutableStateOf(false) }
     LaunchedEffect(selected, session.userId) {
@@ -511,7 +626,7 @@ private fun AdminHomeScreen(vm: AdminViewModel, session: AdminSession) {
         else if (selected == "Customers") CustomersScreen(vm.customers, vm.productsLoading, vm.productsError, { vm.loadCustomers() }, { customer, tag, enabled -> vm.setCustomerTag(customer, tag, enabled) }, vm.notesCustomer, vm.customerNotes, { vm.openCustomerNotes(it) }, { customer, note -> vm.addCustomerNote(customer, note) }, { customer, noteId -> vm.deleteCustomerNote(customer, noteId) }, { vm.closeCustomerNotes() }, vm.profileCustomer, { vm.openCustomerProfile(it) }, { vm.closeCustomerProfile() }, Modifier.padding(padding))
         else if (selected == "Analytics") AnalyticsScreen(vm.salesReport, vm.salesReportLoading, vm.salesReportError, { vm.loadSalesReport() }, Modifier.padding(padding))
         else if (selected == "Financial security") FinancialSecurityScreen(vm.financialSecurity, vm.financialSecurityLoading, vm.financialSecurityError, { vm.loadFinancialSecurity() }, { vm.acknowledgeSecurityEvent(it) }, { id, status, note -> vm.reviewSecurityEvent(id, status, note) }, Modifier.padding(padding))
-        else if (selected == "Settings") StoreSettingsScreen(vm.storeSettings, vm.storeSettingsLoading, vm.storeSettingsSaving, vm.storeSettingsError, vm.storeSettingsMessage, { vm.loadStoreSettings() }, { vm.saveStoreSettings(it) }, Modifier.padding(padding))
+        else if (selected == "Settings") StoreSettingsScreen(vm.storeSettings, vm.storeSettingsLoading, vm.storeSettingsSaving, vm.storeSettingsError, vm.storeSettingsMessage, { vm.loadStoreSettings() }, { vm.saveStoreSettings(it) }, biometricEnabled, onBiometricToggle, Modifier.padding(padding))
         else FeaturePlaceholder(selected, Modifier.padding(padding))
     }
 }
