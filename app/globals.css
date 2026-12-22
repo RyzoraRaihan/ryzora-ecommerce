@@ -3469,3 +3469,22 @@ body{background:#f2ede5;color:#382b25}
 @media(prefers-reduced-motion:reduce){
   body:not(:has(.admin-shell)) .header{transition:none}
 }
+
+
+/* RYZORA product-card action polish */
+.product-card .quick-add-wrap{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:7px;min-height:32px}
+.product-card .quick-add-button{width:100%;min-height:32px;margin:0!important;padding:7px 9px;border:1px solid #d8c5b5;border-radius:6px;background:#f4ede5;color:#684a37;font-size:9px;font-weight:800;letter-spacing:.65px;line-height:1.2;transition:background .18s ease,border-color .18s ease,color .18s ease}
+.product-card .quick-add-button:hover:not(:disabled){background:#e9d9ca;border-color:#b8794a;color:#382b25}
+.product-card .quick-add-button:focus-visible{outline:2px solid #b8794a;outline-offset:2px}
+.product-card .quick-add-button:disabled{opacity:.55;cursor:not-allowed}
+.product-card .quick-add-feedback{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:640px){
+  .product-card .product-info{gap:0}
+  .product-card .product-info .order-now-button{min-height:34px;padding:8px 5px;font-size:8px!important;letter-spacing:.15px}
+  .product-card .quick-add-wrap{margin-top:6px;min-height:30px}
+  .product-card .quick-add-button{min-height:30px;padding:6px 5px;font-size:8px;letter-spacing:.45px}
+}
+@media(max-width:360px){
+  .product-card .product-info{padding:9px 8px 10px}
+  .product-card .product-info h3{font-size:11px}
+}
