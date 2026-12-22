@@ -27,6 +27,6 @@ export function HeroShowcase({ banners }: { banners: Banner[] }) {
       {banners.length > 1 && <div className="showcase-dots">{banners.map((banner, index) => <button key={banner.id} aria-label={`Show banner ${index + 1}`} aria-current={active === index} onClick={() => setActive(index)} />)}</div>}
       {banners.length > 1 && <div className="showcase-arrows"><button aria-label={isPaused ? "Play automatic banner rotation" : "Pause automatic banner rotation"} onClick={() => setIsPaused((paused) => !paused)}>{isPaused ? "▶" : "Ⅱ"}</button><button aria-label="Previous banner" onClick={() => setActive((active - 1 + banners.length) % banners.length)}>‹</button><button aria-label="Next banner" onClick={() => setActive((active + 1) % banners.length)}>›</button></div>}
     </div>
-    <div className="showcase-promos">{promos.map((banner) => <Link href={banner.link_url || "#featured"} key={banner.id} className="showcase-promo"><Image src={banner.image_url} alt={banner.title} fill sizes="(max-width: 768px) 50vw, 28vw" quality={72} loading="lazy" /><span>{banner.title} ↗</span></Link>)}</div>
+    <div className="showcase-promos">{promos.map((banner) => <Link href={banner.link_url || "#featured"} key={banner.id} className="showcase-promo"><Image src={banner.image_url} alt={banner.title} fill sizes="(max-width: 768px) 50vw, 28vw" quality={72} loading="lazy" /><span>EXPLORE OFFER ↗</span></Link>)}</div>
   </section>;
 }
