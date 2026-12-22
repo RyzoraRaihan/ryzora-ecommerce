@@ -34,7 +34,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div><span aria-hidden="true">✓</span><p><strong>Cash on Delivery</strong><small>Pay when your order arrives</small></p></div>
           <div><span aria-hidden="true">↗</span><p><strong>Free Delivery ৳1,000+</strong><small>On qualifying orders</small></p></div>
           <div><span aria-hidden="true">◎</span><p><strong>Order Tracking</strong><small>Follow your delivery progress</small></p></div>
-          <div><span aria-hidden="true">☏</span><p><strong>Customer Support</strong><small>We’re here to help</small></p></div>
+          <a className="footer-support-link" href="https://wa.me/8801886996632" target="_blank" rel="noopener noreferrer" aria-label="Contact RYZORA customer support on WhatsApp"><span aria-hidden="true">☏</span><p><strong>Customer Support</strong><small>We’re here to help</small></p></a>
         </div>
       </div>
       <div className="container footer-inner">
