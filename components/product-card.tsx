@@ -1,8 +1,8 @@
-import Image from "next/image";
 import type { Product } from "@/lib/types";
 import { money } from "@/lib/types";
 import Link from "next/link";
 import { ProductSaveActions } from "@/components/product-save-actions";
+import { ProductCardImage } from "@/components/product-card-image";
 import { QuickAddToCart } from "@/components/quick-add-to-cart";
 
 export function ProductCard({ product }: { product: Product }) {
@@ -19,16 +19,8 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="product-card-media">
         <Link href={`/product/${product.slug}`} className="product-image" aria-label={`View ${product.name}`}>
           {image ? (
-            <Image
-              src={image}
-              alt={imageAlt}
-              width={600}
-              height={600}
-              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              quality={75}
-              loading="lazy"
-            />
-          ) : <div className="image-placeholder" aria-label="Image unavailable">R</div>}
+            <ProductCardImage src={image} alt={imageAlt} />
+          ) : <ProductCardImage alt={imageAlt} />}
           {hasDiscount ? (
             <span className="tag sale-tag">{discountPercent}% OFF</span>
           ) : product.is_featured ? <span className="tag">Featured</span> : null}
