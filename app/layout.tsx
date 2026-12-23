@@ -3,6 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 import { Header } from "@/components/header";
 import { MetaPixel } from "@/components/meta-pixel";
+import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 
 const siteUrl = "https://ryzorabd.com";
 
@@ -62,7 +63,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return <html lang="en-BD"><head><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" /></head><body>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c") }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema).replace(/</g, "\\u003c") }} />
-    <MetaPixel /><Header />{children}<footer className="footer"><div className="container footer-inner">
+    <MetaPixel /><Header />{children}<MobileBottomNav /><footer className="footer"><div className="container footer-inner">
     <div className="footer-brand-payment">
       <div className="footer-brand-intro">
         <Link href="/" className="footer-logo-link" aria-label="RYZORA home"><img src="/ryzora-logo.png" alt="RYZORA — Smart Choice. Better Life." className="footer-logo" /></Link>
