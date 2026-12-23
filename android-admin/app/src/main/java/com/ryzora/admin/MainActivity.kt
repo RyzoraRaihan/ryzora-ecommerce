@@ -663,7 +663,15 @@ private fun RyzoraSplashScreen() {
 private fun LoginScreen(vm: AdminViewModel, activity: MainActivity) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize()) {
+        Image(
+            painter = painterResource(id = R.drawable.splash_office),
+            contentDescription = "RYZORA login background",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(Modifier.fillMaxSize().background(Color(0x88382B25)))
+        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
         Column(Modifier.fillMaxWidth().background(CardWhite, RoundedCornerShape(24.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("RYZORA", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black, color = Brown)
             Text("ADMIN WORKSPACE", style = MaterialTheme.typography.labelMedium, color = Terracotta, fontWeight = FontWeight.Bold)
@@ -695,6 +703,7 @@ private fun LoginScreen(vm: AdminViewModel, activity: MainActivity) {
                 }
             }
             Text("Protected by your existing Supabase admin role.", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+        }
         }
     }
 }
