@@ -45,7 +45,11 @@ export function MobileBottomNav() {
         >
           <span className="mobile-bottom-nav-icon" aria-hidden="true">
             {item.icon}
-            {"count" in item && item.count > 0 && <span className="mobile-bottom-nav-badge">{item.count > 99 ? "99+" : item.count}</span>}
+            {"count" in item && typeof item.count === "number" && item.count > 0 && (
+              <span className="mobile-bottom-nav-badge">
+                {item.count > 99 ? "99+" : item.count}
+              </span>
+            )}
           </span>
           <span>{item.label}</span>
         </Link>
