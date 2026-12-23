@@ -16,7 +16,7 @@ export default function SignupPage() {
     setMessage("");
     const supabase = createClient();
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
-    const redirectTo = new URL("/auth/callback?next=/account", siteUrl).toString();
+    const redirectTo = new URL("/auth/callback?next=/account/orders", siteUrl).toString();
     const { error } = await supabase.auth.signUp({
       email,
       password,
@@ -34,9 +34,9 @@ export default function SignupPage() {
       <form className="auth-card" onSubmit={submit}>
         <p className="eyebrow">JOIN RYZORA</p>
         <h1>Create account</h1>
-        <label>Full name<input required value={name} onChange={event => setName(event.target.value)} /></label>
-        <label>Email<input type="email" required value={email} onChange={event => setEmail(event.target.value)} /></label>
-        <label>Password<input type="password" minLength={8} required value={password} onChange={event => setPassword(event.target.value)} /></label>
+        <label>Full name<input autoComplete="name" required value={name} onChange={event => setName(event.target.value)} /></label>
+        <label>Email<input type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} /></label>
+        <label>Password<input type="password" autoComplete="new-password" minLength={8} required value={password} onChange={event => setPassword(event.target.value)} /></label>
         <button className="button button-dark" disabled={busy}>{busy ? "Creating…" : "Create account"}</button>
         {message && <p className="muted" role="status">{message}</p>}
         <p className="muted">Already registered? <Link href="/auth/login">Sign in</Link></p>

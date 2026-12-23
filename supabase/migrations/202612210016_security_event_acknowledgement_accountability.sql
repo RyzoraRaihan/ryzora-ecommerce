@@ -1,0 +1,17 @@
+alter table public.financial_security_event_reviews add column if not exists acknowledged_by uuid references auth.users(id) on delete restrict;
+alter table public.financial_security_event_reviews add column if not exists acknowledged_at timestamptz;
+alter table public.financial_security_event_reviews add column if not exists last_updated_by uuid references auth.users(id) on delete restrict;
+alter table public.financial_security_event_reviews add column if not exists created_by uuid references auth.users(id) on delete restrict;
+update public.financial_security_event_reviews set last_updated_by = reviewed_by where last_updated_by is null;
+update public.financial_security_event_reviews set created_by = reviewed_by where created_by is null;
+alter table public.financial_security_event_reviews alter column created_by set not null;
+drop policy if exists financial_security_event_reviews_admin_update on public.financial_security_event_reviews;
+create policy financial_security_event_reviews_admin_update on public.financial_security_event_reviews for update to authenticated using (private.is_admin()) with check (private.is_admin() and last_updated_by = (select auth.uid()));
+create table if not exists public.financial_security_event_acknowledgements (event_id uuid primary key references public.financial_security_events(id) on delete cascade, acknowledged_by uuid not null references auth.users(id) on delete restrict, acknowledged_at timestamptz not null default now());
+alter table public.financial_security_event_acknowledgements enable row level security;
+revoke all on public.financial_security_event_acknowledgements from anon, authenticated;
+grant select, insert on public.financial_security_event_acknowledgements to authenticated;
+drop policy if exists financial_security_event_ack_admin_read on public.financial_security_event_acknowledgements;
+drop policy if exists financial_security_event_ack_admin_insert on public.financial_security_event_acknowledgements;
+create policy financial_security_event_ack_admin_read on public.financial_security_event_acknowledgements for select to authenticated using (private.is_admin());
+create policy financial_security_event_ack_admin_insert on public.financial_security_event_acknowledgements for insert to authenticated with check (private.is_admin() and acknowledged_by = (select auth.uid()));

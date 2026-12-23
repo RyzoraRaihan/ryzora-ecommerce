@@ -1,0 +1,29 @@
+.notesPanel{margin:0 0 18px;padding:20px;border:1px solid #303035;border-radius:13px;background:linear-gradient(145deg,#19191c,#121214)}
+.notesHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.notesHeading .eyebrow{margin:0 0 5px;color:#e99560;font-size:8px;letter-spacing:1.4px}
+.notesHeading h2{margin:0 0 5px;color:#f2f2f0;font:800 17px Manrope,sans-serif}
+.notesHeading small{color:#85858d;font-size:9px}
+.notesHeading>span{padding:6px 9px;border:1px solid #39393f;border-radius:6px;color:#d7d7da;font-size:9px;font-weight:750;white-space:nowrap}
+.noteForm{display:grid;gap:9px;padding:15px;border:1px solid #34343a;border-radius:9px;background:#151518}
+.noteForm>label{color:#d7d7da;font-size:10px;font-weight:750}
+.noteForm textarea{width:100%;min-height:100px;resize:vertical;padding:12px;border:1px solid #3a3a40;border-radius:7px;outline:none;background:#101012;color:#f1f1ef;font-family:inherit;font-size:11px;line-height:1.6}
+.noteForm textarea:focus{border-color:#b9774e;box-shadow:0 0 0 2px #b9774e22}
+.noteFormFooter{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.noteFormFooter small{color:#85858d;font-size:8px}
+.noteFormFooter button:disabled{opacity:.45;cursor:not-allowed}
+.noteList{display:grid;gap:9px;margin-top:12px}
+.noteCard{padding:13px 14px;border:1px solid #303035;border-radius:8px;background:#151518}
+.noteMeta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.noteMeta time,.noteCard>small{color:#898990;font-size:8px}
+.noteMeta form{margin:0}
+.noteMeta button{padding:4px 7px;border:1px solid #49302b;border-radius:5px;background:#241816;color:#e49a82;font-size:8px;font-weight:750;cursor:pointer}
+.noteCard p{margin:10px 0;color:#d7d7da;font-size:10px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.notesEmpty{padding:20px;border:1px dashed #414148;border-radius:8px;color:#85858d;font-size:9px;text-align:center}
+@media(max-width:560px){.notesPanel{padding:13px}.noteForm{padding:11px}.noteFormFooter{align-items:flex-start;flex-direction:column}.noteFormFooter button{width:100%}}
+
+.noteTools{display:grid;grid-template-columns:minmax(0,1fr) 170px auto;align-items:end;gap:10px;margin-top:14px}
+.noteTools label{display:grid;gap:6px;color:#a5a5ac;font-size:9px;font-weight:700}
+.noteTools input,.noteTools select{width:100%;min-height:36px;padding:8px 10px;border:1px solid #393940;border-radius:7px;outline:none;background:#101012;color:#e9e9e7;font:inherit;font-size:10px}
+.noteTools input:focus,.noteTools select:focus{border-color:#b9774e;box-shadow:0 0 0 2px #b9774e22}
+.noteTools>span{padding:0 0 9px;color:#898990;font-size:8px;white-space:nowrap;text-align:right}
+@media(max-width:560px){.noteTools{grid-template-columns:1fr 1fr}.noteTools>span{grid-column:1/-1;text-align:left;padding:0}}

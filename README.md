@@ -50,5 +50,5 @@ Add these under Supabase Dashboard → Edge Functions → Secrets. Vercel enviro
 - Delivery fee is currently BDT 0 in the checkout database function and must be configured before charging delivery.
 - Configure the Supabase Auth redirect URL allowlist for the production domain and password-reset callback.
 - Add final customer support, privacy, shipping, return/refund and terms pages.
-- Upload the official RYZORA logo as `public/ryzora-logo.png`; until then the header displays a text wordmark.
+- The official RYZORA logo is stored at `public/ryzora-logo.png` and is used in the header, footer and site icon.
 - Test signup, admin access, product/category management, image upload, cart and COD checkout with a real test account before launch.

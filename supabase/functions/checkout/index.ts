@@ -26,13 +26,26 @@ function formatInvoiceMoney(value: unknown) {
 
 const allowedOrigins = new Set([
   "https://ryzora-ecommerce.vercel.app",
+  "https://ryzorabd.com",
+  "https://www.ryzorabd.com",
   "https://ryzora-ecommerce-ryzoraraihan.vercel.app",
   "https://ryzora-ecommerce-git-main-ryzoraraihan.vercel.app",
   "http://localhost:3000",
 ]);
 
+function isAllowedOrigin(origin: string) {
+  if (allowedOrigins.has(origin)) return true;
+  try {
+    const url = new URL(origin);
+    return url.protocol === "https:" &&
+      /^ryzora-ecommerce-[a-z0-9-]+-ryzoraraihan\.vercel\.app$/.test(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
 function corsHeaders(origin: string | null) {
-  const allowed = origin && allowedOrigins.has(origin)
+  const allowed = origin && isAllowedOrigin(origin)
     ? origin
     : "https://ryzora-ecommerce-ryzoraraihan.vercel.app";
   return {
@@ -110,7 +123,7 @@ async function createInvoicePdf(order: Record<string, unknown>, items: Record<st
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(origin) });
-  if (origin && !allowedOrigins.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+  if (origin && !isAllowedOrigin(origin)) return json({ error: "Origin not allowed" }, 403, origin);
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
   if (!SUPABASE_URL || !PUBLISHABLE_KEY || !SECRET_KEY) {
     return json({ error: "Checkout service is not configured" }, 503, origin);
@@ -173,7 +186,10 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Name, phone, street address, division, district and upazila are required" }, 400, origin);
     }
     const email = typeof rawAddress.email === "string" ? rawAddress.email.trim().slice(0, 254) : "";
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!email) {
+      return json({ error: "Email address is required for order confirmation and invoice delivery." }, 400, origin);
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return json({ error: "Please enter a valid email address" }, 400, origin);
     }
     const shippingAddress = {

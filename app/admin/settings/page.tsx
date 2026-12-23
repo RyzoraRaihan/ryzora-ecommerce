@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { money } from "@/lib/types";
+import styles from "./settings.module.css";
 
 export default function AdminSettingsPage() {
   const [insideDhaka, setInsideDhaka] = useState("100");
@@ -63,9 +64,9 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <>
+    <div className={styles.settingsPage}>
       <div className="admin-heading"><div><p className="eyebrow">STORE CONFIGURATION</p><h1>Store settings</h1><p>Manage delivery charges and the contact details printed on customer invoices.</p></div></div>
-      <section className="admin-panel" style={{ maxWidth: 760, padding: 24 }}>
+      <section className={"admin-panel "+styles.settingsPanel}>
         <div className="panel-head"><h2>Delivery charges</h2><span className="status">BDT · ৳</span></div>
         <form onSubmit={saveSettings} style={{ display: "grid", gap: 18, maxWidth: 520 }}>
           <label style={{ display: "grid", gap: 8, fontWeight: 650 }}>Inside Dhaka (৳)
@@ -84,7 +85,7 @@ export default function AdminSettingsPage() {
         </form>
       </section>
 
-      <section className="admin-panel" style={{ maxWidth: 760, padding: 24, marginTop: 20 }}>
+      <section className={"admin-panel "+styles.settingsPanel}>
         <div className="panel-head"><h2>Invoice business details</h2><span className="status">Shown on invoices</span></div>
         <form onSubmit={saveInvoiceDetails} style={{ display: "grid", gap: 16, maxWidth: 520 }}>
           <label style={{ display: "grid", gap: 8, fontWeight: 650 }}>Helpline number
@@ -97,6 +98,6 @@ export default function AdminSettingsPage() {
           <p style={{ color: "#777", fontSize: 12, margin: 0 }}>The RYZORA logo and tagline appear on email invoices. Phone and address are printed when provided.</p>
         </form>
       </section>
-    </>
+    </div>
   );
 }

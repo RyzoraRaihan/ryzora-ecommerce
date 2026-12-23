@@ -52,8 +52,8 @@ export default function TrackOrderPage() {
 
   async function trackOrder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!orderNumber.trim() && !phone.trim()) {
-      setMessage("Please enter either your Order ID or phone number.");
+    if (!orderNumber.trim() || !phone.trim()) {
+      setMessage("Please enter both your Order ID and the phone number used at checkout.");
       return;
     }
     setBusy(true);
@@ -62,8 +62,8 @@ export default function TrackOrderPage() {
     try {
       const supabase = createClient();
       const { data, error } = await supabase.rpc("track_order_by_phone", {
-        p_order_number: orderNumber.trim().toUpperCase() || null,
-        p_phone: phone.trim() || null
+        p_order_number: orderNumber.trim().toUpperCase(),
+        p_phone: phone.trim()
       });
       if (error) throw error;
       const matches = Array.isArray(data) ? data as TrackedOrder[] : [];
@@ -84,12 +84,11 @@ export default function TrackOrderPage() {
       <section className="track-order-card">
         <p className="eyebrow">RYZORA ORDER CARE</p>
         <h1>Track your order</h1>
-        <p className="muted">Enter either your Order ID or the mobile number used at checkout. You do not need both.</p>
+        <p className="muted">For your privacy, enter both your Order ID and the mobile number used at checkout.</p>
         <form className="track-order-form" onSubmit={trackOrder}>
-          <label>Order ID <span>(optional)</span><input value={orderNumber} onChange={event => setOrderNumber(event.target.value)} placeholder="Enter your Order ID" maxLength={40} /></label>
-          <div className="track-or-divider">OR</div>
-          <label>Phone number <span>(optional)</span><input value={phone} onChange={event => setPhone(event.target.value)} placeholder="01XXXXXXXXX" inputMode="tel" maxLength={20} /></label>
-          <button className="button button-dark" type="submit" disabled={busy || (!orderNumber.trim() && !phone.trim())}>{busy ? "Checking…" : "Track order"}</button>
+          <label>Order ID<input value={orderNumber} onChange={event => setOrderNumber(event.target.value)} placeholder="Enter your Order ID" maxLength={40} required /></label>
+          <label>Phone number used at checkout<input value={phone} onChange={event => setPhone(event.target.value)} placeholder="01XXXXXXXXX" inputMode="tel" maxLength={20} required /></label>
+          <button className="button button-dark" type="submit" disabled={busy || !orderNumber.trim() || !phone.trim()}>{busy ? "Checking…" : "Track order"}</button>
         </form>
         {message && <p className="track-order-message" role="status">{message}</p>}
         {orders.map(order => <OrderResult key={order.order_number} order={order} />)}

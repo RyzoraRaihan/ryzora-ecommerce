@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "cdn.zochil.shop" },
       { protocol: "https", hostname: "down-br.img.susercontent.com" },
       { protocol: "https", hostname: "down-id.img.susercontent.com" },
+      { protocol: "https", hostname: "down-br.img.susercontent.com" },
       { protocol: "https", hostname: "down-vn.img.susercontent.com" },
       { protocol: "https", hostname: "extremegadgets.com.bd" },
       { protocol: "https", hostname: "images.rawpixel.com" },

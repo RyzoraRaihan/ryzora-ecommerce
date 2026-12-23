@@ -1,0 +1,117 @@
+.invoiceActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.invoiceBrand{display:none}.invoiceMeta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}.invoiceMeta>div{padding:13px;border:1px solid #303035;border-radius:9px;background:#19191c}.invoiceMeta span{display:block;margin-bottom:6px;color:#99999f;font-size:9px;text-transform:uppercase;letter-spacing:.7px}.invoiceMeta b{color:#f2f2f0;font-size:12px;text-transform:capitalize}.invoiceNotice{margin:0 0 17px;padding:12px 14px;border:1px solid #393238;border-radius:8px;background:#1b1918;color:#c9c0b9;font-size:10px;line-height:1.6}.invoiceNotice b{color:#f0a477}.invoiceTable{overflow-x:auto}.invoiceTable table{min-width:520px}.invoiceTable td:nth-child(2),.invoiceTable th:nth-child(2){text-align:center}.invoiceTable td:last-child,.invoiceTable th:last-child{text-align:right}.customerPanel{margin-bottom:18px}.customerPanel .order-detail-list{margin-bottom:0}.printFooter{display:none}
+@media(max-width:600px){.invoiceMeta{grid-template-columns:1fr 1fr}.invoiceMeta>div:last-child{grid-column:1/-1}.invoiceActions{width:100%}.invoiceActions>*{flex:1}}
+@media print{
+ @page{size:A4;margin:14mm}
+ .invoiceBrand{display:block;margin-bottom:7px;color:#111;font:800 24px Manrope,sans-serif;letter-spacing:1px}
+ .invoiceBrand small{display:block;margin-top:3px;color:#555;font:500 9px 'DM Sans',sans-serif;letter-spacing:.5px}
+ .invoiceMeta{grid-template-columns:repeat(3,1fr);gap:8px}
+ .invoiceMeta>div,.invoiceNotice{background:#fff!important;border:1px solid #ddd!important;color:#111!important;box-shadow:none!important;break-inside:avoid}
+ .invoiceMeta span,.invoiceMeta b{color:#111!important}
+ .invoiceNotice{color:#333!important}
+ .printFooter{display:block;margin-top:20px;padding-top:12px;border-top:1px solid #ccc;color:#555;font-size:9px;line-height:1.6}
+}
+
+.activityPanel{margin:0 0 18px;padding:16px 18px;border:1px solid #303035;border-radius:10px;background:linear-gradient(145deg,#19191c,#131315)}
+.activityHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.activityHeading h2{margin:0;color:#f2f2f0;font:750 14px Manrope,sans-serif}
+.activityHeading>span{color:#e9a078;font-size:9px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
+.activityList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.activityList li{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.activityList li>div{display:grid;gap:5px;min-width:0}
+.activityList b{color:#e9e9e7;font-size:10px;font-weight:750}
+.activityList time{color:#aaaab0;font-size:10px;line-height:1.5}
+.activityDot,.activityDotCurrent{width:8px;height:8px;flex:none;margin-top:3px;border-radius:50%;background:#777}
+.activityDotCurrent{background:#f0a477;box-shadow:0 0 0 3px #f0a47722}
+.activityNote{margin:13px 0 0;padding-top:10px;border-top:1px solid #303035;color:#888890;font-size:9px;line-height:1.6}
+@media(max-width:600px){.activityList{grid-template-columns:1fr;gap:13px}.activityPanel{padding:14px}}
+@media print{.activityPanel{background:#fff!important;border:1px solid #ddd!important;box-shadow:none!important;break-inside:avoid}.activityHeading h2,.activityList b,.activityList time,.activityNote{color:#222!important}.activityNote{border-color:#ddd!important}.activityDot,.activityDotCurrent{background:#777!important;box-shadow:none!important}}
+
+.fulfilmentProgress{margin:0 0 16px;padding:15px 17px;border:1px solid #303035;border-radius:10px;background:#171719}
+.progressHeading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+.progressHeading h2{margin:0;color:#f2f2f0;font:750 13px Manrope,sans-serif}
+.progressHeading>span{color:#f0a477;font-size:10px;font-weight:800;text-transform:capitalize}
+.progressSteps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.progressSteps li{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
+.progressSteps li:not(:last-child)::after{position:absolute;content:"";height:2px;top:10px;left:calc(50% + 14px);width:calc(100% - 20px);background:#39393e}
+.progressSteps li.progressDone:not(:last-child)::after{background:#d98b5d}
+.progressSteps li span{z-index:1;display:grid;place-items:center;width:21px;height:21px;border:1px solid #515158;border-radius:50%;background:#222226;color:#aaa;font-size:9px;font-weight:800}
+.progressSteps li.progressDone span{border-color:#d98b5d;background:#d98b5d;color:#171719}
+.progressSteps li b{color:#a5a5ab;font-size:9px;font-weight:700;text-transform:capitalize}
+.progressSteps li.progressDone b{color:#f1d0bc}
+.progressException{margin:0;color:#e5a17a;font-size:11px;line-height:1.6}
+@media(max-width:600px){.fulfilmentProgress{padding:13px 10px}.progressSteps{gap:3px}.progressSteps li b{font-size:8px}.progressSteps li:not(:last-child)::after{left:calc(50% + 12px);width:calc(100% - 17px)}}
+@media print{.fulfilmentProgress{background:#fff!important;border:1px solid #ddd!important}.progressHeading h2,.progressSteps li b{color:#222!important}.progressSteps li.progressDone b{color:#222!important}.progressSteps li span{background:#fff!important;color:#222!important;border-color:#777!important}.progressSteps li.progressDone span{background:#ddd!important}}
+
+.customer-contact-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+.customer-contact-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:5px 10px;border:1px solid #494044;border-radius:6px;background:#211d1d;color:#f0a477;font-size:9px;font-weight:800;text-decoration:none;transition:background .18s ease,border-color .18s ease}
+.customer-contact-actions a:hover{border-color:#d98b5d;background:#30231e}
+@media print{.customer-contact-actions{display:none}}
+
+.profitSummary{margin-top:14px;padding:15px;border:1px solid #49372d;border-radius:10px;background:linear-gradient(145deg,#211b18,#171719)}
+.profitSummaryHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.profitSummaryHead>div>span{color:#d99a72;font-size:8px;font-weight:800;letter-spacing:1px}
+.profitSummaryHead h3{margin:5px 0 0;color:#f2efec;font:750 13px Manrope,sans-serif}
+.profitSummaryHead>small{padding:5px 8px;border:1px solid #594334;border-radius:20px;color:#e8b28f;font-size:8px;font-weight:750}
+.profitMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.profitMetrics>div{display:grid;align-content:start;gap:8px;min-width:0;padding:12px;border:1px solid #373238;border-radius:8px;background:#19181a}
+.profitMetrics span{color:#a7a2a0;font-size:9px}
+.profitMetrics b{overflow-wrap:anywhere;color:#eeeae7;font:750 clamp(12px,1.4vw,16px) Manrope,sans-serif}
+.profitMetrics .profitPrimary{border-color:#68462f;background:#2a201a}
+.profitMetrics .profitPrimary b{color:#f0a477;font-size:clamp(15px,1.8vw,20px)}
+.profitSummary>p{margin:12px 0 0;padding-top:10px;border-top:1px solid #393034;color:#99939a;font-size:9px;line-height:1.6}
+@media(max-width:600px){.profitSummary{padding:12px}.profitMetrics{grid-template-columns:1fr 1fr}.profitMetrics .profitPrimary{grid-column:1/-1;grid-row:1}.profitMetrics>div{padding:10px}}
+@media print{.profitSummary{background:#fff!important;border:1px solid #ccc!important;break-inside:avoid}.profitSummaryHead h3,.profitMetrics b,.profitSummary>p{color:#222!important}.profitSummaryHead>div>span,.profitMetrics span{color:#555!important}.profitMetrics>div{background:#fff!important;border:1px solid #ddd!important}.profitMetrics .profitPrimary{background:#f5f5f5!important}.profitMetrics .profitPrimary b{color:#111!important}.profitSummaryHead>small{color:#333!important;border-color:#aaa!important}.profitSummary>p{border-color:#ddd!important}}
+
+
+.refundPanel{margin-top:16px;padding:15px;border:1px solid #49372d;border-radius:10px;background:linear-gradient(145deg,#211b18,#171719)}
+.refundHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.refundHeader>div>span{color:#d99a72;font-size:8px;font-weight:800;letter-spacing:1px}
+.refundHeader h2{margin:5px 0 0;color:#f2efec;font:750 14px Manrope,sans-serif}
+.refundHeader>small{color:#e8b28f;font-size:9px}
+.refundTotals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.refundTotals>div{display:grid;gap:6px;padding:10px;border:1px solid #373238;border-radius:8px;background:#19181a}
+.refundTotals span{color:#a7a2a0;font-size:9px}
+.refundTotals b{color:#f0a477;font:750 14px Manrope,sans-serif}
+.refundList{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.refundList>li{padding:11px;border:1px solid #373238;border-radius:8px;background:#19181a}
+.refundRecordTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.refundRecordTop>b{color:#f0ede9;font-size:11px;text-transform:capitalize}
+.refundProcessed,.refundPending,.refundFailed,.refundCancelled{padding:4px 7px;border-radius:20px;font-size:8px;font-weight:800;text-transform:uppercase}
+.refundProcessed{border:1px solid #3e6550;color:#9ad4ae;background:#1b2b22}
+.refundPending{border:1px solid #66513a;color:#edc18c;background:#30251b}
+.refundFailed{border:1px solid #7a4141;color:#f0a0a0;background:#351d20}
+.refundCancelled{border:1px solid #55515b;color:#c0bac5;background:#29272d}
+.refundList p{margin:8px 0;color:#c6c0bb;font-size:10px;line-height:1.5}
+.refundList time,.refundList small{display:block;margin-top:5px;color:#929097;font-size:9px;line-height:1.5;overflow-wrap:anywhere}
+.refundProcessForm,.refundCreateForm{display:grid;gap:9px;margin-top:12px;padding-top:11px;border-top:1px solid #393034}
+.refundCreateForm h3{margin:0;color:#f2efec;font:750 12px Manrope,sans-serif}
+.refundCreateForm>p{margin:0;color:#99939a;font-size:9px;line-height:1.5}
+.refundProcessForm label,.refundCreateForm label{display:grid;gap:5px;color:#c8c0ba;font-size:9px;font-weight:700}
+.refundProcessForm input,.refundCreateForm input,.refundCreateForm select,.refundCreateForm textarea{width:100%;min-height:36px;padding:8px 10px;border:1px solid #494044;border-radius:6px;background:#111113;color:#f2efec;font:500 11px 'DM Sans',sans-serif}
+.refundCreateForm textarea{resize:vertical}
+.refundProcessForm button,.refundCreateForm button{width:100%;margin-top:2px}
+@media(max-width:600px){.refundPanel{padding:12px}.refundTotals{grid-template-columns:1fr 1fr}.refundRecordTop{align-items:flex-start}}
+@media print{.refundPanel{display:none!important}}
+
+
+/* Warm premium refinement for order detail and fulfilment */
+.invoiceMeta>div{border-color:#59483d;background:linear-gradient(145deg,#29221e,#1b1918)}
+.invoiceMeta span{color:#c5a18a}
+.invoiceMeta b{color:#fffaf5}
+.invoiceNotice{border-color:#59483d;background:#211b18;color:#d5c7bd}
+.invoiceNotice b,.progressHeading>span{color:#e2a078}
+.activityPanel,.fulfilmentProgress{border-color:#59483d;background:linear-gradient(145deg,#29221e,#1b1918)}
+.activityHeading>span{color:#e2a078}
+.activityDotCurrent{background:#b8794a;box-shadow:0 0 0 3px #b8794a26}
+.progressSteps li.progressDone:not(:last-child)::after{background:#b8794a}
+.progressSteps li.progressDone span{border-color:#b8794a;background:#b8794a;color:#fff}
+.progressSteps li.progressDone b{color:#f0d5c2}
+.customer-contact-actions a{border-color:#6b5140;background:#29211d;color:#e2a078}
+.customer-contact-actions a:hover{border-color:#b8794a;background:#382b25}
+.profitSummary,.refundPanel{border-color:#59483d;background:linear-gradient(145deg,#29221e,#1b1918)}
+.profitSummaryHead>div>span,.refundHeader>div>span{color:#e2a078}
+.profitMetrics .profitPrimary{border-color:#75543f;background:#30251e}
+.profitMetrics .profitPrimary b,.refundTotals b{color:#e2a078}
+.refundPending{border-color:#75543f;color:#e8bd99;background:#30251e}
+.refundProcessed{border-color:#496b52;color:#a8d5b2;background:#1d2a21}
+@media(max-width:600px){.invoiceActions{gap:8px}.invoiceMeta>div{padding:11px}.progressSteps li b{overflow-wrap:anywhere}}

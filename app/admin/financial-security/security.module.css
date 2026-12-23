@@ -1,0 +1,80 @@
+.page{min-width:0}
+.statusBanner{display:flex;align-items:center;gap:12px;margin:18px 0;padding:16px 18px;border:1px solid #34343a;border-radius:11px;background:#171719}
+.statusBanner b,.statusBanner small{display:block}.statusBanner b{color:#eee;font-size:13px}.statusBanner small{margin-top:5px;color:#929299;font-size:10px;line-height:1.5}
+.warningDot,.okDot{width:9px;height:9px;flex:0 0 9px;border-radius:50%}.warningDot{background:#f0a477;box-shadow:0 0 12px #f0783655}.okDot{background:#8caa9b}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.metrics>div{min-width:0;padding:15px;border:1px solid #303035;border-radius:10px;background:linear-gradient(145deg,#19191c,#131315)}
+.metrics span,.metrics b{display:block}.metrics span{color:#9a9aa1;font-size:10px;line-height:1.4}.metrics b{margin-top:9px;color:#f1f1ef;font:800 23px Manrope,sans-serif}
+.note{margin:0 0 14px;padding:11px 13px;border-left:2px solid #d99a62;background:#201b18;color:#d7b79f;font-size:11px;line-height:1.5}
+.findings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.findings article{min-width:0;padding:15px;border:1px solid #303035;border-radius:9px;background:#171719}
+.findings article>div:first-child{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.findings article>div:first-child b{color:#eee;font-size:11px;line-height:1.5}
+.findings article p{margin:8px 0 12px;color:#929299;font-size:10px;line-height:1.5}
+.flag,.clear{flex:0 0 auto;padding:4px 7px;border-radius:5px;font-size:8px;text-transform:uppercase;letter-spacing:.4px}
+.flag{background:#35241c;color:#f0a477}.clear{background:#202a25;color:#a8c5b5}
+.findings article>a,.signalRow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #2b2b30;color:#e8e8e6;text-decoration:none;font-size:10px}
+.findings article>a:hover{color:#f0a477}.findings article>a small,.signalRow small{flex:0 0 auto;color:#9999a0;font-size:9px;text-align:right}
+.findings article>small{color:#888890;font-size:9px}
+.eventList{display:flex;flex-direction:column}
+.eventList>a{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #2c2c31;color:#eee;text-decoration:none}
+.eventList>a:last-child{border-bottom:0}.eventList>a:hover b{color:#f0a477}
+.eventList b,.eventList small{display:block}.eventList b{font-size:11px;text-transform:capitalize}.eventList small,.eventList time{margin-top:4px;color:#929299;font-size:9px}.eventList time{flex:0 0 auto}
+@media(max-width:760px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.findings{grid-template-columns:1fr}}
+@media(max-width:420px){.metrics{gap:8px}.metrics>div{padding:12px}.metrics b{font-size:20px}.findings article{padding:12px}.findings article>a{flex-direction:column;gap:4px}.findings article>a small{text-align:left}}
+
+.dateFilter{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:16px 0;padding:13px;border:1px solid #303035;border-radius:10px;background:#171719}
+.dateFilter label{display:grid;gap:5px;color:#aaa;font-size:10px}.dateFilter input,.reviewForm input,.reviewForm select{min-width:0;padding:9px 10px;border:1px solid #393940;border-radius:6px;background:#101012;color:#eee;font:inherit;font-size:11px}
+.dateFilter button,.reviewForm button{padding:10px 13px;border:0;border-radius:6px;background:#e49a65;color:#181411;font-weight:700;font-size:10px;cursor:pointer}.dateFilter>a{color:#c8a58b;font-size:10px;text-decoration:none;padding:10px 0}
+.reviewList{display:grid;gap:10px}.reviewList article{padding:14px;border:1px solid #34343a;border-radius:9px;background:#171719}
+.reviewHeading,.reviewMeta{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.reviewHeading b,.reviewHeading small{display:block;text-transform:capitalize}.reviewHeading b{font-size:12px;color:#eee}.reviewHeading small,.reviewNote small{margin-top:5px;color:#929299;font-size:9px;display:block}
+.highSeverity,.mediumSeverity,.reviewed,.ignored,.unreviewed{padding:4px 7px;border-radius:5px;font-size:8px;font-weight:800;letter-spacing:.4px;white-space:nowrap}.highSeverity{background:#42251f;color:#ffb08d}.mediumSeverity{background:#3a3020;color:#e8c17c}.reviewed{background:#202a25;color:#a8c5b5}.ignored{background:#29272d;color:#c2b3ce}.unreviewed{background:#35241c;color:#f0a477}
+.reviewMeta{align-items:center;margin-top:12px}.reviewMeta a{color:#e4a06d;font-size:10px;text-decoration:none}.reviewNote{margin:10px 0;padding:9px 10px;border-left:2px solid #777;background:#202024;color:#d2d2d2;font-size:10px}.reviewForm{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px;margin-top:12px}
+@media(max-width:600px){.reviewForm{grid-template-columns:1fr}.dateFilter{align-items:stretch}.dateFilter label,.dateFilter input{width:100%}.reviewHeading{align-items:flex-start}}
+
+.flag{border:1px solid #6b4934}
+
+.criticalSeverity{background:#5a1f25;color:#ffd2d2;border:1px solid #a43c48}.escalation{margin:10px 0;padding:9px 11px;border:1px solid #a43c48;border-radius:6px;background:#321a1d;color:#ffb9bd;font-size:10px;font-weight:800;letter-spacing:.3px}.ackRow{display:flex;justify-content:flex-end;align-items:center;margin:10px 0}.ackRow form{margin:0}.ackRow button{padding:8px 11px;border:1px solid #8d674d;border-radius:6px;background:#2b211b;color:#f0b58e;font-size:10px;font-weight:700;cursor:pointer}
+
+.dailyReport{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.dailyReport>div{min-width:0;padding:13px;border:1px solid #303035;border-radius:8px;background:#171719}
+.dailyReport span,.dailyReport b{display:block}
+.dailyReport span{color:#9a9aa1;font-size:9px;line-height:1.45}
+.dailyReport b{margin-top:8px;color:#f1f1ef;font:800 21px Manrope,sans-serif}
+.reportFootnote{margin:12px 0 0;color:#929299;font-size:9px;line-height:1.5}
+.notificationList{display:grid;gap:9px}
+.notificationList article{padding:13px;border:1px solid #34343a;border-radius:8px;background:#171719}
+.notificationTop,.notificationMeta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.notificationTop b{color:#eee;font-size:11px}
+.notificationList article p{margin:8px 0;color:#aaa;font-size:10px;line-height:1.55}
+.notificationMeta{justify-content:flex-start;flex-wrap:wrap;color:#929299;font-size:9px}
+.notificationMeta a{color:#e4a06d;text-decoration:none}
+@media(max-width:760px){.dailyReport{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.dailyReport{gap:7px}.dailyReport>div{padding:10px}.dailyReport b{font-size:19px}.notificationMeta{align-items:flex-start}}
+
+
+/* Financial security monitoring polish. Existing monitoring and review actions remain unchanged. */
+.page{padding-bottom:24px}
+.page :global(.admin-heading){gap:16px;align-items:center}
+.page :global(.admin-heading>div>p:last-child){max-width:680px;line-height:1.6}
+.page :global(.admin-panel){min-width:0;margin-bottom:16px!important;border:1px solid #303035!important;border-radius:12px!important;background:linear-gradient(145deg,#19191c,#121214)!important}
+.page :global(.panel-head){gap:12px;flex-wrap:wrap;padding-bottom:13px;border-bottom:1px solid #ffffff0d}
+.page :global(.panel-head h2){letter-spacing:-.025em}
+.dateFilter{box-shadow:0 8px 24px #00000012}
+.dateFilter input,.reviewForm input,.reviewForm select{min-height:38px;transition:border-color .18s ease,box-shadow .18s ease}
+.dateFilter input:focus-visible,.reviewForm input:focus-visible,.reviewForm select:focus-visible{outline:none;border-color:#c58a5c;box-shadow:0 0 0 3px #c58a5c24}
+.dateFilter button,.reviewForm button,.ackRow button{min-height:36px;transition:filter .18s ease,transform .18s ease,background .18s ease}
+.dateFilter button:hover,.reviewForm button:hover,.ackRow button:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.dateFilter button:focus-visible,.reviewForm button:focus-visible,.ackRow button:focus-visible{outline:2px solid #d49a6c;outline-offset:3px}
+.statusBanner,.metrics>div,.dailyReport>div,.findings article,.reviewList article,.notificationList article{box-shadow:0 6px 18px #0000000c}
+.metrics>div,.dailyReport>div{transition:border-color .18s ease,transform .18s ease}
+.metrics>div:hover,.dailyReport>div:hover{border-color:#5a4639;transform:translateY(-1px)}
+.findings article,.reviewList article,.notificationList article{transition:border-color .18s ease}
+.findings article:hover,.reviewList article:hover,.notificationList article:hover{border-color:#51443d}
+.findings article>a,.eventList>a,.notificationMeta a,.reviewMeta a{transition:color .16s ease}
+.reviewForm{align-items:stretch}
+.reviewForm input,.reviewForm select{box-sizing:border-box;width:100%}
+.eventList>a:focus-visible,.findings article>a:focus-visible,.notificationMeta a:focus-visible,.reviewMeta a:focus-visible{outline:2px solid #d49a6c;outline-offset:3px;border-radius:4px}
+@media(max-width:760px){.dailyReport{grid-template-columns:repeat(2,minmax(0,1fr))}.page :global(.admin-heading){align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){.dateFilter{gap:9px}.dateFilter button{width:100%}.dateFilter>a{padding:4px 0}.statusBanner{align-items:flex-start;padding:13px}.reviewHeading,.reviewMeta{flex-wrap:wrap}.ackRow{justify-content:flex-start}.ackRow button{width:100%}}
+@media(prefers-reduced-motion:reduce){.metrics>div,.dailyReport>div,.findings article,.reviewList article,.notificationList article,.dateFilter button,.reviewForm button,.ackRow button{transition:none!important}.metrics>div:hover,.dailyReport>div:hover,.dateFilter button:hover,.reviewForm button:hover,.ackRow button:hover{transform:none}}

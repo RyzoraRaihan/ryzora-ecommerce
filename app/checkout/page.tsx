@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 import { money } from "@/lib/types";
 import { trackMetaEvent } from "@/components/meta-pixel";
 
-type CartItem = { id: string; name: string; price: number; quantity: number };
+type CartItem = { id: string; name: string; price: number; quantity: number; image?: string | null };
+type PlacedOrder = { order_number: string; subtotal: number; discount_amount: number; delivery_fee: number; total_amount: number; coupon_code?: string | null; payment_method: string; payment_status: "unpaid" | "pending"; payment_reference: string | null };
 type Division = { division: string; divisionbn: string };
 type District = { district: string; upazilla: string[] };
 
@@ -28,7 +30,7 @@ export default function Checkout() {
   const [paymentReference, setPaymentReference] = useState("");
   const [message, setMessage] = useState("");
   const [emailMessage, setEmailMessage] = useState("");
-  const [placedOrder, setPlacedOrder] = useState<{ order_number: string; subtotal: number; discount_amount: number; delivery_fee: number; total_amount: number; coupon_code?: string | null } | null>(null);
+  const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
   const [deliverySettings, setDeliverySettings] = useState({ inside_dhaka_delivery_fee: 100, outside_dhaka_delivery_fee: 130 });
   const [busy, setBusy] = useState(false);
   const [checkoutTracked, setCheckoutTracked] = useState(false);
@@ -90,6 +92,11 @@ export default function Checkout() {
   const remainingForFreeDelivery = Math.max(0, 1000 - total);
 
   async function placeOrder() {
+    const normalizedEmail = email.trim();
+    if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setMessage("Please enter a valid email address to receive your order confirmation and invoice.");
+      return;
+    }
     setBusy(true);
     setMessage("");
     setEmailMessage("");
@@ -120,13 +127,21 @@ export default function Checkout() {
       }
       localStorage.removeItem("ryzora-cart");
       setItems([]);
-      setPlacedOrder(data.order);
+      setPlacedOrder({ ...data.order, payment_method: paymentMethod, payment_status: paymentMethod === "cod" ? "unpaid" : "pending", payment_reference: paymentMethod === "cod" ? null : paymentReference.trim() });
       setMessage(`Order placed successfully: ${data.order.order_number}`);
 
       if (email.trim()) {
-        setEmailMessage(data.email_sent
-          ? `Order confirmation and invoice sent to ${email.trim()}.`
-          : "Order placed successfully. Email invoice delivery is not configured yet; please save your Order ID for tracking.");
+        if (data.email_sent) {
+          setEmailMessage(`Order confirmation and invoice sent to ${email.trim()}.`);
+        } else if (data.email_status === "not_configured") {
+          setEmailMessage("Order placed successfully, but email delivery is not configured yet. Please save your Order ID for tracking.");
+        } else if (data.email_status === "invoice_load_failed") {
+          setEmailMessage("Order placed successfully, but the invoice could not be prepared. Please save your Order ID and contact support.");
+        } else if (data.email_status === "send_failed") {
+          setEmailMessage("Order placed successfully, but the confirmation email could not be sent. Please save your Order ID and try again later.");
+        } else {
+          setEmailMessage("Order placed successfully. Please save your Order ID for tracking.");
+        }
       }
     } catch {
       setMessage("Unable to reach checkout. Please try again.");
@@ -136,10 +151,35 @@ export default function Checkout() {
   }
 
   return (
-    <main className="container checkout-page">
+    <main className="container checkout-page checkout-result-page">\n      {placedOrder ? <section className="checkout-success">
+        <div className="checkout-success-mark">✓</div>
+        <p className="eyebrow">RYZORA · ORDER CONFIRMED</p>
+        <h1>Thank you for your order!</h1>
+        <p className="checkout-success-copy">আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে। অর্ডার নম্বরটি সংরক্ষণ করুন এবং অর্ডারের অবস্থা জানতে Track Order ব্যবহার করুন।</p>
+        <div className="checkout-order-number"><span>YOUR ORDER ID</span><strong>{placedOrder.order_number}</strong></div>
+        <div className="checkout-payment-confirmation" role="status">
+          <div><span>Payment method</span><strong>{placedOrder.payment_method.toUpperCase()}</strong></div>
+          <div><span>Payment status</span><strong>{placedOrder.payment_status === "pending" ? "Pending admin verification" : "Cash on Delivery · Unpaid"}</strong></div>
+          {placedOrder.payment_reference && <div><span>Submitted transaction ID</span><strong>••••{placedOrder.payment_reference.slice(-4)}</strong></div>}
+          {placedOrder.payment_status === "pending" && <p>আপনার Transaction ID অর্ডারের সঙ্গে সংরক্ষণ করা হয়েছে। Admin যাচাই না করা পর্যন্ত পেমেন্ট Paid হিসেবে গণ্য হবে না।</p>}
+          {placedOrder.payment_method === "cod" && <p>পণ্য হাতে পাওয়ার পর Cash on Delivery পেমেন্ট করুন।</p>}
+        </div>
+        <div className="checkout-success-breakdown">
+          <div><span>Subtotal</span><b>{money(placedOrder.subtotal)}</b></div>
+          <div><span>Coupon discount</span><b>−{money(placedOrder.discount_amount)}</b></div>
+          <div><span>Delivery charge</span><b>{money(placedOrder.delivery_fee)}</b></div>
+          <div className="checkout-success-total"><span>Order total</span><b>{money(placedOrder.total_amount)}</b></div>
+        </div>
+        {emailMessage && <p className="checkout-email-status" role="status">{emailMessage}</p>}
+        <div className="checkout-success-actions">
+          <a className="button button-dark" href={`/track-order?order=${encodeURIComponent(placedOrder.order_number)}`}>Track this order</a>
+          <a className="checkout-secondary-link" href="/shop">Continue shopping</a>
+        </div>
+        <p className="checkout-support-note">প্রয়োজনে RYZORA Support: <a href="https://wa.me/8801886996632" target="_blank" rel="noreferrer">01886-996632</a></p>
+      </section> : <div className="checkout-page">
       <div>
-        <div className="checkout-intro"><p className="eyebrow">SECURE CHECKOUT</p><h1>Delivery details</h1><p>আপনার সঠিক ডেলিভারি ঠিকানা দিন, যাতে অর্ডারটি দ্রুত ও নির্ভুলভাবে পৌঁছে দিতে পারি।</p></div>
-        <div className="checkout-form">
+        <div className="checkout-intro"><p className="eyebrow">RYZORA · SECURE CHECKOUT</p><h1>Delivery details</h1><p>আপনার সঠিক ডেলিভারি ঠিকানা দিন, যাতে অর্ডারটি দ্রুত ও নির্ভুলভাবে পৌঁছে দিতে পারি।</p><div className="checkout-steps"><span className="checkout-step-active"><b>1</b> Delivery</span><i/><span><b>2</b> Payment</span><i/><span><b>3</b> Confirmation</span></div></div>
+        <div className="checkout-form"><div className="checkout-section-heading"><span>01</span><div><h2>Delivery information</h2><p>আপনার যোগাযোগ ও ঠিকানা লিখুন</p></div></div>
           <label>Recipient name<input value={name} onChange={e => setName(e.target.value)} required autoComplete="name" /></label>
           <label>Mobile number<input value={phone} onChange={e => setPhone(e.target.value)} required inputMode="tel" autoComplete="tel" /></label>
           <label>Email address (required for order confirmation & invoice)<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" autoComplete="email" required /></label>
@@ -150,7 +190,7 @@ export default function Checkout() {
           {locationsLoading && <p className="muted">Loading districts and upazilas…</p>}
           {locationError && <p className="muted" role="alert">{locationError}</p>}
           <label>Order note (optional)<textarea value={note} onChange={e => setNote(e.target.value)} /></label>
-          <label>Payment method
+          <div className="checkout-section-heading checkout-payment-heading"><span>02</span><div><h2>Payment method</h2><p>আপনার পছন্দের পেমেন্ট পদ্ধতি বেছে নিন</p></div></div><label>Payment method
             <select value={paymentMethod} onChange={e => { setPaymentMethod(e.target.value); setPaymentReference(""); }}>
               <option value="cod">Cash on Delivery</option>
               <option value="bkash">bKash (Manual)</option>
@@ -166,30 +206,23 @@ export default function Checkout() {
           </div>}
           <label>Coupon code (optional)<input value={couponCode} onChange={e => setCouponCode(e.target.value.toUpperCase())} placeholder="Enter coupon code" autoCapitalize="characters" /></label>
           <p className="muted">Coupon validity and discount are securely checked when you place the order.</p>
-          <div className="cod-note">{paymentMethod === "cod" ? "Cash on Delivery · BDT" : `${paymentMethod.toUpperCase()} · Manual verification required`}</div>
+          <div className="checkout-payment-hint">{paymentMethod === "cod" ? "Cash on Delivery · অর্ডার হাতে পেয়ে পেমেন্ট করুন" : `${paymentMethod.toUpperCase()} · Manual verification required`}</div>
           <button className="button button-dark" disabled={busy || !items.length || !name.trim() || !phone.trim() || !email.trim() || !address.trim() || !division.trim() || !district.trim() || !upazila.trim() || (upazila === "Chattogram Sadar" && !thana.trim()) || (paymentMethod !== "cod" && paymentReference.trim().length < 4)} onClick={placeOrder}>
             {busy ? "Placing order…" : "Place order"}
           </button>
           {message && <p className="muted" role="status">{message}</p>}
           {emailMessage && <p className="muted" role="status">{emailMessage}</p>}
-          {placedOrder && <div className="cod-note">
-            <p>Subtotal: {money(placedOrder.subtotal)}</p>
-            <p>Coupon discount: −{money(placedOrder.discount_amount)}</p>
-            <p>Delivery charge: {money(placedOrder.delivery_fee)}</p>
-            <p><strong>Final total: {money(placedOrder.total_amount)}</strong></p>
-            {placedOrder.coupon_code && <p>Coupon applied: {placedOrder.coupon_code}</p>}
-          </div>}
         </div>
       </div>
       <aside className="order-summary">
-        <h2>Your order</h2>
-        {items.map(item => <div className="summary-row" key={item.id}><span>{item.name} × {item.quantity}</span><b>{money(item.price * item.quantity)}</b></div>)}
+        <p className="eyebrow">ORDER SUMMARY</p><h2>Your order</h2>
+        {items.map(item => <div className="checkout-summary-item" key={item.id}>{item.image ? <Image src={item.image} alt={item.name} width={64} height={64} sizes="52px"/> : <span className="checkout-summary-placeholder">R</span>}<div><b>{item.name}</b><small>Qty: {item.quantity}</small></div><strong>{money(item.price * item.quantity)}</strong></div>)}
         <div className="summary-total"><span>Subtotal</span><b>{money(total)}</b></div>
         <div className="summary-row"><span>Delivery ({isDhaka ? "Inside Dhaka" : district.trim() ? "Outside Dhaka" : "Select district"})</span><b>{qualifiesForFreeDelivery ? "FREE" : money(deliveryFee)}</b></div>
-        {qualifiesForFreeDelivery ? <p className="muted">Congratulations! Your order qualifies for free delivery.</p> : total > 0 ? <p className="muted">Add {money(remainingForFreeDelivery)} more to unlock free delivery on ৳1,000+ orders.</p> : <p className="muted">Enjoy free delivery when your order reaches ৳1,000.</p>}
+        <div className="checkout-free-delivery"><div><span>{qualifiesForFreeDelivery ? "Free delivery unlocked" : "Free delivery progress"}</span><b>{qualifiesForFreeDelivery ? "100%" : `${Math.min(100, Math.round(total / 1000 * 100))}%`}</b></div><div className="checkout-progress-track"><span style={{width:`${Math.min(100,total/1000*100)}%`}}/></div><p>{qualifiesForFreeDelivery ? "Congratulations! Your order qualifies for free delivery." : total > 0 ? `আর ${money(remainingForFreeDelivery)} টাকার পণ্য নিলেই ডেলিভারি ফ্রি।` : "৳১,০০০ বা তার বেশি অর্ডারে ডেলিভারি ফ্রি।"}</p></div>
         <div className="summary-total"><span>Estimated total</span><b>{money(total + deliveryFee)}</b></div>
         {!items.length && <p className="muted">Your cart is empty. Add products to continue.</p>}
       </aside>
-    </main>
+</div>}\n    </main>
   );
 }

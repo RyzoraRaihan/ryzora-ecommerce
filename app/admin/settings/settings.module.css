@@ -1,0 +1,44 @@
+.settingsPage{max-width:1040px;min-width:0}
+.settingsPage :global(.admin-heading){margin-bottom:22px}
+.settingsPage :global(.admin-heading h1){color:#f5f4f1;letter-spacing:-.04em}
+.settingsPage :global(.admin-heading>div>p:last-child){color:#96969d;font-size:11px}
+.settingsPanel{max-width:100%!important;margin:0 0 16px!important;padding:22px!important;border:1px solid #303035!important;border-radius:12px!important;background:linear-gradient(145deg,#1a1a1d,#121214)!important}
+.settingsPanel :global(.panel-head){display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.settingsPanel :global(.panel-head h2){color:#f1f1ef;font:800 15px Manrope,sans-serif}
+.settingsPanel :global(.status){padding:6px 9px;border:1px solid #493528;background:#241b16;color:#e8a477;font-size:8px}
+.settingsPanel form{max-width:100%!important}
+.settingsPanel form>label{color:#dedee1!important;font-size:11px}
+.settingsPanel input:not([type=checkbox]),.settingsPanel textarea{box-sizing:border-box;width:100%!important;padding:12px 13px!important;border:1px solid #39393f!important;border-radius:8px!important;background:#171719!important;color:#f0f0f0!important;font:500 12px inherit;outline:none}
+.settingsPanel input:focus,.settingsPanel textarea:focus{border-color:#b66d43!important;box-shadow:0 0 0 3px #d9793a18}
+.settingsPanel input::placeholder,.settingsPanel textarea::placeholder{color:#777780}
+.settingsPanel form>label small{color:#888891!important;font-size:9px;line-height:1.5}
+.settingsPanel form>div{gap:12px!important}
+.settingsPanel form>div>span{color:#96969d!important;font-size:9px!important}
+.settingsPanel form>p{font-size:10px!important;line-height:1.5}
+.settingsPanel form>p[role=status]{padding:10px 12px;border:1px solid #3b3b40;border-radius:7px;background:#19191c}
+.settingsPanel form>p[role=status][style*="38, 115, 77"]{border-color:#315640;background:#15231b}
+.settingsPanel form>p[role=status][style*="180, 35, 24"]{border-color:#613535;background:#261818}
+.settingsPanel button{min-height:40px;padding:0 16px}
+@media(max-width:600px){.settingsPanel{padding:15px!important}.settingsPanel :global(.panel-head){align-items:flex-start;flex-direction:column}.settingsPanel form>div{align-items:flex-start!important;flex-direction:column}.settingsPanel form>div>span{line-height:1.5}}
+
+
+/* Settings page refinement: preserve existing fields and save behaviour. */
+.settingsPage{padding-bottom:24px}
+.settingsPanel{position:relative;overflow:hidden;box-shadow:0 12px 30px #00000012}
+.settingsPanel:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#c58a5c,#754a34);opacity:.85}
+.settingsPanel :global(.panel-head){padding-bottom:14px;border-bottom:1px solid #ffffff0d}
+.settingsPanel :global(.panel-head h2){letter-spacing:-.02em}
+.settingsPanel :global(.status){white-space:nowrap;border-radius:6px;letter-spacing:.04em}
+.settingsPanel form{gap:20px!important}
+.settingsPanel form>label{line-height:1.55}
+.settingsPanel input:not([type=checkbox]),.settingsPanel textarea{min-height:43px;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+.settingsPanel textarea{min-height:92px;resize:vertical}
+.settingsPanel input:hover,.settingsPanel textarea:hover{border-color:#555057!important}
+.settingsPanel input:focus-visible,.settingsPanel textarea:focus-visible{border-color:#c58a5c!important;box-shadow:0 0 0 3px #c58a5c24!important}
+.settingsPanel button{border-radius:8px!important;font-weight:750;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.settingsPanel button:not(:disabled):hover{transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 7px 18px #0000002b}
+.settingsPanel button:focus-visible{outline:2px solid #d49a6c;outline-offset:3px}
+.settingsPanel button:disabled{cursor:not-allowed;opacity:.55}
+@media(min-width:760px){.settingsPage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;max-width:1120px}.settingsPage :global(.admin-heading){grid-column:1/-1;margin-bottom:2px}.settingsPanel{margin:0!important;align-self:start}.settingsPanel form{min-height:245px}}
+@media(max-width:600px){.settingsPage :global(.admin-heading){margin-bottom:16px}.settingsPanel{border-radius:10px!important}.settingsPanel form{gap:16px!important}.settingsPanel button{width:100%}}
+@media(prefers-reduced-motion:reduce){.settingsPanel input,.settingsPanel textarea,.settingsPanel button{transition:none!important}.settingsPanel button:not(:disabled):hover{transform:none}}

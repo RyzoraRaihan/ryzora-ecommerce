@@ -1,0 +1,41 @@
+.filterForm{display:grid;grid-template-columns:minmax(200px,2fr) repeat(3,minmax(130px,1fr)) auto auto;align-items:end;gap:11px}
+.filterForm label{display:grid;gap:7px;min-width:0;color:#b7b7bd;font-size:10px;font-weight:700}
+.filterForm input,.filterForm select{width:100%;min-height:40px;padding:0 11px;border:1px solid #3b3b42;border-radius:7px;background:#101012;color:#f2f2f0;font:inherit;font-size:11px;outline:none}
+.filterForm input:focus,.filterForm select:focus{border-color:#e9824b;box-shadow:0 0 0 2px #e9824b22}
+.filterForm button,.filterForm a{min-height:40px;white-space:nowrap}
+.refundTable{overflow:hidden;border-radius:11px}
+.refundTable table{min-width:950px}
+.refundTable th{white-space:nowrap}
+.refundTable td{vertical-align:middle}
+.refundTable td small{display:block;margin-top:5px;color:#929299;font-size:9px;line-height:1.5;max-width:220px;white-space:normal}
+@media(max-width:1100px){.filterForm{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.filterForm{grid-template-columns:1fr}.filterForm button,.filterForm a{width:100%}}
+
+
+/* Refund reconciliation table refinement */
+.filterForm{padding:2px}
+.filterForm input:focus-visible,.filterForm select:focus-visible,
+.filterForm a:focus-visible,.filterForm button:focus-visible{
+ outline:2px solid #d58a5c;outline-offset:2px;
+}
+.refundTable{border:1px solid #34343a!important;background:linear-gradient(145deg,#1a1a1d,#121214)!important}
+.refundTable :global(.panel-head){display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 12px}
+.refundTable :global(.panel-head h2){color:#f0eeeb;font:800 14px Manrope,sans-serif}
+.refundTable :global(.panel-head>span){color:#92929a;font-size:9px}
+.refundTable table{width:100%;border-collapse:separate;border-spacing:0}
+.refundTable thead th{padding:13px 15px;background:#1c1c1f;color:#aaaab1;font-size:9px;letter-spacing:.55px;text-transform:uppercase}
+.refundTable tbody td{padding:14px 15px;border-top:1px solid #2d2d32;color:#d9d7d3;font-size:10px}
+.refundTable tbody tr:hover{background:#1d1b19}
+.refundTable td:first-child a{color:#f0a477;text-decoration:none}
+.refundTable td:first-child a:hover,.refundTable td:last-child a:hover{text-decoration:underline}
+.refundTable td:first-child b{font:800 11px Manrope,sans-serif}
+.refundTable td:nth-child(3){color:#f1b18a;font:800 12px Manrope,sans-serif;white-space:nowrap}
+.refundTable td:last-child a{color:#e39a70;font-size:9px;font-weight:800;white-space:nowrap}
+.refundTable :global(.status){display:inline-flex;padding:5px 8px;border:1px solid #4a4036;border-radius:6px;background:#262019;color:#e7b28d;font-size:8px;font-weight:800;text-transform:capitalize}
+.refundTable td small{overflow-wrap:anywhere}
+@media(max-width:700px){
+ .refundTable :global(.panel-head){align-items:flex-start;flex-direction:column;padding:15px}
+ .refundTable{overflow-x:auto}
+ .refundTable table{min-width:950px}
+}
+@media(prefers-reduced-motion:reduce){.refundTable tbody tr{transition:none}}
