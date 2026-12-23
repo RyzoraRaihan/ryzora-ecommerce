@@ -682,9 +682,11 @@ private fun LoginScreen(vm: AdminViewModel, activity: MainActivity) {
             Button(onClick = { vm.signIn(email, password) }, enabled = !vm.busy && email.isNotBlank() && password.isNotBlank(), modifier = Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = Brown)) {
                 if (vm.busy) CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp) else Text("Sign in", fontWeight = FontWeight.Bold)
             }
-            if (FingerprintCredentialStore.hasSavedCredential(activity)) {
-                OutlinedButton(
-                    onClick = {
+            OutlinedButton(
+                onClick = {
+                    if (!FingerprintCredentialStore.hasSavedCredential(activity)) {
+                        Toast.makeText(activity, "First sign in with email and password, then enable fingerprint login from Settings.", Toast.LENGTH_LONG).show()
+                    } else {
                         activity.authenticateFingerprintLogin(
                             onSuccess = { token -> vm.signInWithRefreshToken(token, { FingerprintCredentialStore.clear(activity) }) { refreshed ->
                                 if (!FingerprintCredentialStore.updateAfterRecentBiometric(activity, refreshed.refreshToken)) {
@@ -693,14 +695,14 @@ private fun LoginScreen(vm: AdminViewModel, activity: MainActivity) {
                             } },
                             onFailure = { reason -> Toast.makeText(activity, reason, Toast.LENGTH_LONG).show() }
                         )
-                    },
-                    enabled = !vm.busy,
-                    modifier = Modifier.fillMaxWidth().height(52.dp)
-                ) {
-                    Icon(Icons.Default.Fingerprint, contentDescription = null)
-                    Spacer(Modifier.width(10.dp))
-                    Text("Sign in with fingerprint", fontWeight = FontWeight.Bold)
-                }
+                    }
+                },
+                enabled = !vm.busy,
+                modifier = Modifier.fillMaxWidth().height(52.dp)
+            ) {
+                Icon(Icons.Default.Fingerprint, contentDescription = "Fingerprint login", modifier = Modifier.size(26.dp))
+                Spacer(Modifier.width(10.dp))
+                Text("Sign in with fingerprint", fontWeight = FontWeight.Bold)
             }
             Text("Protected by your existing Supabase admin role.", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
         }
