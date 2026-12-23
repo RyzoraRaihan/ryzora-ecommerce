@@ -88,8 +88,13 @@ class AdminRepository {
         client.newCall(request).execute().use { response ->
             val text = response.body?.string().orEmpty()
             if (!response.isSuccessful) {
-                val message = runCatching { JSONObject(text).optString("msg").ifBlank { JSONObject(text).optString("message") } }.getOrNull()
-                throw IOException(message?.takeIf { it.isNotBlank() } ?: "Request failed (${response.code}).")
+                val message = runCatching {
+                    val error = JSONObject(text)
+                    listOf("message", "msg", "error_description", "error", "details", "hint", "code")
+                        .map { key -> error.optString(key).takeIf { it.isNotBlank() && it != "null" } }
+                        .filterNotNull().distinct().joinToString(" • ")
+                }.getOrNull()
+                throw IOException(message?.takeIf { it.isNotBlank() }?.let { "Supabase ${response.code}: $it" } ?: "Supabase request failed (${response.code}): ${text.take(400)}")
             }
             return text
         }
@@ -236,25 +241,41 @@ class AdminRepository {
     }
 
     private fun uploadAdminImage(session: AdminSession, imageUri: Uri, resolver: ContentResolver, folder: String): String {
-        val mimeType = resolver.getType(imageUri)?.lowercase(Locale.ROOT)
-            ?: throw IOException("Could not identify the selected image format.")
+        val bytes = resolver.openInputStream(imageUri)?.use { it.readBytes() }
+            ?: throw IOException("Could not read the selected image. Choose it again and retry.")
+        require(bytes.isNotEmpty() && bytes.size <= 5 * 1024 * 1024) { "Image must be between 1 byte and 5 MB." }
+
+        val reportedMime = resolver.getType(imageUri)?.lowercase(Locale.ROOT)?.substringBefore(';')
+        val mimeType = when (reportedMime) {
+            "image/jpeg", "image/jpg", "image/pjpeg" -> "image/jpeg"
+            "image/png" -> "image/png"
+            "image/webp" -> "image/webp"
+            "image/avif" -> "image/avif"
+            else -> when {
+                bytes.size >= 3 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte() && bytes[2] == 0xFF.toByte() -> "image/jpeg"
+                bytes.size >= 8 && bytes.copyOfRange(0, 8).contentEquals(byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)) -> "image/png"
+                bytes.size >= 12 && String(bytes, 0, 4, Charsets.US_ASCII) == "RIFF" && String(bytes, 8, 4, Charsets.US_ASCII) == "WEBP" -> "image/webp"
+                bytes.size >= 12 && String(bytes, 4, 4, Charsets.US_ASCII) == "ftyp" && (String(bytes, 8, 4, Charsets.US_ASCII) == "avif" || String(bytes, 8, 4, Charsets.US_ASCII) == "avis") -> "image/avif"
+                else -> throw IOException("Unsupported image format. Choose a JPEG, PNG, WebP or AVIF image.")
+            }
+        }
         val extension = when (mimeType) {
             "image/jpeg" -> "jpg"
             "image/png" -> "png"
             "image/webp" -> "webp"
             "image/avif" -> "avif"
-            else -> throw IOException("Choose a JPEG, PNG, WebP or AVIF image.")
+            else -> throw IOException("Unsupported image format.")
         }
-        val bytes = resolver.openInputStream(imageUri)?.use { it.readBytes() }
-            ?: throw IOException("Could not read the selected image.")
-        require(bytes.isNotEmpty() && bytes.size <= 5 * 1024 * 1024) { "Image must be between 1 byte and 5 MB." }
         val objectPath = "$folder/${java.util.UUID.randomUUID()}.$extension"
-        val upload = Request.Builder().url("$baseUrl/storage/v1/object/product-images/$objectPath")
+        // RYZORA's dedicated bucket has admin-only upload/update/delete policies.
+        val bucket = "ryzora-products"
+        val upload = Request.Builder().url("$baseUrl/storage/v1/object/$bucket/$objectPath")
             .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
-            .header("Content-Type", mimeType).header("x-upsert", "false")
+            .header("Content-Type", mimeType).header("Cache-Control", "max-age=31536000")
+            .header("x-upsert", "false")
             .post(bytes.toRequestBody(mimeType.toMediaType())).build()
         execute(upload)
-        return "$baseUrl/storage/v1/object/public/product-images/$objectPath"
+        return "$baseUrl/storage/v1/object/public/$bucket/$objectPath"
     }
 
     suspend fun loadCategories(session: AdminSession): List<AdminCategory> = withContext(Dispatchers.IO) {
@@ -448,25 +469,7 @@ class AdminRepository {
 
         if (imageUri != null) {
             val resolver = contentResolver ?: throw IOException("Image access is unavailable.")
-            val mimeType = resolver.getType(imageUri)?.lowercase(Locale.ROOT)
-                ?: throw IOException("Could not identify the selected image format.")
-            val extension = when (mimeType) {
-                "image/jpeg" -> "jpg"
-                "image/png" -> "png"
-                "image/webp" -> "webp"
-                "image/avif" -> "avif"
-                else -> throw IOException("Choose a JPEG, PNG, WebP or AVIF image.")
-            }
-            val imageBytes = resolver.openInputStream(imageUri)?.use { it.readBytes() }
-                ?: throw IOException("Could not read the selected image.")
-            require(imageBytes.isNotEmpty() && imageBytes.size <= 5 * 1024 * 1024) { "Product image must be between 1 byte and 5 MB." }
-            val objectPath = "$productId/${java.util.UUID.randomUUID()}.$extension"
-            val upload = Request.Builder().url("$baseUrl/storage/v1/object/product-images/$objectPath")
-                .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
-                .header("Content-Type", mimeType).header("x-upsert", "false")
-                .post(imageBytes.toRequestBody(mimeType.toMediaType())).build()
-            execute(upload)
-            val publicUrl = "$baseUrl/storage/v1/object/public/product-images/$objectPath"
+            val publicUrl = uploadAdminImage(session, imageUri, resolver, productId)
             val clearPrimary = Request.Builder().url("$baseUrl/rest/v1/product_images?product_id=eq.$productId&is_primary=eq.true")
                 .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
                 .header("Content-Type", "application/json").header("Prefer", "return=minimal")
@@ -478,7 +481,7 @@ class AdminRepository {
                 .header("apikey", apiKey).header("Authorization", "Bearer ${session.accessToken}")
                 .header("Content-Type", "application/json").header("Prefer", "return=representation")
                 .post(imagePayload.toString().toRequestBody(jsonType)).build()
-            if (JSONArray(execute(saveImage)).length() == 0) throw IOException("Image uploaded, but its product image record could not be saved.")
+            if (JSONArray(execute(saveImage)).length() == 0) throw IOException("Image was uploaded, but the product image record was not saved.")
         }
     }
 
