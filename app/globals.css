@@ -4199,7 +4199,7 @@ body:not(:has(.admin-shell)) .category-card b{
 @media(max-width:520px){
   body:not(:has(.admin-shell)) .header>.nav{min-height:58px;gap:8px}
   body:not(:has(.admin-shell)) .brand-logo{width:112px;max-height:29px}
-  body:not(:has(.admin-shell)) .store-search{height:35px;flex-basis:100%;order:3}
+  body:not(:has(.admin-shell)) .store-search{height:35px;min-width:0;max-width:none;flex:1 1 0;order:0}
   body:not(:has(.admin-shell)) .store-search input{font-size:11px}
   body:not(:has(.admin-shell)) .store-category-inner{min-height:41px;gap:18px}
   body:not(:has(.admin-shell)) .store-category-inner>a{font-size:10px}
