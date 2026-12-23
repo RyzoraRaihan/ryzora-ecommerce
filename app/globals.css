@@ -4782,3 +4782,82 @@ body:not(:has(.admin-shell)) .cart-page-v2 :is(a,button):focus-visible{outline:2
   body:not(:has(.admin-shell)) .cart-page-v2 .cart-item-thumb{width:54px;height:54px}
   body:not(:has(.admin-shell)) .cart-page-v2 .cart-line-total{font-size:9px}
 }
+
+
+/* Closing CTA: restore clear hierarchy and contrast on every screen. */
+body:not(:has(.admin-shell)) .closing-cta.container{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:28px;
+  min-height:220px;
+  padding:clamp(28px,5vw,52px);
+  overflow:hidden;
+  isolation:isolate;
+  background:linear-gradient(115deg,#25282d 0%,#343940 100%);
+  border:1px solid #454b53;
+  border-radius:16px;
+  color:#fff;
+}
+body:not(:has(.admin-shell)) .closing-cta>div{
+  position:relative;
+  z-index:1;
+  min-width:0;
+}
+body:not(:has(.admin-shell)) .closing-cta .eyebrow{
+  display:block;
+  margin:0 0 15px;
+  color:#ffad78;
+  font-size:10px;
+  font-weight:800;
+  line-height:1.5;
+  letter-spacing:2px;
+}
+body:not(:has(.admin-shell)) .closing-cta h2{
+  margin:0;
+  color:#fff !important;
+  font-family:Manrope,sans-serif;
+  font-size:clamp(30px,4.2vw,46px);
+  font-weight:800;
+  line-height:1.12;
+  letter-spacing:-1.4px;
+  text-wrap:balance;
+}
+body:not(:has(.admin-shell)) .closing-cta .button-light{
+  position:relative;
+  z-index:2;
+  flex:0 0 auto;
+  min-height:50px;
+  padding:14px 21px;
+  border:1px solid #fff;
+  border-radius:8px;
+  background:#fff;
+  color:#202328 !important;
+  font-size:12px;
+  font-weight:800;
+  white-space:normal;
+  text-align:center;
+  box-shadow:0 5px 18px #0002;
+}
+body:not(:has(.admin-shell)) .closing-cta .button-light:hover{
+  background:#ffad78;
+  border-color:#ffad78;
+  color:#202328 !important;
+}
+@media(max-width:600px){
+  body:not(:has(.admin-shell)) .closing-cta.container{
+    min-height:0;
+    align-items:flex-start;
+    flex-direction:column;
+    gap:19px;
+    margin:34px 14px;
+    padding:27px 22px;
+  }
+  body:not(:has(.admin-shell)) .closing-cta .eyebrow{font-size:9px;margin-bottom:11px}
+  body:not(:has(.admin-shell)) .closing-cta h2{font-size:clamp(29px,8vw,36px);line-height:1.13}
+  body:not(:has(.admin-shell)) .closing-cta .button-light{
+    width:100%;
+    min-height:48px;
+    justify-content:center;
+  }
+}
