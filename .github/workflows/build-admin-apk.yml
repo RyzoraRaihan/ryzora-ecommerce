@@ -31,6 +31,16 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Normalize Android resource filenames
+        shell: bash
+        run: |
+          find android-admin/app/src/main/res -type f -name '*[A-Z]*' -print0 | while IFS= read -r -d '' file; do
+            dir="$(dirname "$file")"
+            base="$(basename "$file")"
+            lower="$(printf '%s' "$base" | tr '[:upper:]' '[:lower:]')"
+            if [ "$base" != "$lower" ]; then mv "$file" "$dir/$lower"; fi
+          done
+
       - name: Build native debug APK
         working-directory: android-admin
         env:
