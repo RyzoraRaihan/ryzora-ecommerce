@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RYZORA — Smart Choice. Better Life.</title>
+  <meta name="description" content="RYZORA — Bangladesh's trusted online store for chargers, power banks, earbuds, headphones and routers. Cash on Delivery. Free delivery over ৳1,000.">
+  <link rel="icon" href="/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="announce" id="announce"></div>
+
+  <header class="site-header">
+    <div class="container header-main">
+      <a href="#/" class="logo" aria-label="RYZORA home"><img src="/images/logo.png" alt="RYZORA"></a>
+      <form class="search-form" id="search-form" role="search">
+        <span id="search-ico"></span>
+        <input id="search-input" type="search" placeholder="Search chargers, earbuds, power banks…" autocomplete="off">
+        <button type="submit">Search</button>
+      </form>
+      <div class="header-actions">
+        <a href="#/track" class="icon-btn" id="track-link"><span class="btn-label">Track Order</span></a>
+        <button class="icon-btn cart-btn" id="cart-open" aria-label="Open cart"><span class="btn-label">Cart</span><span class="cart-count" id="cart-count">0</span></button>
+        <button class="menu-toggle" id="menu-toggle" aria-label="Menu"></button>
+      </div>
+    </div>
+    <nav class="nav-row" id="nav-row">
+      <div class="container nav-scroll" id="nav-links"></div>
+    </nav>
+  </header>
+
+  <main id="view" class="view"></main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <div class="drawer-overlay" id="drawer-overlay"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping cart">
+    <div class="drawer-head">
+      <h3>Your Cart <span id="drawer-count">0</span></h3>
+      <button class="drawer-close" id="drawer-close" aria-label="Close cart"></button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+    <div class="drawer-foot" id="drawer-foot"></div>
+  </aside>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+
+  <script src="/js/icons.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
