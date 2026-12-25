@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, ShoppingBag, Package, Boxes, Tags, Images, Users, ChartNoAxesCombined, TicketPercent, Settings, ChevronRight } from "lucide-react";
+import { LayoutDashboard, ShoppingBag, Package, Boxes, Tags, Images, Users, BarChart3, TicketPercent, Settings, ChevronRight } from "lucide-react";
 const groups = [
  { title:"OVERVIEW", items:[{href:"/admin",label:"Dashboard",icon:LayoutDashboard,exact:true}]},
  { title:"STORE MANAGEMENT", items:[
