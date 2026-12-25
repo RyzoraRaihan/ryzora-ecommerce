@@ -15,7 +15,7 @@ const groups = [
 export default function AdminNav(){
  const pathname=usePathname();
  return <nav className="admin-navigation" aria-label="Admin navigation">{groups.map(group=><section className="admin-nav-group" key={group.title}>
-  <p className="admin-nav-label">{group.title}</p>{group.items.map(item=>{const active=item.exact?pathname===item.href:pathname===item.href||pathname.startsWith(item.href+"/");const Icon=item.icon;
+  <p className="admin-nav-label">{group.title}</p>{group.items.map(item=>{const active=("exact" in item && item.exact)?pathname===item.href:pathname===item.href||pathname.startsWith(item.href+"/");const Icon=item.icon;
    return <Link key={item.href} href={item.href} className={"admin-nav-link "+(active?"is-active":"")} aria-current={active?"page":undefined}>
     <Icon size={18} strokeWidth={2.1}/><span>{item.label}</span><ChevronRight className="admin-nav-chevron" size={15}/>
    </Link>;
