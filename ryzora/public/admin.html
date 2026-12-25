@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RYZORA Admin</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand"><span class="brand-mark">R</span><div><b>RYZORA</b><small>Admin Panel</small></div></div>
+      <h1>Welcome back</h1>
+      <p class="muted">Sign in to manage products, orders and your store.</p>
+      <div class="err" id="lg-err"></div>
+      <form id="login-form" novalidate>
+        <div class="field"><label for="lg-user">Username</label><input id="lg-user" autocomplete="username" placeholder="admin"></div>
+        <div class="field"><label for="lg-pass">Password</label><input id="lg-pass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+        <button class="btn btn-primary btn-block" id="lg-btn" type="submit">Sign In</button>
+      </form>
+      <a href="/" class="login-back">← Back to store</a>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <aside class="sidebar" id="sidebar">
+      <a href="#/dashboard" class="side-brand"><span class="brand-mark">R</span><div><b>RYZORA</b><small>Admin Panel</small></div></a>
+      <nav class="side-nav" id="side-nav"></nav>
+      <div class="side-foot">
+        <a href="/" target="_blank" rel="noopener" class="side-link">View Store ↗</a>
+        <button class="side-link" id="btn-logout">Sign out</button>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <button class="menu-btn" id="menu-btn" aria-label="Menu">☰</button>
+        <div><h1 id="page-title">Dashboard</h1><p id="page-sub" class="muted"></p></div>
+        <div class="who" id="who"></div>
+      </header>
+      <main id="admin-view" class="admin-view"></main>
+    </div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div class="toast-wrap" id="toast-wrap"></div>
+  <script src="/js/icons.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

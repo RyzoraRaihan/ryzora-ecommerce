@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RYZORA — Smart Choice. Better Life.</title>
+  <meta name="description" content="RYZORA — Bangladesh's trusted online store for chargers, power banks, earbuds, headphones and routers. Cash on Delivery. Free delivery over ৳1,000.">
+  <link rel="icon" href="/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="announce" id="announce"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#/" class="brand" aria-label="RYZORA home">
+        <span class="brand-mark">R</span><span class="brand-text">RYZORA<small>Smart Choice. Better Life.</small></span>
+      </a>
+      <form class="search" id="search-form" role="search">
+        <span class="search-ico" id="search-ico"></span>
+        <input id="search-input" type="search" placeholder="Search chargers, earbuds, power banks…" autocomplete="off" aria-label="Search products">
+        <button type="submit">Search</button>
+      </form>
+      <nav class="header-actions">
+        <a href="#/track" class="h-link" id="track-link"></a>
+        <a href="#/cart" class="h-link cart-link" id="cart-open">
+          <span id="cart-ico"></span><span class="h-label">Cart</span><span class="cart-count" id="cart-count">0</span>
+        </a>
+        <button class="menu-btn" id="menu-toggle" aria-label="Open menu"></button>
+      </nav>
+    </div>
+    <div class="nav-row">
+      <div class="container nav-scroll" id="nav-links"></div>
+    </div>
+  </header>
+
+  <main id="view"></main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+  <script src="/js/icons.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
