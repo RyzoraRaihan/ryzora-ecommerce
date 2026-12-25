@@ -1583,3 +1583,76 @@ body:has(.admin-app) .header,body:has(.admin-app) .footer,body:has(.admin-app) .
  .label-cod{margin-top:22px;text-align:center;border-top:1px dashed #333;padding-top:12px;font-size:11px;letter-spacing:2px}
  .order-print-actions{display:none!important}
 }
+
+
+/* RYZORA Admin - accessible text contrast pass across every admin route */
+.admin-app{color:#263247!important}
+.admin-app .admin-content,
+.admin-app .admin-content p,
+.admin-app .admin-content li,
+.admin-app .admin-content label,
+.admin-app .admin-content dt,
+.admin-app .admin-content dd,
+.admin-app .admin-content td{color:#344158}
+.admin-app .admin-heading h1,
+.admin-app .admin-content h1,
+.admin-app .admin-content h2,
+.admin-app .admin-content h3,
+.admin-app .admin-panel h2{color:#202b40!important}
+.admin-app .admin-heading p:not(.eyebrow),
+.admin-app .panel-head>span,
+.admin-app .muted,
+.admin-app .empty-state,
+.admin-app .admin-content small{color:#5f6b80}
+.admin-app .admin-heading .eyebrow,
+.admin-app .eyebrow{color:#5368c8!important;font-weight:800}
+.admin-app .stat-card span{color:#536078!important}
+.admin-app .stat-card b{color:#202b40!important}
+.admin-app .stat-card small,
+.admin-app .stat-card small a{color:#5368c8!important}
+.admin-app .panel-head h2{color:#202b40!important}
+.admin-app .panel-head a,
+.admin-app .admin-content a:not(.button):not(.admin-nav-link){color:#4057c5}
+.admin-app .table-wrap th{color:#56627a!important;font-weight:800}
+.admin-app .table-wrap td,
+.admin-app .table-wrap td small{color:#344158!important}
+.admin-app .admin-content label,
+.admin-app .admin-form label,
+.admin-app .coupon-form label,
+.admin-app .banner-edit-form label{color:#344158!important;font-weight:700}
+.admin-app input,
+.admin-app select,
+.admin-app textarea{color:#202b40!important;background:#fff!important}
+.admin-app input::placeholder,
+.admin-app textarea::placeholder{color:#68758a!important;opacity:1}
+.admin-app input:disabled,
+.admin-app select:disabled,
+.admin-app textarea:disabled{color:#68758a!important;background:#f1f3f7!important}
+.admin-app .status{color:#334da9!important;background:#e9edff!important}
+.admin-app .inventory-status.is-ok{color:#176b48!important;background:#e7f6ee!important}
+.admin-app .inventory-status.is-low{color:#8a5200!important;background:#fff3d6!important}
+.admin-app .inventory-status.is-out{color:#a52e36!important;background:#fdebed!important}
+.admin-app .form-error,
+.admin-app [role="alert"]{color:#a52e36}
+.admin-app .link-button,
+.admin-app .actions-cell a{color:#4057c5!important}
+.admin-app .admin-shortcut-grid b{color:#344da9!important}
+.admin-app .admin-shortcut-grid small{color:#5f6b80!important}
+.admin-app .admin-sidebar{color:#fff}
+.admin-app .admin-sidebar .admin-brand-name,
+.admin-app .admin-sidebar .admin-account-copy b,
+.admin-app .admin-sidebar .admin-security b{color:#fff!important}
+.admin-app .admin-sidebar .admin-brand-name small,
+.admin-app .admin-sidebar .admin-account-copy small,
+.admin-app .admin-sidebar .admin-security small{color:#e2e8ff!important;opacity:1}
+.admin-app .admin-sidebar .admin-nav-label{color:#dce4ff!important}
+.admin-app .admin-sidebar .admin-nav-link{color:#f0f3ff!important}
+.admin-app .admin-sidebar .admin-workspace{color:#f0f3ff!important}
+.admin-app .admin-sidebar .admin-workspace b{color:#baffd2!important}
+.admin-app .admin-topbar,
+.admin-app .admin-topbar *{color:#fff}
+.admin-app .admin-topbar-user small{color:#edf0ff!important;opacity:1}
+.admin-app .admin-footer{color:#5f6b80!important}
+.admin-app .sales-status-grid span,
+.admin-app .inventory-alert span,
+.admin-app .banner-admin-details small{color:#5f6b80!important}
