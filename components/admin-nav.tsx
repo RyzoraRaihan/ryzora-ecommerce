@@ -9,7 +9,7 @@ const groups = [
   {href:"/admin/inventory",label:"Inventory",icon:Boxes},{href:"/admin/categories",label:"Categories",icon:Tags},
   {href:"/admin/banners",label:"Hero banners",icon:Images},{href:"/admin/customers",label:"Customers",icon:Users}]},
  { title:"GROWTH & SETTINGS", items:[
-  {href:"/admin/reports",label:"Analytics",icon:ChartNoAxesCombined},{href:"/admin/coupons",label:"Coupons",icon:TicketPercent},
+  {href:"/admin/reports",label:"Analytics",icon:BarChart3},{href:"/admin/coupons",label:"Coupons",icon:TicketPercent},
   {href:"/admin/settings",label:"Settings",icon:Settings}]}
 ];
 export default function AdminNav(){
