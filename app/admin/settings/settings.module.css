@@ -42,3 +42,14 @@
 @media(min-width:760px){.settingsPage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;max-width:1120px}.settingsPage :global(.admin-heading){grid-column:1/-1;margin-bottom:2px}.settingsPanel{margin:0!important;align-self:start}.settingsPanel form{min-height:245px}}
 @media(max-width:600px){.settingsPage :global(.admin-heading){margin-bottom:16px}.settingsPanel{border-radius:10px!important}.settingsPanel form{gap:16px!important}.settingsPanel button{width:100%}}
 @media(prefers-reduced-motion:reduce){.settingsPanel input,.settingsPanel textarea,.settingsPanel button{transition:none!important}.settingsPanel button:not(:disabled):hover{transform:none}}
+
+/* Compact phones: preserve comfortable touch targets and prevent form overflow. */
+@media(max-width:390px){
+  .settingsPage{width:100%;min-width:0}
+  .settingsPage :global(.admin-heading h1){font-size:27px}
+  .settingsPanel{min-width:0;padding:12px!important}
+  .settingsPanel :global(.panel-head h2){font-size:14px}
+  .settingsPanel input:not([type=checkbox]),.settingsPanel textarea{min-width:0;font-size:16px!important}
+  .settingsPanel button{min-height:44px}
+  .settingsPanel form>p[role=status]{overflow-wrap:anywhere}
+}
