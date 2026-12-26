@@ -5107,3 +5107,50 @@ body:has(.admin-shell) #main-content{min-height:100dvh}
   .admin-mobile-tabbar .admin-mobile-tab{position:relative;z-index:124;pointer-events:auto;touch-action:manipulation}
   .admin-nav-list.is-open{visibility:visible;opacity:1;pointer-events:auto}
 }
+
+
+/* RYZORA Admin palette aligned with the live storefront: charcoal, ivory and neutral ash. */
+.admin-shell{
+  --admin-bg:#0b0b0d;
+  --admin-surface:#151517;
+  --admin-surface-raised:#1c1c1f;
+  --admin-border:#2b2b2f;
+  --admin-text:#f2f2f0;
+  --admin-muted:#a0a0a3;
+  --admin-accent:#e8e5df;
+  background:var(--admin-bg)!important;
+  color:var(--admin-text);
+}
+.admin-sidebar,.admin-topbar{background:#0d0d0f!important;border-color:#2b2b2f!important}
+.admin-main,.admin-content{background:#0b0b0d!important;color:#f2f2f0}
+.admin-workspace-mark,.admin-avatar,.admin-topbar-avatar{background:#e8e5df!important;color:#111113!important}
+.admin-sidebar .eyebrow,.admin-nav-group-label,.admin-live-label,.admin-secure-label i{color:#e8e5df!important}
+.admin-nav-link.active,.admin-mobile-tab.active{background:#29292c!important;color:#f2f2f0!important}
+.admin-nav-active-dot{background:#e8e5df!important}
+.admin-mobile-tabbar,.admin-nav-list{background:#151517!important;border-color:#2b2b2f!important}
+.admin-mobile-tab{color:#b7b7ba!important}
+.admin-mobile-tab.active{color:#f2f2f0!important}
+.admin-panel,.stat-card,.admin-content .admin-panel,.admin-content .stat-card{
+  background:#151517!important;border-color:#2b2b2f!important;color:#f2f2f0!important
+}
+.admin-heading h1,.admin-panel h2,.stat-card b,.table-wrap td,.admin-form label{color:#f2f2f0}
+.admin-heading p,.stat-card span,.table-wrap th,.table-wrap td small,.admin-nav-copy small{color:#a0a0a3}
+.admin-form input,.admin-form select,.admin-form textarea,.status-form select{
+  background:#0e0e10!important;color:#f2f2f0!important;border-color:#38383d!important
+}
+.admin-form input:focus,.admin-form select:focus,.admin-form textarea:focus{border-color:#e8e5df!important;outline-color:#e8e5df}
+.admin-content button:not(.admin-mobile-tab):not(.admin-signout),
+.admin-content .mini-button{
+  border-color:#e8e5df;
+}
+.admin-content .mini-button{background:#e8e5df!important;color:#111113!important}
+.admin-content a:not(.admin-nav-link){color:#e8e5df}
+.admin-signout{background:transparent;color:#e8e5df;border-color:#45454b}
+.admin-account-copy b,.admin-account-copy small,.admin-breadcrumb,.admin-breadcrumb b{color:#f2f2f0}
+.status{background:#292a27;color:#d6ddd0}
+@media(max-width:900px){
+  .admin-mobile-tabbar{background:rgba(21,21,23,.98)!important;border-color:#2b2b2f!important}
+  .admin-nav-list{background:#151517!important;border-color:#2b2b2f!important}
+  .admin-nav-link.active{background:#29292c!important}
+  .admin-mobile-tab.active{background:#29292c!important;color:#f2f2f0!important}
+}
