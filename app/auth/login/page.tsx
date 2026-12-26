@@ -24,7 +24,9 @@ export default function LoginPage() {
     const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id).maybeSingle();
     const requested = new URLSearchParams(window.location.search).get("next");
     const safeNext = requested && requested.startsWith("/") && !requested.startsWith("//") ? requested : "/account/orders";
-    window.location.href = role?.role === "admin" ? "/admin" : safeNext;
+    const isSuperAdmin = role?.role === "admin" && data.user.email?.trim().toLowerCase() === "raihan.khajatelecom@gmail.com";
+    const destination = safeNext.startsWith("/admin") ? "/account/orders" : safeNext;
+    window.location.href = isSuperAdmin ? "/admin" : destination;
   }
 
   return <main className="auth-wrap"><form className="auth-card" onSubmit={submit}>
