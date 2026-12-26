@@ -67,8 +67,6 @@ export default function AdminNav() {
         })}
       </nav>
 
-      {open && <button className="admin-nav-backdrop" type="button" aria-label="Close admin menu" onClick={() => setOpen(false)} />}
-
       <nav className="admin-mobile-tabbar" aria-label="Quick admin navigation">
         {mobileItems.map((item) => {
           const active = item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
