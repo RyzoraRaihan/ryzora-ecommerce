@@ -10,7 +10,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!user) redirect("/auth/login");
   const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle();
   const superAdminEmail = "raihan.khajatelecom@gmail.com";
-  if (role?.role !== "admin" || user.email?.trim().toLowerCase() !== superAdminEmail) redirect("/");
+  if (role?.role !== "admin" || user.email?.trim().toLowerCase() !== superAdminEmail) redirect("/account/orders");
   const { count: unreadNotificationCount, error: notificationCountError } = await supabase
     .from("financial_security_unread_notifications").select("id", { count: "exact", head: true });
 
