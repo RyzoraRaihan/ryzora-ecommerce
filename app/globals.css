@@ -5309,3 +5309,36 @@ body:has(.admin-shell) #main-content{min-height:100dvh}
     z-index: 132 !important;
   }
 }
+
+
+/* Definitive mobile More drawer fix: no full-screen backdrop can cover the menu. */
+@media (max-width: 900px) {
+  .admin-shell .admin-nav-list.is-open {
+    display: grid !important;
+    position: fixed !important;
+    z-index: 9999 !important;
+    left: 10px !important;
+    right: 10px !important;
+    top: auto !important;
+    bottom: calc(82px + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    max-height: min(68vh, 560px) !important;
+    overflow-y: auto !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    padding: 14px !important;
+    gap: 10px !important;
+    background: #ffffff !important;
+    border: 1px solid #e3e3e6 !important;
+    border-radius: 14px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+  .admin-shell .admin-nav-list.is-open .admin-nav-link,
+  .admin-shell .admin-nav-list.is-open .admin-nav-group-label {
+    color: #000000 !important;
+  }
+  .admin-shell .admin-nav-list.is-open .admin-nav-copy small {
+    display: none !important;
+  }
+}
