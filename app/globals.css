@@ -4943,3 +4943,31 @@ body:not(:has(.admin-shell)) .closing-cta .button-light:hover{
  .admin-nav-link{min-height:40px}
  .admin-content{padding-bottom:28px}
 }
+
+
+/* Category manager mobile polish: readable cards, comfortable touch targets and no horizontal overflow. */
+.category-admin-grid{min-width:0}
+.category-admin-grid>.admin-panel,.category-admin-list,.category-admin-card{min-width:0}
+.category-admin-grid .admin-form{gap:13px}
+.category-admin-grid .admin-form label{min-width:0;line-height:1.45}
+.category-admin-grid .admin-form input:not([type=checkbox]),
+.category-admin-grid .admin-form select,
+.category-admin-grid .admin-form textarea{box-sizing:border-box;width:100%;min-width:0;min-height:42px;border:1px solid #39393f;border-radius:8px;background:#171719;color:#f1f1f2;padding:11px 12px;font-size:12px;outline:none}
+.category-admin-grid .admin-form textarea{min-height:84px;resize:vertical;line-height:1.55}
+.category-admin-grid .admin-form input:focus-visible,
+.category-admin-grid .admin-form textarea:focus-visible{outline:2px solid #d58a5c;outline-offset:2px;border-color:#b66d43}
+.category-admin-card{padding:16px;border:1px solid #34343a;border-radius:11px;background:linear-gradient(145deg,#1b1b1e,#131315)}
+.category-admin-card img{display:block;max-width:100%;height:auto;object-fit:cover;border:1px solid #38383e;background:#202024}
+.category-admin-card .form-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}
+.category-admin-card .category-actions{justify-content:stretch}
+.category-admin-card .category-actions .mini-button{min-height:40px;padding:0 16px;border:1px solid #62432f;border-radius:7px;background:#2a1d16;color:#f0a477;font-weight:750}
+.category-admin-card>.link-button{min-height:36px;padding:0 8px;color:#e69b78}
+@media(max-width:520px){
+ .category-admin-grid{gap:14px}
+ .category-admin-grid>.admin-panel{padding:14px}
+ .category-admin-card{padding:13px}
+ .category-admin-card .form-row{grid-template-columns:1fr}
+ .category-admin-card .category-actions .mini-button{width:100%}
+ .category-admin-card>.link-button{justify-self:stretch;width:100%;text-align:center}
+ .category-admin-grid .admin-form>button{width:100%;min-height:43px}
+}
