@@ -5041,3 +5041,50 @@ body:not(:has(.admin-shell)) .closing-cta .button-light:hover{
 @media(prefers-reduced-motion:reduce){
   .admin-mobile-tab{transition:none}
 }
+
+
+/* RYZORA Admin: focused app-like workspace on mobile, isolated from the storefront. */
+.admin-store-link,.admin-topbar-store{display:none!important}
+.admin-shell{min-height:100dvh}
+.admin-topbar{position:sticky;top:0;z-index:70;backdrop-filter:blur(14px)}
+.admin-sidebar .admin-workspace-label{margin-bottom:8px}
+.admin-mobile-tabbar{padding-bottom:calc(9px + env(safe-area-inset-bottom))}
+.admin-mobile-tab{transition:background .18s ease,color .18s ease,transform .18s ease}
+.admin-mobile-tab:active{transform:scale(.96)}
+.admin-content{min-width:0}
+@media(max-width:900px){
+  .admin-shell{display:flex;flex-direction:column;min-height:100dvh}
+  .admin-sidebar{position:relative;z-index:60;width:100%;border-right:0;border-bottom:1px solid #303035}
+  .admin-main{width:100%;min-width:0;padding:0}
+  .admin-topbar{min-height:54px;padding:0 15px;background:rgba(17,17,19,.94);border-bottom:1px solid #303035}
+  .admin-content{padding:18px 14px calc(100px + env(safe-area-inset-bottom))}
+  .admin-content .admin-panel,.admin-content .stat-card{border-radius:13px}
+  .admin-content .admin-heading{gap:12px}
+  .admin-content .admin-heading h1{font-size:27px}
+  .admin-mobile-tabbar{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));border:1px solid #38383e;border-radius:16px;background:rgba(20,20,23,.97);box-shadow:0 12px 36px #0008}
+  .admin-mobile-tab{min-height:52px;border-radius:11px;color:#b7b7bc}
+  .admin-mobile-tab.active{background:#30231c;color:#f0a477}
+  .admin-nav-list{bottom:calc(82px + env(safe-area-inset-bottom));background:#19191c;border-color:#39393f}
+  .admin-nav-group-label{color:#f0a477}
+  .admin-nav-link{color:#eee}
+  .admin-nav-link.active{background:#30231c}
+  .admin-nav-copy small{color:#9d9da3}
+  .admin-nav-backdrop{background:#0009}
+}
+@media(max-width:600px){
+  .admin-sidebar{padding:10px 13px}
+  .admin-brand-row{padding-bottom:7px}
+  .admin-workspace-label{display:none}
+  .admin-sidebar-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:7px}
+  .admin-account{min-width:0}
+  .admin-account-copy small{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .admin-signout{padding:8px 10px;border:1px solid #45454b;border-radius:8px}
+  .admin-topbar{min-height:50px;padding:0 12px}
+  .admin-breadcrumb b{max-width:115px}
+  .admin-content{padding:15px 11px calc(96px + env(safe-area-inset-bottom))}
+  .admin-content .admin-heading h1{font-size:24px}
+  .admin-mobile-tabbar{left:8px;right:8px;min-height:58px}
+}
+@media(prefers-reduced-motion:reduce){
+  .admin-mobile-tab{transition:none}
+}
