@@ -517,7 +517,8 @@ export async function bulkUpdateOrderStatus(formData: FormData) {
     order.status !== status && !transitions[order.status]?.includes(status)
   );
   if (blocked.length) {
-    throw new Error(`Cannot move ${blocked.length} selected order(s) to ${status}. Review their current statuses first.`);
+    const message = `Cannot move ${blocked.length} selected order(s) to ${status}. Review their current statuses first.`;
+    redirect(`/admin/orders?bulkError=${encodeURIComponent(message)}`);
   }
   const { data, error } = await supabase.from("orders").update({ status }).in("id", ids).select("id");
   if (error) throw new Error(error.message);
