@@ -8,6 +8,14 @@ import CustomerContactActions from "./customer-contact-actions";
 import styles from "./order-detail.module.css";
 
 const statuses=["pending","confirmed","processing","shipped","delivered","cancelled"];
+const allowedNextStatuses: Record<string, string[]> = {
+  pending: ["confirmed", "cancelled"],
+  confirmed: ["processing", "cancelled"],
+  processing: ["shipped", "cancelled"],
+  shipped: ["delivered"],
+  delivered: [],
+  cancelled: [],
+};
 
 export default async function AdminOrderDetail({params}:{params:Promise<{id:string}>}) {
   const {id}=await params;
@@ -188,7 +196,7 @@ export default async function AdminOrderDetail({params}:{params:Promise<{id:stri
         </li>)}</ol> : <p className={styles.activityNote}>No payment or refund changes have been recorded for this order yet. New ledger changes are captured automatically.</p>}
         {paymentRefundAudit?.length === 100 ? <p className={styles.activityNote}>Showing the latest 100 audit events for this order.</p> : null}
       </section>
-      <h2 className="order-status-heading">Fulfilment status</h2><form action={updateOrderStatus} className="order-detail-status-form"><input type="hidden" name="id" value={order.id}/><select name="status" defaultValue={order.status}>{statuses.map(s=><option key={s} value={s}>{s}</option>)}</select><button className="button button-dark">Update status</button></form>
+      <h2 className="order-status-heading">Fulfilment status</h2><form action={updateOrderStatus} className="order-detail-status-form"><input type="hidden" name="id" value={order.id}/><select name="status" defaultValue={order.status}>{statuses.filter((status) => status === order.status || allowedNextStatuses[order.status]?.includes(status)).map((status)=><option key={status} value={status}>{status}</option>)}</select><button className="button button-dark">Update status</button></form>
       </aside>
     </div>
   </div>;
