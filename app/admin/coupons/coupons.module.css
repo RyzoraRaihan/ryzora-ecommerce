@@ -58,3 +58,26 @@
 @media(prefers-reduced-motion:reduce){
   .couponsPage :global(.coupon-list tbody tr){transition:none}
 }
+
+/* Compact mobile coupon workflow: readable controls and predictable swipe table. */
+@media(max-width:390px){
+  .couponsPage :global(.admin-heading h1){font-size:27px}
+  .campaignOverview{gap:7px}
+  .campaignMetric{min-height:90px;padding:10px}
+  .campaignMetric>span{font-size:8px;line-height:1.4}
+  .campaignMetric>b{font-size:19px}
+  .campaignMetric>small{font-size:7px}
+  .campaignRankList{grid-template-columns:1fr;gap:7px}
+  .campaignRank{grid-template-columns:24px minmax(0,1fr) auto;gap:7px;padding:10px}
+  .campaignRank>small{grid-column:2;grid-row:2}
+  .campaignRank>strong{grid-column:3;grid-row:1/3;font-size:9px}
+  .couponsPage :global(.coupon-create),.couponsPage :global(.coupon-list){padding:12px}
+  .couponsPage :global(.coupon-form){grid-template-columns:minmax(0,1fr);gap:13px}
+  .couponsPage :global(.coupon-form input:not([type=checkbox]),.coupon-form select){min-height:44px;font-size:16px}
+  .couponsPage :global(.coupon-form button){width:100%;min-height:46px}
+  .couponsPage :global(.coupon-list .panel-head){align-items:flex-start;flex-direction:column}
+  .couponsPage :global(.coupon-list .table-wrap){max-width:100%;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+}
+@media(prefers-reduced-motion:reduce){
+  .campaignMetric,.campaignRank{transition:none!important}
+}
