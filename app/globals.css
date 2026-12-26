@@ -5154,3 +5154,60 @@ body:has(.admin-shell) #main-content{min-height:100dvh}
   .admin-nav-link.active{background:#29292c!important}
   .admin-mobile-tab.active{background:#29292c!important;color:#f2f2f0!important}
 }
+
+
+/* Admin card surfaces: crisp white panels with black data cards and text. */
+.admin-shell{
+  --admin-surface:#ffffff;
+  --admin-surface-raised:#171719;
+  --admin-text:#111113;
+  --admin-muted:#5f6065;
+}
+.admin-content .admin-panel,
+.admin-content .form-panel,
+.admin-content .category-admin-grid>.admin-panel{
+  background:#ffffff!important;
+  color:#111113!important;
+  border:1px solid #dedee2!important;
+}
+.admin-content .stat-card{
+  background:#111113!important;
+  color:#ffffff!important;
+  border:1px solid #303035!important;
+}
+.admin-content .admin-panel h2,
+.admin-content .admin-panel h3,
+.admin-content .admin-panel p,
+.admin-content .admin-panel label,
+.admin-content .admin-panel strong,
+.admin-content .admin-panel b,
+.admin-content .form-panel h2,
+.admin-content .category-admin-grid h2{
+  color:#111113;
+}
+.admin-content .stat-card span,
+.admin-content .stat-card b{color:#ffffff!important}
+.admin-content .admin-panel .table-wrap td{color:#171719!important}
+.admin-content .admin-panel .table-wrap th{color:#62636a!important}
+.admin-content .admin-panel .table-wrap td,
+.admin-content .admin-panel .table-wrap th{border-color:#e5e5e8!important}
+.admin-content .admin-panel input,
+.admin-content .admin-panel select,
+.admin-content .admin-panel textarea{
+  background:#ffffff!important;
+  color:#111113!important;
+  border-color:#c9c9ce!important;
+}
+.admin-content .admin-panel .muted,
+.admin-content .admin-panel small{color:#62636a}
+.admin-content .admin-panel .category-admin-card{
+  background:#171719!important;
+  border-color:#303035!important;
+  color:#ffffff!important;
+}
+.admin-content .admin-panel .category-admin-card :is(h2,h3,p,b,label,small){color:#ffffff!important}
+.admin-content .admin-panel .category-admin-card input,
+.admin-content .admin-panel .category-admin-card select,
+.admin-content .admin-panel .category-admin-card textarea{
+  background:#ffffff!important;color:#111113!important;border-color:#c9c9ce!important;
+}
