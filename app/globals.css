@@ -5260,3 +5260,32 @@ body:has(.admin-shell) #main-content{min-height:100dvh}
 .admin-shell .admin-mobile-tab.active{background:#eeeeef!important;color:#111113!important}
 .admin-shell .status{background:#eeeeef!important;color:#111113!important}
 .admin-shell .admin-nav-active-dot{background:#111113!important}
+
+
+/* Final admin-only monochrome override: every surface white and every text black. */
+.admin-shell,
+.admin-shell *,
+.admin-shell *::before,
+.admin-shell *::after {
+  color: #000000 !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border-color: #e3e3e6 !important;
+  box-shadow: none !important;
+}
+.admin-shell .admin-nav-backdrop {
+  background: #ffffff !important;
+  opacity: .92;
+}
+.admin-shell :is(input, select, textarea, button) {
+  color: #000000 !important;
+  background: #ffffff !important;
+  border: 1px solid #c9c9ce !important;
+}
+.admin-shell :is(img, video, canvas) {
+  background-color: transparent !important;
+}
+.admin-shell :is(.admin-mobile-tab.active, .admin-nav-link.active, .status) {
+  background: #f2f2f2 !important;
+  color: #000000 !important;
+}
