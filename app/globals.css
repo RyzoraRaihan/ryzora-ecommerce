@@ -5217,3 +5217,46 @@ body:has(.admin-shell) #main-content{min-height:100dvh}
 .admin-shell{background:#ffffff!important;color:#111113!important}
 .admin-main,.admin-content{background:#ffffff!important;color:#111113!important}
 .admin-heading h1,.admin-heading p,.admin-breadcrumb,.admin-breadcrumb b{color:#111113!important}
+
+
+/* RYZORA Admin palette: white workspace, white cards, black text and white sidebar. */
+.admin-shell{
+  --admin-bg:#ffffff;
+  --admin-surface:#ffffff;
+  --admin-surface-raised:#ffffff;
+  --admin-border:#e3e3e6;
+  --admin-text:#111113;
+  --admin-muted:#626269;
+  --admin-accent:#111113;
+  background:#ffffff!important;
+  color:#111113!important;
+}
+.admin-shell,.admin-shell :is(.admin-sidebar,.admin-topbar,.admin-main,.admin-content,
+.admin-panel,.form-panel,.stat-card,.category-admin-card,.admin-nav-list,
+.admin-mobile-tabbar){
+  background:#ffffff!important;
+  color:#111113!important;
+  border-color:#e3e3e6!important;
+}
+.admin-shell :is(h1,h2,h3,h4,p,span,b,strong,label,small,a,th,td,
+.admin-breadcrumb,.admin-nav-group-label,.admin-nav-copy,.admin-account-copy){
+  color:#111113!important;
+}
+.admin-shell :is(.stat-card,.admin-panel,.form-panel,.category-admin-card){
+  box-shadow:0 2px 12px #11111308;
+}
+.admin-shell :is(input,select,textarea){
+  background:#ffffff!important;color:#111113!important;border-color:#c9c9ce!important;
+}
+.admin-shell :is(.admin-nav-link.active,.admin-mobile-tab.active){
+  background:#eeeeef!important;color:#111113!important;border-color:#d8d8dc!important;
+}
+.admin-shell :is(.admin-mobile-tabbar,.admin-nav-list){background:#ffffff!important}
+.admin-shell .admin-nav-backdrop{background:#11111333!important}
+.admin-shell :is(button,.mini-button,.admin-signout){
+  color:#111113!important;border-color:#c9c9ce!important;
+}
+.admin-shell .admin-mobile-tab{background:transparent!important;color:#111113!important}
+.admin-shell .admin-mobile-tab.active{background:#eeeeef!important;color:#111113!important}
+.admin-shell .status{background:#eeeeef!important;color:#111113!important}
+.admin-shell .admin-nav-active-dot{background:#111113!important}
