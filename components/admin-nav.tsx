@@ -32,16 +32,20 @@ export default function AdminNav() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [open]);
 
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
   const activeItem = items.find((item) => item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/"));
   const groups = ["STORE", "CATALOGUE", "GROWTH", "INSIGHTS"];
+  const mobileItems = [
+    { href: "/admin", label: "Home", icon: "⌂", exact: true },
+    { href: "/admin/orders", label: "Orders", icon: "▤" },
+    { href: "/admin/products", label: "Products", icon: "▣" },
+  ];
 
   return (
     <div className="admin-navigation">
-      <button className="admin-mobile-menu" type="button" aria-label="Toggle admin navigation" aria-expanded={open} aria-controls="admin-navigation-menu" onClick={() => setOpen((value) => !value)}>
-        <span className="admin-mobile-menu-icon">{open ? "×" : "☰"}</span>
-        <span>{activeItem?.label || "Navigation"}</span>
-        <span className="admin-mobile-menu-state">{open ? "Close" : "Menu"}</span>
-      </button>
       <nav id="admin-navigation-menu" className={open ? "admin-nav-list is-open" : "admin-nav-list"} aria-label="Admin navigation">
         {groups.map((group) => {
           const groupItems = items.filter((item) => item.group === group);
@@ -51,7 +55,7 @@ export default function AdminNav() {
               {groupItems.map((item) => {
                 const active = item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
                 return (
-                  <Link key={item.href} href={item.href} className={active ? "admin-nav-link active" : "admin-nav-link"} aria-current={active ? "page" : undefined} onClick={() => setOpen(false)}>
+                  <Link key={item.href} href={item.href} className={active ? "admin-nav-link active" : "admin-nav-link"} aria-current={active ? "page" : undefined}>
                     <span className="admin-nav-icon" aria-hidden="true">{item.icon}</span>
                     <span className="admin-nav-copy"><b>{item.label}</b><small>{item.description}</small></span>
                     {active && <span className="admin-nav-active-dot" aria-hidden="true" />}
@@ -62,7 +66,22 @@ export default function AdminNav() {
           );
         })}
       </nav>
-      {open && <button className="admin-nav-backdrop" type="button" aria-label="Close admin navigation" onClick={() => setOpen(false)} />}
+
+      {open && <button className="admin-nav-backdrop" type="button" aria-label="Close admin menu" onClick={() => setOpen(false)} />}
+
+      <nav className="admin-mobile-tabbar" aria-label="Quick admin navigation">
+        {mobileItems.map((item) => {
+          const active = item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
+          return (
+            <Link key={item.href} href={item.href} className={active ? "admin-mobile-tab active" : "admin-mobile-tab"} aria-current={active ? "page" : undefined}>
+              <span aria-hidden="true">{item.icon}</span><small>{item.label}</small>
+            </Link>
+          );
+        })}
+        <button type="button" className={open ? "admin-mobile-tab active" : "admin-mobile-tab"} aria-expanded={open} aria-controls="admin-navigation-menu" onClick={() => setOpen((value) => !value)}>
+          <span aria-hidden="true">{open ? "×" : "☰"}</span><small>{open ? "Close" : "More"}</small>
+        </button>
+      </nav>
     </div>
   );
 }
