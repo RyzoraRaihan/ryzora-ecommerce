@@ -5289,3 +5289,23 @@ body:has(.admin-shell) #main-content{min-height:100dvh}
   background: #f2f2f2 !important;
   color: #000000 !important;
 }
+
+
+/* Mobile admin More menu: keep the drawer above its dimming backdrop. */
+@media (max-width: 900px) {
+  .admin-shell .admin-sidebar {
+    position: relative;
+    z-index: 130 !important;
+  }
+  .admin-shell .admin-nav-backdrop {
+    z-index: 120 !important;
+    background: rgba(0, 0, 0, 0.12) !important;
+    opacity: 1 !important;
+  }
+  .admin-shell .admin-nav-list {
+    z-index: 131 !important;
+  }
+  .admin-shell .admin-mobile-tabbar {
+    z-index: 132 !important;
+  }
+}
