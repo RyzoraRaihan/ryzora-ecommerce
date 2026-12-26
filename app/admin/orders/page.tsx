@@ -7,7 +7,7 @@ import ExportOrdersButton from "./export-orders-button";
 import BulkOrderActions from "./bulk-order-actions";
 
 const statuses = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
-type Search = { q?: string; status?: string; payment?: string; from?: string; to?: string };
+type Search = { q?: string; status?: string; payment?: string; from?: string; to?: string; bulkError?: string };
 
 export default async function OrdersAdmin({ searchParams }: { searchParams: Promise<Search> }) {
   const params = await searchParams;
@@ -62,6 +62,7 @@ export default async function OrdersAdmin({ searchParams }: { searchParams: Prom
           <Link className={styles.resetLink} href="/admin/orders">Reset</Link>
         </form>
       </div>
+      {params.bulkError && <p className="empty-state" role="alert">{params.bulkError.slice(0,300)}</p>}
       <div className={styles.bulkOrder}><BulkOrderActions orders={orderRows.map(o=>{const a=o.shipping_address as {recipient_name?:string}|null;return {id:o.id,order_number:o.order_number,recipient:a?.recipient_name||"Customer",status:o.status};})}/></div>
       <div className={"admin-panel table-wrap "+styles.orderTable}>
         {error ? <p className="empty-state" role="alert">Could not load orders: {error.message}</p> : <>
