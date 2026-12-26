@@ -78,3 +78,17 @@
 @media(prefers-reduced-motion:reduce){
   .inventoryPage :global(.inventory-health-bar span),.inventoryPage :global(.admin-panel.table-wrap tbody tr){transition:none}
 }
+
+
+/* Mobile inventory grid: horizontal swipe with the product column pinned. */
+@media(max-width:650px){
+  .inventoryPage :global(.admin-panel.table-wrap){overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain;scrollbar-width:thin}
+  .inventoryPage :global(.admin-panel.table-wrap table){width:max-content;min-width:760px}
+  .inventoryPage :global(.admin-panel.table-wrap thead th:first-child),
+  .inventoryPage :global(.admin-panel.table-wrap tbody td:first-child){position:sticky;left:0}
+  .inventoryPage :global(.admin-panel.table-wrap thead th:first-child){z-index:3;background:#19191c}
+  .inventoryPage :global(.admin-panel.table-wrap tbody td:first-child){z-index:2;background:#141416;box-shadow:7px 0 10px -10px #000}
+  .inventoryPage :global(.admin-panel.table-wrap tbody tr:hover td:first-child){background:#1b1a19}
+  .inventoryPage :global(.admin-panel.table-wrap th),
+  .inventoryPage :global(.admin-panel.table-wrap td){padding:12px 13px}
+}
