@@ -5096,3 +5096,14 @@ body:has(.admin-shell) .mobile-bottom-nav,
 body:has(.admin-shell) .footer,
 body:has(.admin-shell) .skip-to-content{display:none!important}
 body:has(.admin-shell) #main-content{min-height:100dvh}
+
+
+/* Fix mobile More menu stacking: keep the admin menu and quick bar above page content. */
+@media(max-width:900px){
+  .admin-sidebar{z-index:120}
+  .admin-nav-backdrop{z-index:121}
+  .admin-nav-list{z-index:122}
+  .admin-mobile-tabbar{z-index:123}
+  .admin-mobile-tabbar .admin-mobile-tab{position:relative;z-index:124;pointer-events:auto;touch-action:manipulation}
+  .admin-nav-list.is-open{visibility:visible;opacity:1;pointer-events:auto}
+}
