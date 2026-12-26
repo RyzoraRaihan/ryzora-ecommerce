@@ -5088,3 +5088,11 @@ body:not(:has(.admin-shell)) .closing-cta .button-light:hover{
 @media(prefers-reduced-motion:reduce){
   .admin-mobile-tab{transition:none}
 }
+
+
+/* The admin workspace must not render the public storefront chrome. */
+body:has(.admin-shell) .header,
+body:has(.admin-shell) .mobile-bottom-nav,
+body:has(.admin-shell) .footer,
+body:has(.admin-shell) .skip-to-content{display:none!important}
+body:has(.admin-shell) #main-content{min-height:100dvh}
