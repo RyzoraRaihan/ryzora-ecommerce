@@ -79,3 +79,19 @@
   .reportsPage :global(.sales-bar-fill),
   .reportsPage :global(.sales-status-grid>div){transition:none}
 }
+
+/* Small-screen analytics: keep every metric readable without horizontal page overflow. */
+@media(max-width:390px){
+  .reportsPage :global(.stats-grid){grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .reportsPage :global(.stat-card){min-height:92px;padding:11px}
+  .reportsPage :global(.stat-card span){font-size:8px}
+  .reportsPage :global(.stat-card>b){font-size:15px;line-height:1.25}
+  .reportsPage :global(.sales-chart-panel),.reportsPage :global(.sales-status-panel){padding:12px}
+  .reportsPage :global(.sales-bars){gap:2px;margin-top:14px}
+  .reportsPage :global(.sales-bar-column>b){font-size:6px}
+  .reportsPage :global(.sales-bar-column>span){font-size:7px}
+  .reportsPage :global(.sales-bar-column>small){font-size:6px}
+  .reportsPage :global(.sales-status-grid>div){min-height:46px;padding:8px}
+  .reportsPage :global(.sales-status-grid span){font-size:8px}
+  .reportsPage :global(.sales-status-grid b){font-size:14px}
+}
