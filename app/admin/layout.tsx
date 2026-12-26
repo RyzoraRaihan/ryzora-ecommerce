@@ -9,7 +9,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/auth/login");
   const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle();
-  if (role?.role !== "admin") redirect("/");
+  const superAdminEmail = "raihan.khajatelecom@gmail.com";
+  if (role?.role !== "admin" || user.email?.trim().toLowerCase() !== superAdminEmail) redirect("/");
   const { count: unreadNotificationCount, error: notificationCountError } = await supabase
     .from("financial_security_unread_notifications").select("id", { count: "exact", head: true });
 
@@ -27,7 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link className="admin-store-link" href="/">View storefront <span>↗</span></Link>
           <div className="admin-account">
             <span className="admin-avatar">{(user.email?.[0] || "A").toUpperCase()}</span>
-            <span className="admin-account-copy"><b>Administrator</b><small>{user.email || "Admin account"}</small></span>
+            <span className="admin-account-copy"><b>Super Admin</b><small>{user.email || "Admin account"}</small></span>
           </div>
           <form action="/auth/signout" method="post"><button type="submit" className="admin-signout">Sign out <span>↗</span></button></form>
         </div>
