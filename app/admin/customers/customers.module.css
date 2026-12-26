@@ -96,3 +96,15 @@
 @media(prefers-reduced-motion:reduce){
  .customerTable tbody tr{transition:none}
 }
+
+
+/* Mobile customer directory: swipe the wide data grid while keeping customer identity in view. */
+@media(max-width:560px){
+ .customerTable{overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain;scrollbar-width:thin}
+ .customerTable table{width:max-content;min-width:940px}
+ .customerTable thead th:nth-child(2),.customerTable tbody td:nth-child(2){position:sticky;left:54px}
+ .customerTable thead th:nth-child(2){z-index:4;background:#19191c}
+ .customerTable tbody td:nth-child(2){z-index:3;background:#141416;box-shadow:7px 0 10px -10px #000}
+ .customerTable tbody tr:hover td:nth-child(2){background:#1b1b1f}
+ .customerTable th,.customerTable td{padding:12px!important}
+}
