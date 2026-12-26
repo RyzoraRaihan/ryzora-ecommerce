@@ -25,7 +25,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <p className="eyebrow admin-nav-eyebrow">MANAGEMENT</p>
         <AdminNav />
         <div className="admin-sidebar-bottom">
-          <Link className="admin-store-link" href="/">View storefront <span>↗</span></Link>
           <div className="admin-account">
             <span className="admin-avatar">{(user.email?.[0] || "A").toUpperCase()}</span>
             <span className="admin-account-copy"><b>Super Admin</b><small>{user.email || "Admin account"}</small></span>
@@ -39,7 +38,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="admin-topbar-actions">
             <span className="admin-secure-label"><i /> Secure admin session</span>
             <AdminSecurityNotificationBell initialCount={unreadNotificationCount || 0} countUnavailable={Boolean(notificationCountError)} />
-            <Link className="admin-topbar-store" href="/">View store <span>↗</span></Link>
             <span className="admin-topbar-avatar">{(user.email?.[0] || "A").toUpperCase()}</span>
           </div>
         </header>
