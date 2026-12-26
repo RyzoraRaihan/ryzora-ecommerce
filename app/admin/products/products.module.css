@@ -1,3 +1,16 @@
+
+
+/* Mobile catalogue: keep product identity visible while the data grid scrolls. */
+@media(max-width:640px){
+  .tablePanel{overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain;scrollbar-width:thin}
+  .tablePanel table{width:max-content;min-width:700px}
+  .tablePanel th:first-child,.tablePanel td:first-child{position:sticky;left:0}
+  .tablePanel th:first-child{z-index:3;background:#19191c}
+  .tablePanel td:first-child{z-index:2;background:#171719;box-shadow:7px 0 10px -10px #000}
+  .tablePanel tbody tr:hover td:first-child{background:#1b1b1e}
+  .tablePanel th,.tablePanel td{padding:12px 13px}
+  .toolbar :global(form>label:first-child){min-width:0;width:100%}
+}
 .productsPage{max-width:1200px;min-width:0}
 .productsPage :global(.admin-heading){align-items:flex-end;margin-bottom:22px}
 .productsPage :global(.admin-heading h1){color:#f4f3f1;letter-spacing:-.04em}
