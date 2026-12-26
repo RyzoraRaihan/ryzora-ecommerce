@@ -5211,3 +5211,9 @@ body:has(.admin-shell) #main-content{min-height:100dvh}
 .admin-content .admin-panel .category-admin-card textarea{
   background:#ffffff!important;color:#111113!important;border-color:#c9c9ce!important;
 }
+
+
+/* Admin workspace main canvas: white, with existing black navigation retained. */
+.admin-shell{background:#ffffff!important;color:#111113!important}
+.admin-main,.admin-content{background:#ffffff!important;color:#111113!important}
+.admin-heading h1,.admin-heading p,.admin-breadcrumb,.admin-breadcrumb b{color:#111113!important}
